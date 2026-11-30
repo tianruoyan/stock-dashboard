@@ -1,8 +1,8 @@
 {
-  "timestamp": "2026-11-30T14:44:00+08:00",
+  "timestamp": "2026-11-30T14:45:14+08:00",
   "current_signal_date": "2026-11-30",
   "status": "degraded",
-  "summary": "共 4 条检查提示，其中 2 条需处理、2 条背景记录（2 个价格/行情复核，2 个背景复核）。",
+  "summary": "共 6 条检查提示，其中 4 条需处理、2 条背景记录（4 个价格/行情复核，2 个背景复核）。",
   "issues": [
     {
       "severity": "warning",
@@ -36,7 +36,25 @@
       "file": "cross-file",
       "path": "澜起科技",
       "code": "stock_pct_cross_file_conflict",
-      "message": "澜起科技 跨文件涨跌幅差异过大：intraday.json -1.42% vs opportunity-watch.json 7.59%",
+      "message": "澜起科技 跨文件涨跌幅差异过大：intraday.json -1.42% vs opportunity-watch.json 7.76%",
+      "impact_level": "price_review",
+      "decision_action": "价格/涨跌幅相关结论降权，需二次行情源复核"
+    },
+    {
+      "severity": "warning",
+      "file": "cross-file",
+      "path": "紫光股份",
+      "code": "stock_pct_cross_file_conflict",
+      "message": "紫光股份 跨文件涨跌幅差异过大：intraday.json 1.6% vs opportunity-watch.json 9.63%",
+      "impact_level": "price_review",
+      "decision_action": "价格/涨跌幅相关结论降权，需二次行情源复核"
+    },
+    {
+      "severity": "warning",
+      "file": "cross-file",
+      "path": "中微公司",
+      "code": "stock_pct_cross_file_conflict",
+      "message": "中微公司 跨文件涨跌幅差异过大：intraday.json 1.49% vs opportunity-watch.json 9.51%",
       "impact_level": "price_review",
       "decision_action": "价格/涨跌幅相关结论降权，需二次行情源复核"
     }
@@ -48,7 +66,7 @@
       "label": "二次行情复核",
       "file": "cross-file",
       "code": "stock_pct_cross_file_conflict",
-      "problem": "澜起科技 跨文件涨跌幅差异过大：intraday.json -1.42% vs opportunity-watch.json 7.59%",
+      "problem": "澜起科技 跨文件涨跌幅差异过大：intraday.json -1.42% vs opportunity-watch.json 7.76%",
       "decision_action": "价格/涨跌幅相关结论降权，需二次行情源复核",
       "next_step": "用第二行情源复核涨跌幅、quote_time 和代表股方向；未确认前只做验证。",
       "unblock_condition": "price_review=0 或相关来源标记 trusted/cross verified。"
@@ -89,10 +107,10 @@
   ],
   "counts": {
     "critical": 0,
-    "warning": 2,
+    "warning": 4,
     "info": 2,
     "blocking": 0,
-    "price_review": 2,
+    "price_review": 4,
     "signal_review": 0,
     "background_review": 2
   },
