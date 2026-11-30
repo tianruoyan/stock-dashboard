@@ -1,33 +1,35 @@
 {
-  "timestamp": "2026-11-30T11:35:37+08:00",
+  "timestamp": "2026-11-30T11:43:21+08:00",
   "current_signal_date": "2026-11-30",
   "quality_gate": {
     "status": "degraded",
-    "summary": "共 4 条检查提示，其中 2 条需处理、2 条背景记录（1 个价格/行情复核，3 个背景复核）。",
+    "summary": "共 3 条检查提示，其中 1 条需处理、2 条背景记录（1 个价格/行情复核，2 个背景复核）。",
     "decision_flags": [
       "数据质量待确认"
     ],
     "blocking_count": 0,
     "price_review_count": 1,
-    "background_review_count": 3
+    "background_review_count": 2
   },
-  "summary": "11:03科创50+2.09%、上证+0.58%、沪深300-0.08%；市场涨跌家数缺失。 数据质量：共 4 条检查提示，其中 2 条需处理、2 条背景记录（1 个价格/行情复核，3 个背景复核）。",
+  "summary": "午间科创50+4.60%、创业板指+2.77%、上证+1.35%；涨跌家数缺失，广度无法确认。 数据质量：共 3 条检查提示，其中 1 条需处理、2 条背景记录（1 个价格/行情复核，2 个背景复核）。",
   "observation_coverage": {
-    "summary": "独立盘面/盘后扫描 8 条，但缺少纯主动新线。",
-    "independent_count": 8,
+    "summary": "主动扫描捕捉 1 条：未命名主题",
+    "independent_count": 9,
     "inherited_count": 15,
-    "active_market_count": 0,
+    "active_market_count": 1,
     "postmarket_scan_count": 0,
     "topic_inherited_count": 9,
     "verification_count": 2,
-    "active_titles": [],
-    "status": "independent"
+    "active_titles": [
+      "未命名主题"
+    ],
+    "status": "active"
   },
   "decision_brief": {
     "stance": "风险优先，只做验证",
     "action": "不把候选方向当交易机会；先看风险收敛、数据恢复和核心承接。",
     "reasons": [
-      "共 4 条检查提示，其中 2 条需处理、2 条背景记录（1 个价格/行情复核，3 个背景复核）。",
+      "共 3 条检查提示，其中 1 条需处理、2 条背景记录（1 个价格/行情复核，2 个背景复核）。",
       "A/B级风险 7 条",
       "风险优先冲突 2 条",
       "可用机会 0 条，降权候选 8 条"
@@ -54,7 +56,7 @@
       },
       {
         "label": "背景来源复核",
-        "file": "midday.json",
+        "file": "postmarket.json",
         "next_step": "补官方/交易所/公司公告来源；未补齐前不升级为核心依据。",
         "unblock_condition": "官方来源补齐或确认不影响交易触发。"
       }
@@ -509,7 +511,7 @@
       "title": "数据质量降级",
       "type": "data_quality",
       "trigger_reason": "风控兜底触发：市场宽度、数据质量或回撤条件触发风险优先。",
-      "conclusion": "共 4 条检查提示，其中 2 条需处理、2 条背景记录（1 个价格/行情复核，3 个背景复核）。",
+      "conclusion": "共 3 条检查提示，其中 1 条需处理、2 条背景记录（1 个价格/行情复核，2 个背景复核）。",
       "confidence": "high",
       "evidence": [
         "资料适用日期不是当前交易日：2026-11-27"
@@ -542,6 +544,48 @@
         "有下一步验证",
         "有证伪条件",
         "有来源文件"
+      ]
+    },
+    {
+      "title": "未命名主题",
+      "type": "theme",
+      "trigger_reason": "主动盘面扫描触发：涨跌停、炸板、尾盘承接或板块扩散出现可验证变化。",
+      "conclusion": "风险线需继续观察。",
+      "confidence": "medium",
+      "evidence": [],
+      "source_files": [
+        "midday.json"
+      ],
+      "watch_next": [
+        "午后观察承接和宽度恢复，避免追高。"
+      ],
+      "invalidation": "未命名主题风险信号收敛、核心股重新放量承接，则风险降级。",
+      "tags": [
+        "科技硬件链",
+        "机器人/工业自动化",
+        "风控"
+      ],
+      "quality_flags": [],
+      "tone": "risk",
+      "discovery_type": "active_market_scan",
+      "evidence_score": 14,
+      "missing_evidence": [
+        "缺少可核验证据",
+        "缺少量化盘口证据",
+        "缺少代表股验证"
+      ],
+      "next_action": "午后观察承接和宽度恢复，避免追高。",
+      "observation_source": "主动盘面扫描",
+      "independent_observation": true,
+      "signal_score": 43,
+      "signal_grade": "D",
+      "use_action": "仅复核",
+      "use_reasons": [
+        "缺少证据",
+        "有下一步验证",
+        "有证伪条件",
+        "有来源文件",
+        "有证据缺口"
       ]
     },
     {
@@ -833,11 +877,11 @@
       "conclusion": "代表股涨跌见下方；还需板块跟涨、成交和持续性确认，目前仅作观察。",
       "confidence": "low",
       "evidence": [
-        "紫光股份（000938）+7.72%，11:34:42，腾讯财经HTTP",
-        "中兴通讯（000063）+1.61%，11:35:24，腾讯财经HTTP",
-        "菲菱科思（301191）+4.48%，11:34:45，腾讯财经HTTP",
-        "共进股份（603118）+1.52%，11:35:13，腾讯财经HTTP",
-        "锐捷网络（301165）+3.94%，11:34:48，腾讯财经HTTP"
+        "紫光股份（000938）+7.72%，11:42:42，腾讯财经HTTP",
+        "中兴通讯（000063）+1.61%，11:42:24，腾讯财经HTTP",
+        "菲菱科思（301191）+4.48%，11:42:45，腾讯财经HTTP",
+        "共进股份（603118）+1.52%，11:42:43，腾讯财经HTTP",
+        "锐捷网络（301165）+3.94%，11:42:48，腾讯财经HTTP"
       ],
       "source_files": [
         "opportunity-watch.json"
@@ -877,7 +921,7 @@
       "conclusion": "等待代表股最新行情，暂不列为优先机会。",
       "confidence": "low",
       "evidence": [
-        "中微公司（688012）+5.73%，11:35:08，腾讯财经HTTP"
+        "中微公司（688012）+5.73%，11:42:38，腾讯财经HTTP"
       ],
       "source_files": [
         "opportunity-watch.json"
@@ -917,8 +961,8 @@
       "conclusion": "代表股涨跌见下方；还需板块跟涨、成交和持续性确认，目前仅作观察。",
       "confidence": "low",
       "evidence": [
-        "新易盛（300502）+3.08%，11:35:15，腾讯财经HTTP",
-        "中际旭创（300308）+1.80%，11:35:33，腾讯财经HTTP"
+        "新易盛（300502）+3.08%，11:42:15，腾讯财经HTTP",
+        "中际旭创（300308）+1.80%，11:42:33，腾讯财经HTTP"
       ],
       "source_files": [
         "opportunity-watch.json"
@@ -958,7 +1002,7 @@
       "conclusion": "等待代表股最新行情，暂不列为优先机会。",
       "confidence": "low",
       "evidence": [
-        "澜起科技（688008）+5.79%，11:35:08，腾讯财经HTTP"
+        "澜起科技（688008）+5.79%，11:42:38，腾讯财经HTTP"
       ],
       "source_files": [
         "opportunity-watch.json"
@@ -1066,28 +1110,28 @@
       ]
     },
     {
-      "title": "风控验证",
+      "title": "科技硬件链验证",
       "type": "verification",
       "trigger_reason": "验证队列触发：前序结论需要用下一交易窗口确认或证伪。",
-      "conclusion": "看涨停105负反馈是否收敛，跌停/炸板是否减少。",
+      "conclusion": "观察科技设备承接及宽度恢复。",
       "confidence": "actionable",
       "evidence": [],
       "source_files": [
-        "theme-shifts.json"
+        "midday.json"
       ],
       "watch_next": [
-        "看涨停105负反馈是否收敛，跌停/炸板是否减少。"
+        "观察科技设备承接及宽度恢复。"
       ],
       "invalidation": "条件不出现或反向出现，即撤销对应方向判断。",
       "tags": [
-        "风控"
+        "科技硬件链"
       ],
       "quality_flags": [],
-      "tone": "risk",
+      "tone": "neutral",
       "discovery_type": "verification_queue",
       "evidence_score": 35,
       "missing_evidence": [],
-      "next_action": "看涨停105负反馈是否收敛，跌停/炸板是否减少。",
+      "next_action": "观察科技设备承接及宽度恢复。",
       "observation_source": "验证队列",
       "independent_observation": true,
       "signal_score": 60,
@@ -1102,6 +1146,20 @@
     }
   ],
   "conflicts": [
+    {
+      "theme": "科技硬件链",
+      "sections": [
+        "opportunities",
+        "verifications"
+      ],
+      "verdict": "候选分歧，观察验证",
+      "severity": "watch",
+      "action": "保留验证，不升级为交易机会。",
+      "evidence": [
+        "机会：C级/降权观察，科技硬件链 有新出现或轮动增强迹象，需看次日扩散确认。",
+        "验证：B级/等待确认，观察科技设备承接及宽度恢复。"
+      ]
+    },
     {
       "theme": "光模块/高速互联",
       "sections": [
