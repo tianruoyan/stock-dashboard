@@ -1205,7 +1205,7 @@
         "secondary_source": "富途行情",
         "secondary_verification": {
           "state": "insufficient_precision",
-          "checked_at": "2026-11-30T14:33:41+08:00",
+          "checked_at": "2026-11-30T14:37:08+08:00",
           "source": "富途行情",
           "reason": "至少2只代表股已识别，但外部行情无法精确对齐触发时点；维持观察，不误判为行情冲突。",
           "representatives": [
@@ -1644,7 +1644,7 @@
         "secondary_source": "富途行情",
         "secondary_verification": {
           "state": "insufficient_precision",
-          "checked_at": "2026-11-30T14:33:41+08:00",
+          "checked_at": "2026-11-30T14:37:08+08:00",
           "source": "富途行情",
           "reason": "至少2只代表股已识别，但外部行情无法精确对齐触发时点；维持观察，不误判为行情冲突。",
           "representatives": [
@@ -1789,7 +1789,7 @@
         "secondary_source": "富途行情",
         "secondary_verification": {
           "state": "insufficient_precision",
-          "checked_at": "2026-11-30T14:33:41+08:00",
+          "checked_at": "2026-11-30T14:37:08+08:00",
           "source": "富途行情",
           "reason": "至少2只代表股已识别，但外部行情无法精确对齐触发时点；维持观察，不误判为行情冲突。",
           "representatives": [
@@ -2081,7 +2081,7 @@
         "secondary_source": "富途行情",
         "secondary_verification": {
           "state": "insufficient_precision",
-          "checked_at": "2026-11-30T14:33:41+08:00",
+          "checked_at": "2026-11-30T14:37:08+08:00",
           "source": "富途行情",
           "reason": "至少2只代表股已识别，但外部行情无法精确对齐触发时点；维持观察，不误判为行情冲突。",
           "representatives": [
@@ -2335,7 +2335,7 @@
         "secondary_source": "富途行情",
         "secondary_verification": {
           "state": "insufficient_precision",
-          "checked_at": "2026-11-30T14:33:41+08:00",
+          "checked_at": "2026-11-30T14:37:08+08:00",
           "source": "富途行情",
           "reason": "至少2只代表股已识别，但外部行情无法精确对齐触发时点；维持观察，不误判为行情冲突。",
           "representatives": [
@@ -2458,14 +2458,14 @@
       "is_old_economy": false,
       "source_watch_id": "CMP/靶材/材料耗材",
       "quote_audit": {
-        "provider": "本地盘中监控、腾讯财经HTTP",
+        "provider": "本地盘中监控、富途行情（腾讯备用）",
         "primary_source": "腾讯财经HTTP",
         "quote_time": "2026-11-30T14:34:12+08:00",
         "pct_field": "3分钟涨跌幅",
         "sample_count": 3,
         "max_abs_leader_change_pct": 0.5008,
         "sanity_checks": {
-          "cross_source_verified": false,
+          "cross_source_verified": true,
           "price_move_valid": false,
           "volume_valid": false,
           "direction_ratio_valid": true,
@@ -2476,7 +2476,75 @@
         "direction_ratio": 1.0,
         "volume_ratio": 1.1836,
         "relative_volume_vs_yesterday": null,
-        "missing_confirmation": "等待富途行情按触发时点交叉核验；通过前只作候选或观察，不作为确认交易信号。"
+        "missing_confirmation": "等待富途行情按触发时点交叉核验；通过前只作候选或观察，不作为确认交易信号。",
+        "secondary_source": "富途行情",
+        "secondary_verification": {
+          "state": "passed",
+          "checked_at": "2026-11-30T14:35:59+08:00",
+          "source": "富途行情",
+          "reason": "富途行情已按代表股触发时点对齐，方向和价格变化相互支持。",
+          "representatives": [
+            {
+              "股票": "江丰电子",
+              "代码": "300666.SZ",
+              "监控涨跌幅": 0.0474,
+              "富途涨跌幅": 0.0474,
+              "腾讯涨跌幅": 0.354,
+              "起始分钟": "14:31:12",
+              "结束分钟": "14:34:12",
+              "对齐方式": "逐笔行情同一时点对齐",
+              "时间偏差秒": 0.0,
+              "可比涨跌范围": [
+                0.0431,
+                0.2415
+              ],
+              "方向一致": false,
+              "幅度一致": false,
+              "复核结论": "行情精度不足"
+            },
+            {
+              "股票": "华海清科",
+              "代码": "688120.SH",
+              "监控涨跌幅": 0.2777,
+              "富途涨跌幅": 0.4734,
+              "腾讯涨跌幅": 0.4762,
+              "起始分钟": "14:31:08",
+              "结束分钟": "14:34:07",
+              "对齐方式": "逐笔行情同一时点对齐",
+              "时间偏差秒": 0.42,
+              "可比涨跌范围": [
+                0.3817,
+                0.5731
+              ],
+              "方向一致": true,
+              "幅度一致": true,
+              "复核结论": "一致"
+            },
+            {
+              "股票": "安集科技",
+              "代码": "688019.SH",
+              "监控涨跌幅": 0.5008,
+              "富途涨跌幅": 0.5008,
+              "腾讯涨跌幅": -0.2614,
+              "起始分钟": "14:31:09",
+              "结束分钟": "14:34:11",
+              "对齐方式": "逐笔行情同一时点对齐",
+              "时间偏差秒": 1.7,
+              "可比涨跌范围": [
+                0.3392,
+                0.5008
+              ],
+              "方向一致": true,
+              "幅度一致": true,
+              "复核结论": "一致"
+            }
+          ],
+          "window_minutes": 3,
+          "direction_agreement_ratio": 1.0,
+          "magnitude_agreement_ratio": 1.0,
+          "fingerprint": "9eda41e2d50c384d15c6",
+          "verifier_version": "futu-opend-2026-07-27.3"
+        }
       },
       "source_status": "degraded_partial",
       "valid_until": "2026-11-30T14:39:12+08:00",
@@ -2537,7 +2605,7 @@
       "is_old_economy": false,
       "source_watch_id": "PCB-电子布",
       "quote_audit": {
-        "provider": "本地盘中监控、腾讯财经HTTP",
+        "provider": "本地盘中监控、富途行情（腾讯备用）",
         "primary_source": "腾讯财经HTTP",
         "quote_time": "2026-11-30T14:34:12+08:00",
         "pct_field": "3分钟涨跌幅",
@@ -2555,7 +2623,73 @@
         "direction_ratio": 1.0,
         "volume_ratio": 1.0614,
         "relative_volume_vs_yesterday": null,
-        "missing_confirmation": "等待富途行情按触发时点交叉核验；通过前只作候选或观察，不作为确认交易信号。"
+        "missing_confirmation": "等待富途行情按触发时点交叉核验；通过前只作候选或观察，不作为确认交易信号。",
+        "secondary_source": "富途行情",
+        "secondary_verification": {
+          "state": "insufficient_precision",
+          "checked_at": "2026-11-30T14:37:08+08:00",
+          "source": "富途行情",
+          "reason": "至少2只代表股已识别，但外部行情无法精确对齐触发时点；维持观察，不误判为行情冲突。",
+          "representatives": [
+            {
+              "股票": "华正新材",
+              "代码": "603186.SH",
+              "监控涨跌幅": 0.0,
+              "富途涨跌幅": 0.0,
+              "腾讯涨跌幅": 0.0,
+              "起始分钟": "14:31:11",
+              "结束分钟": "14:34:07",
+              "对齐方式": "逐笔行情同一时点对齐",
+              "时间偏差秒": 4.25,
+              "可比涨跌范围": [
+                0.0,
+                0.0
+              ],
+              "方向一致": false,
+              "幅度一致": false,
+              "复核结论": "行情精度不足"
+            },
+            {
+              "股票": "生益科技",
+              "代码": "600183.SH",
+              "监控涨跌幅": 0.0,
+              "富途涨跌幅": 0.0,
+              "腾讯涨跌幅": 0.0,
+              "起始分钟": "14:31:09",
+              "结束分钟": "14:34:09",
+              "对齐方式": "逐笔行情同一时点对齐",
+              "时间偏差秒": 0.4,
+              "可比涨跌范围": [
+                0.0,
+                0.0
+              ],
+              "方向一致": false,
+              "幅度一致": false,
+              "复核结论": "行情精度不足"
+            },
+            {
+              "股票": "南亚新材",
+              "代码": "688519.SH",
+              "监控涨跌幅": 0.6593,
+              "富途涨跌幅": 0.6593,
+              "腾讯涨跌幅": 0.6485,
+              "起始分钟": "14:31:08",
+              "结束分钟": "14:34:11",
+              "对齐方式": "逐笔行情同一时点对齐",
+              "时间偏差秒": 2.61,
+              "可比涨跌范围": [
+                0.6374,
+                0.7147
+              ],
+              "方向一致": true,
+              "幅度一致": true,
+              "复核结论": "一致"
+            }
+          ],
+          "window_minutes": 3,
+          "fingerprint": "d181a3cb257f8b525a38",
+          "verifier_version": "futu-opend-2026-07-27.3"
+        }
       },
       "source_status": "degraded_partial",
       "valid_until": "2026-11-30T14:39:12+08:00",
@@ -2616,7 +2750,7 @@
       "is_old_economy": false,
       "source_watch_id": "PCB-电子布",
       "quote_audit": {
-        "provider": "本地盘中监控、腾讯财经HTTP",
+        "provider": "本地盘中监控、富途行情（腾讯备用）",
         "primary_source": "腾讯财经HTTP",
         "quote_time": "2026-11-30T14:34:36+08:00",
         "pct_field": "3分钟涨跌幅",
@@ -2634,7 +2768,73 @@
         "direction_ratio": 1.0,
         "volume_ratio": 0.866,
         "relative_volume_vs_yesterday": null,
-        "missing_confirmation": "等待富途行情按触发时点交叉核验；通过前只作候选或观察，不作为确认交易信号。"
+        "missing_confirmation": "等待富途行情按触发时点交叉核验；通过前只作候选或观察，不作为确认交易信号。",
+        "secondary_source": "富途行情",
+        "secondary_verification": {
+          "state": "insufficient_precision",
+          "checked_at": "2026-11-30T14:37:08+08:00",
+          "source": "富途行情",
+          "reason": "至少2只代表股已识别，但外部行情无法精确对齐触发时点；维持观察，不误判为行情冲突。",
+          "representatives": [
+            {
+              "股票": "中国巨石",
+              "代码": "600176.SH",
+              "监控涨跌幅": 0.0,
+              "富途涨跌幅": 0.0,
+              "腾讯涨跌幅": 0.0,
+              "起始分钟": "14:31:32",
+              "结束分钟": "14:34:33",
+              "对齐方式": "逐笔行情同一时点对齐",
+              "时间偏差秒": 0.87,
+              "可比涨跌范围": [
+                0.0,
+                0.0
+              ],
+              "方向一致": false,
+              "幅度一致": false,
+              "复核结论": "行情精度不足"
+            },
+            {
+              "股票": "宏和科技",
+              "代码": "603256.SH",
+              "监控涨跌幅": 0.0,
+              "富途涨跌幅": 0.0,
+              "腾讯涨跌幅": 0.0,
+              "起始分钟": "14:31:36",
+              "结束分钟": "14:34:36",
+              "对齐方式": "逐笔行情同一时点对齐",
+              "时间偏差秒": 1.81,
+              "可比涨跌范围": [
+                0.0,
+                0.0
+              ],
+              "方向一致": false,
+              "幅度一致": false,
+              "复核结论": "行情精度不足"
+            },
+            {
+              "股票": "国际复材",
+              "代码": "301526.SZ",
+              "监控涨跌幅": 0.1502,
+              "富途涨跌幅": 0.1502,
+              "腾讯涨跌幅": 0.3505,
+              "起始分钟": "14:31:33",
+              "结束分钟": "14:34:33",
+              "对齐方式": "逐笔行情同一时点对齐",
+              "时间偏差秒": 0.0,
+              "可比涨跌范围": [
+                0.1502,
+                0.2003
+              ],
+              "方向一致": true,
+              "幅度一致": true,
+              "复核结论": "一致"
+            }
+          ],
+          "window_minutes": 3,
+          "fingerprint": "cd6bca94f91b9a13bf8f",
+          "verifier_version": "futu-opend-2026-07-27.3"
+        }
       },
       "source_status": "degraded_partial",
       "valid_until": "2026-11-30T14:39:36+08:00",
@@ -2648,12 +2848,12 @@
   "quote_audit": {
     "provider": "本地盘中监控、富途行情（腾讯备用）",
     "quote_time": "2026-11-30T14:34:36+08:00",
-    "pct_field": "各异动卡标注的3分钟涨跌幅",
+    "pct_field": "各异动卡标注的短周期涨跌幅",
     "sanity_checks": {
       "sample_count": 20,
       "max_abs_leader_change_pct": 2.1577,
       "cross_source_verified": false,
-      "verified_alert_count": 6
+      "verified_alert_count": 7
     }
   },
   "note": "异动来自本地短周期监控；候选卡须经富途行情按触发时点复核后才能升级。"
