@@ -55,6 +55,17 @@ let checks=0;const check=(value,label)=>{assert.ok(value,label);checks++;};
     check(context.alertConfirmationLevel(normalized({quote_audit}),true)==='candidate',`${key}: contradicting audit never confirmed`);
   }
   check(context.alertConfirmationLevel(normalized({confirmation_level:'candidate'}),true)==='candidate','candidate is not auto-promoted');
+  for (const state of ['pending','failed','error','mismatch','insufficient_precision']) {
+    const item=normalized({confirmation_level:'candidate',leaders:[{name:'代表股',change_pct:2}],quote_audit:{...row.quote_audit,secondary_verification:{state}}});
+    check(context.hasUsablePrimaryAlert(item),`${state}: secondary cannot veto primary`);
+    const html=context.renderAlertConfirmation(item,'candidate','trade');
+    check(html.includes('短线看什么') && !html.includes('等待交叉'),`${state}: timely trading guidance`);
+    check(html.includes('报价有差异') === (state==='mismatch'),`${state}: only actual conflict warns`);
+    item.quote_audit.quote_time='2026-10-09T10:00:00+08:00';
+    check(!context.hasUsablePrimaryAlert(item),'stale primary never usable');
+    check(context.renderAlertConfirmation(item,'candidate','trade').includes('行情暂不可用'),'bad primary warning retained');
+  }
+  check(context.alertTradingText('代表股上涨；缺少第二行情源交叉验证；成交放大5x')==='代表股上涨；成交为对比时段的5倍','trading facts retained without engineering text');
   offline=false;payload={...payload,source_status:'monitor_session_closed'};await context.updateAll();
   check(document.getElementById('alerts').innerHTML.includes('已收盘，仅供回看'),'all closed-session cards become historical');
   check(!document.getElementById('alerts').innerHTML.includes('确认机会'),'closed cards never keep confirmation badge');

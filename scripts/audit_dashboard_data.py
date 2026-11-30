@@ -8,7 +8,7 @@ from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from typing import Any
 from data_validity import premarket_timing, source_window
-from alert_validity import alert_cross_verified, alert_quote_audit, alert_time_state
+from alert_validity import alert_cross_verified, alert_quote_audit, alert_time_state, alert_quote_failed
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -693,9 +693,11 @@ def validate_alert_quote_audit(data: dict[str, Any], alerts: list[Any], polluted
             code = "bad_alert_quote_audit" if requires_trade_gate else "historical_alert_quote_audit_incomplete"
             issues.append(issue(severity, "alert.json", code, f"quote_audit.sanity_checks.sample_count 非数字：{sanity.get('sample_count')}", "quote_audit.sanity_checks"))
     if (polluted or requires_trade_gate) and not alert_cross_verified(audit):
-        severity = "critical" if requires_trade_gate else "warning"
+        severity = "warning"
         code = "alert_quote_not_cross_verified" if requires_trade_gate else "historical_alert_not_cross_verified"
-        issues.append(issue(severity, "alert.json", code, "明确确认的当前盘中交易信号必须通过逐条交叉行情核验后才能发布" if requires_trade_gate else "当前行情污染源仍降级，观察或历史信号未交叉验证，只能降权参考", "quote_audit.sanity_checks"))
+        issues.append(issue(severity, "alert.json", code, "第二行情源尚未确认，不阻塞有效主行情的短线提醒", "quote_audit.sanity_checks"))
+    if requires_trade_gate and alert_quote_failed(audit):
+        issues.append(issue("critical", "alert.json", "primary_alert_quote_failed", "主行情价格、成交或方向检查失败，不作为当前交易依据", "quote_audit.sanity_checks"))
 
 
 def alert_requires_trade_gate(data: dict[str, Any], alerts: list[Any], now: datetime, phase: str) -> bool:
@@ -1193,6 +1195,8 @@ def issue_impact(code: str, file: str, message: str) -> tuple[str, str]:
         "candidate_alert_evidence_weak",
     }:
         return "blocking", "禁止作为交易依据，需修复后重产"
+    if code in {"alert_quote_not_cross_verified", "historical_alert_not_cross_verified"}:
+        return "background_review", "第二行情源后台核对，不阻塞有效主行情提醒"
     if code == "historical_candidate_alert_evidence_weak":
         return "signal_review", "仅作历史复核，不得恢复为当前候选"
     if code in {"source_degraded", "source_failed"}:

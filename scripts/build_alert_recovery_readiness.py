@@ -144,7 +144,7 @@ def active_alert_status(quote_audit: dict[str, Any], forbidden: list[dict[str, A
     if confirmed and all(alert_cross_verified(alert_quote_audit(item, quote_audit)) for item in confirmed):
         return "active_verified", "当前确认异动已带交叉验证审计，可作为提示但仍需看盘面承接。"
     if not confirmed and len(candidates) == len(alerts):
-        return "candidate_visible", "盘中候选异动证据完整，可展示为待确认；未通过双源核验前不得升级为确认机会。"
+        return "candidate_visible", "已发现短线异动，关注代表股能否继续走强及跟涨股是否增加。"
     return "active_needs_review", "当前异动尚未通过确认门禁，需复核后使用。"
 
 

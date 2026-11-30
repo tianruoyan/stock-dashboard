@@ -71,11 +71,11 @@ def alert_quote_audit(item: dict[str, Any], fallback: Any = None) -> dict[str, A
 
 
 def alert_quote_failed(audit: dict[str, Any]) -> bool:
+    """Primary-feed faults only; secondary outages/conflicts do not veto alerts."""
     sanity = audit.get("sanity_checks")
     if isinstance(sanity, dict) and any(sanity.get(key) is False for key in ("price_move_valid", "volume_valid", "direction_ratio_valid")):
         return True
-    verification = audit.get("secondary_verification")
-    return isinstance(verification, dict) and verification.get("state") in {"mismatch", "failed", "error"}
+    return False
 
 
 def alert_cross_verified(audit: dict[str, Any]) -> bool:

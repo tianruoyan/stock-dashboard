@@ -2992,7 +2992,7 @@ function renderAlerts(data) {
     const badge = confirmation === "invalidated" ? '<span class="badge watch">已失效</span>' :
                   !isFresh ? '<span class="badge watch">历史触发</span>' :
                   confirmation === "confirmed" ? '<span class="badge signal">确认机会</span>' :
-                  confirmation === "candidate" && purpose === "trade" ? '<span class="badge volume">候选机会</span>' :
+                  confirmation === "candidate" && purpose === "trade" ? '<span class="badge volume">短线机会观察</span>' :
                   a._syntheticOpportunity ? '<span class="badge signal">全景机会</span>' :
                   isResolved ? '<span class="badge watch">历史风险</span>' :
                   purpose === "style" ? `<span class="badge old">${escapeHtml(alertStyleLabel(a))}</span>` :
@@ -3004,14 +3004,14 @@ function renderAlerts(data) {
     const leaders = (a.leaders || []).slice(0, 3).map(l => {
       const move = Number(l.change_pct);
       const isDayMove = l.metric_label === "日内";
-      const label = isDayMove ? "日内" : "3m";
+      const label = isDayMove ? "日内" : "3分钟";
       const moveText = Number.isFinite(move)
         ? `<span class="pct ${move >= 0 ? 'up' : 'down'}">${label} ${move > 0 ? '+' : ''}${move.toFixed(2)}%</span>`
         : `<span class="pct muted">${label} --</span>`;
       const title = isDayMove ? (isFresh ? "当日涨跌幅，不代表短线急拉" : "历史触发时的当日涨跌幅，不代表当前行情") : "触发窗口的3分钟涨跌幅，不是实时股价";
-      return `<span class="leader" title="${title}">${l.name} ${moveText}</span>`;
+      return `<span class="leader" title="${title}">${escapeHtml(l.name)} ${moveText}</span>`;
     }).join(" ");
-    const reason = String(a.reason || "").replace(/代表股篮子平均/g, "观察的代表股平均");
+    const reason = alertTradingText(a.reason);
     const shortReason = truncateText(reason, 58);
     const reasonDetail = reason.length > shortReason.length
       ? `<details class="alert-detail"><summary>触发说明</summary><div>${escapeHtml(reason)}</div></details>`
@@ -3043,7 +3043,7 @@ function renderAlerts(data) {
       ${factorHtml}
       ${reasonDetail}
     </div>`;
-    return isFresh ? card : `<details class="historical-alert"><summary>${escapeHtml(sectorName)} · ${escapeHtml(formatUpdateTime(new Date(a._eventTime || a._received).toISOString()))} · 历史触发，仅供回看</summary>${card}</details>`;
+    return isFresh ? card : `<details class="historical-alert"><summary>${escapeHtml(sectorName)} · ${escapeHtml(formatUpdateTime(new Date(a._eventTime || a._received).toISOString()))} · ${ageMin < 30 ? "刚刚发生，已过短线触发时段" : "历史触发，仅供回看"}</summary>${card}</details>`;
   }).join("") + watchQueue;
 }
 
@@ -3628,16 +3628,40 @@ function hasTrustedQuoteAudit(alert) {
     sanity.cross_source_verified === true;
 }
 
+function hasUsablePrimaryAlert(alert) {
+  const audit = alert?.quote_audit;
+  const sanity = audit?.sanity_checks || {};
+  const quoted = alertDeadlineMs(audit?.quote_time);
+  const event = alert._eventTime || alertEventTime(alert);
+  return Boolean(audit?.primary_source || audit?.provider || audit?.source) &&
+    Number.isFinite(quoted) && event > 0 && Math.abs(quoted - event) <= 60000 &&
+    !["price_move_valid", "volume_valid", "direction_ratio_valid"].some(key => sanity[key] === false) &&
+    Array.isArray(alert.leaders) && alert.leaders.length > 0 &&
+    alert.leaders.every(l => l.change_pct !== null && l.change_pct !== "" && Number.isFinite(Number(l.change_pct)));
+}
+
+function alertTradingText(value) {
+  return String(value || "").split(/[；;。]/).map(part => part.replace(
+    /[，,]?\s*(?:但|还差|仍)?(?:缺少|缺|等待|待)?第二行情源(?:交叉验证|核验|验证)?[^，,；;。]*/g, ""
+  )).filter(part => part.trim() &&
+    !/第二行情源|交叉验证|quote_audit|cross_source|monitor\.log|候选门禁/.test(part)
+  ).join("；").replace(/代表股篮子平均/g, "观察的代表股平均").replace(/成交放大([\d.]+)x/g, "成交为对比时段的$1倍");
+}
+
 function renderAlertConfirmation(alert, confirmation, purpose) {
-  if (purpose !== "trade" || !isAlertFresh(alert)) return "";
+  if (!isAlertFresh(alert)) return "";
+  if (!alert._syntheticOpportunity && !alert._syntheticRisk && !hasUsablePrimaryAlert(alert)) {
+    return '<div class="alert-resolution stale"><b>行情暂不可用</b><span>本次价格或报价时间异常，暂不据此操作。</span></div>';
+  }
+  const conflict = alert.quote_audit?.secondary_verification?.state === "mismatch"
+    ? '<div class="alert-resolution"><b>报价有差异</b><span>不同来源报价有差异，下单前请查看交易软件确认。</span></div>' : "";
+  if (purpose === "risk") return conflict + '<div class="alert-confirm candidate"><b>注意回落风险</b><span>留意代表股能否止跌；若跟跌股票增加，避免急于抄底。</span></div>';
+  if (purpose !== "trade") return conflict;
   if (confirmation === "confirmed") {
-    return `<div class="alert-confirm"><b>为什么升级</b><span>${escapeHtml(alertConfirmReason(alert))}</span></div>`;
+    return conflict + `<div class="alert-confirm"><b>关注理由</b><span>${escapeHtml(alertConfirmReason(alert))}；若代表股回落、跟涨股减少，不追涨。</span></div>`;
   }
   if (confirmation === "candidate") {
-    if (hasTrustedQuoteAudit(alert)) {
-      return `<div class="alert-confirm candidate"><b>行情已核验，仍待交易确认</b><span>代表股短周期行情已有第二来源核验；仍等待封单、后排扩散或ETF同向。</span></div>`;
-    }
-    return `<div class="alert-confirm candidate"><b>还差确认</b><span>等待交叉行情源、封单/后排扩散或ETF同向确认。</span></div>`;
+    return conflict + '<div class="alert-confirm candidate"><b>短线看什么</b><span>关注领涨股能否保持强势、跟涨股是否增加；若急拉后回落或只有少数股票上涨，不追高。</span></div>';
   }
   return `<div class="alert-resolution stale"><b>未达机会条件</b><span>缺少短周期价格、成交、扩散或行情核验依据。</span></div>`;
 }
@@ -3933,6 +3957,7 @@ function renderCodexIntraday(data) {
   let html = `
     <div class="subsection intraday-snapshot">
       <h3>盘中事实速读</h3>
+      ${data.sentiment?.judgement || data.sentiment?.interpretation ? `<details class="intraday-analysis-history"><summary>查看上次分析判断 · ${escapeHtml(formatUpdateTime(data.analysis_time || data.timestamp) || '时间待确认')}</summary><p>以下保留当时判断，数据限制可能已变化；不代表当前交易信号。</p><p>${escapeHtml(data.sentiment.judgement || data.sentiment.interpretation)}</p></details>` : ''}
       <div class="snapshot-grid">
         <div class="snapshot-item snapshot-wide">
           <span>${themes[0]?.type === 'strong_line' && !/未确认|观察|待/.test(mainLineStatus) ? '当前主线' : '重点观察'}</span>

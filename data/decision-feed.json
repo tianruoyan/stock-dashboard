@@ -1,48 +1,49 @@
 {
-  "timestamp": "2026-11-02T15:06:13+08:00",
-  "current_signal_date": "2026-11-02",
+  "timestamp": "2026-11-30T11:07:37+08:00",
+  "current_signal_date": "2026-11-30",
   "quality_gate": {
     "status": "degraded",
-    "summary": "共 6 条检查提示，其中 4 条需处理、2 条背景记录（1 个价格/行情复核，2 个信号复核，3 个背景复核）。",
+    "summary": "共 4 条检查提示，其中 2 条需处理、2 条背景记录（1 个价格/行情复核，3 个背景复核）。",
     "decision_flags": [
-      "机会信号需降权转验证",
-      "盘中异动源降级，alert 类信号降权"
+      "数据质量待确认"
     ],
     "blocking_count": 0,
     "price_review_count": 1,
     "background_review_count": 3
   },
-  "summary": "事实：15:00收盘可核验行情显示五大指数均上涨，科创50+3.11%、创业板指+1.87%，上证指数+1.08%；上涨4487家、下跌844家，涨停125只、跌停8只、炸板28只。推断：收盘广度与成长风格同步偏强，但炸板仍需作为次日承接风险观察。建议：次日先观察强势方向的量价承接，不以单一行业涨幅直接追涨。 数据质量：共 6 条检查提示，其中 4 条需处…",
+  "summary": "11:03科创50+2.09%、上证+0.58%、沪深300-0.08%；市场涨跌家数缺失。 数据质量：共 4 条检查提示，其中 2 条需处理、2 条背景记录（1 个价格/行情复核，3 个背景复核）。",
   "observation_coverage": {
-    "summary": "主动扫描捕捉 1 条：未命名主题",
-    "independent_count": 5,
-    "inherited_count": 0,
-    "active_market_count": 1,
+    "summary": "独立盘面/盘后扫描 8 条，但缺少纯主动新线。",
+    "independent_count": 8,
+    "inherited_count": 15,
+    "active_market_count": 0,
     "postmarket_scan_count": 0,
-    "topic_inherited_count": 0,
+    "topic_inherited_count": 9,
     "verification_count": 2,
-    "active_titles": [
-      "未命名主题"
-    ],
-    "status": "active"
+    "active_titles": [],
+    "status": "independent"
   },
   "decision_brief": {
-    "stance": "无明确机会，控制回撤",
-    "action": "优先处理风险项，等待新线或主线重新确认。",
+    "stance": "风险优先，只做验证",
+    "action": "不把候选方向当交易机会；先看风险收敛、数据恢复和核心承接。",
     "reasons": [
-      "共 6 条检查提示，其中 4 条需处理、2 条背景记录（1 个价格/行情复核，2 个信号复核，3 个背景复核）。",
-      "A/B级风险 2 条",
-      "可用机会 0 条，降权候选 0 条",
-      "先处理：二次行情复核（source-health.json）"
+      "共 4 条检查提示，其中 2 条需处理、2 条背景记录（1 个价格/行情复核，3 个背景复核）。",
+      "A/B级风险 7 条",
+      "风险优先冲突 2 条",
+      "可用机会 0 条，降权候选 8 条"
     ],
     "risk_focus": [
       "数据质量降级",
-      "主线变化：收盘市场状态"
+      "AI模型/AI应用",
+      "光模块/高速互联"
     ],
-    "upgrade_watch": [],
+    "upgrade_watch": [
+      "#1 主线变化：科技硬件链：服务器、PCB、液冷、交换机与核心股同步放量才跟踪；只高开不追。 数据质量恢复或二次行情源确认前，不升级为可用机会。",
+      "#2 主线变化：AI应用/物理AI：腾讯、阿里、百度相对恒科走强且A股软件放量才观察；未确认不追。 数据质量恢复或二次行情源确认前，不升级为可用机会。",
+      "#3 主线变化：智能驾驶：观察整车、域控、激光雷达是否同步放量；不按海外科技反弹追高。 数据质量恢复或二次行情源确认前，不升级为可用机会。"
+    ],
     "verification_focus": [
-      "观察上涨是否扩散到多数股票，代表股回踩有承接后再考虑，不追急拉。",
-      "观察软件开发、小家电、酒店餐饮等上午强势行业的扩散性；行业涨幅不得替代个股确认。"
+      "先看代表股能否持续走强，再看同板块是否有更多股票跟涨。"
     ],
     "quality_actions": [
       {
@@ -52,15 +53,15 @@
         "unblock_condition": "price_review=0 或相关来源标记 trusted/cross verified。"
       },
       {
-        "label": "信号结构复核",
-        "file": "alert.json",
-        "next_step": "修正字段结构、证据、触发原因和升级条件；未通过前降权展示。",
-        "unblock_condition": "signal_review=0，decision-feed/核心 JSON 契约通过。"
+        "label": "背景来源复核",
+        "file": "midday.json",
+        "next_step": "补官方/交易所/公司公告来源；未补齐前不升级为核心依据。",
+        "unblock_condition": "官方来源补齐或确认不影响交易触发。"
       }
     ]
   },
   "signal_queue": {
-    "summary": "无可用机会，2 条风险优先，2 条只做验证，0 条禁用直用。",
+    "summary": "无可用机会，4 条风险优先，5 条只做验证，1 条禁用直用。",
     "active_opportunities": [],
     "trackable_risks": [
       {
@@ -70,41 +71,448 @@
         "reason": "污染 alert 修复前，盘中异动信号必须降权；观察池个股涨跌幅以已审计源为准。"
       },
       {
-        "title": "主线变化：收盘市场状态",
-        "grade": "A",
-        "use_action": "可跟踪",
-        "reason": "次日先观察强势方向量价承接，不以单一行业涨幅直接追涨。"
+        "title": "AI模型/AI应用",
+        "grade": "B",
+        "use_action": "等待确认",
+        "reason": "腾讯、阿里、百度相对恒科走强且A股软件放量才观察；未确认不追。"
+      },
+      {
+        "title": "光模块/高速互联",
+        "grade": "B",
+        "use_action": "等待确认",
+        "reason": "中际旭创、新易盛、天孚通信与交换机/PCB共振才观察。"
+      },
+      {
+        "title": "半导体设备材料",
+        "grade": "B",
+        "use_action": "等待确认",
+        "reason": "中芯、华虹及A股设备材料核心承接、成交扩散后再观察。"
       }
     ],
     "verification_queue": [
       {
-        "title": "验证条件",
-        "grade": "B",
-        "use_action": "等待确认",
-        "reason": "观察上涨是否扩散到多数股票，代表股回踩有承接后再考虑，不追急拉。"
+        "title": "主线变化：科技硬件链",
+        "grade": "C",
+        "use_action": "降权观察",
+        "reason": "服务器、PCB、液冷、交换机与核心股同步放量才跟踪；只高开不追。"
       },
       {
-        "title": "金融/消费防御验证",
-        "grade": "B",
-        "use_action": "等待确认",
-        "reason": "观察软件开发、小家电、酒店餐饮等上午强势行业的扩散性；行业涨幅不得替代个股确认。"
+        "title": "主线变化：AI应用/物理AI",
+        "grade": "C",
+        "use_action": "降权观察",
+        "reason": "腾讯、阿里、百度相对恒科走强且A股软件放量才观察；未确认不追。"
+      },
+      {
+        "title": "主线变化：智能驾驶",
+        "grade": "C",
+        "use_action": "降权观察",
+        "reason": "观察整车、域控、激光雷达是否同步放量；不按海外科技反弹追高。"
+      },
+      {
+        "title": "主线变化：创新药/CRO",
+        "grade": "C",
+        "use_action": "降权观察",
+        "reason": "仅在行业与代表股同步走强时观察。"
+      },
+      {
+        "title": "AI数据中心硬件",
+        "grade": "C",
+        "use_action": "降权观察",
+        "reason": "服务器、PCB、液冷、交换机与核心股同步放量才跟踪；只高开不追。"
       }
     ],
-    "disabled_signals": []
+    "disabled_signals": [
+      {
+        "title": "冲突主线机会",
+        "use_action": "禁用追高",
+        "reason": "同一主线存在风险优先冲突，只保留验证条件，不作为交易触发。"
+      }
+    ]
   },
-  "opportunities": [],
+  "opportunities": [
+    {
+      "title": "主线变化：科技硬件链",
+      "type": "theme_shift",
+      "trigger_reason": "主线变化扫描触发：升温/降温/抱团/风险状态出现边际变化。",
+      "conclusion": "科技硬件链 有新出现或轮动增强迹象，需看次日扩散确认。",
+      "confidence": "low",
+      "evidence": [
+        "Longbridge 2026-11-27美股收盘。",
+        "高开无量或港股芯片未跟随。",
+        "高位拥挤、单点冲高回落。",
+        "韩股早盘和本地核心股未跟随。",
+        "港股中芯/华虹竞价走弱。"
+      ],
+      "source_files": [
+        "intraday.json",
+        "topics.json"
+      ],
+      "watch_next": [
+        "服务器、PCB、液冷、交换机与核心股同步放量才跟踪；只高开不追。",
+        "中际旭创、新易盛、天孚通信与交换机/PCB共振才观察。",
+        "观察澜起、兆易、江波龙与佰维的实际承接；不以HBM传闻追高。",
+        "中芯、华虹及A股设备材料核心承接、成交扩散后再观察。"
+      ],
+      "invalidation": "科技硬件链 存在高位分化，不能只看单只强股。",
+      "tags": [],
+      "quality_flags": [
+        "数据质量待确认",
+        "全局数据降级，主线变化需二次确认"
+      ],
+      "tone": "good",
+      "discovery_type": "theme_shift_scan",
+      "evidence_score": 98,
+      "missing_evidence": [
+        "数据源降级需二次确认"
+      ],
+      "next_action": "服务器、PCB、液冷、交换机与核心股同步放量才跟踪；只高开不追。",
+      "observation_source": "主线变化扫描",
+      "independent_observation": true,
+      "signal_score": 67,
+      "signal_grade": "C",
+      "use_action": "降权观察",
+      "use_reasons": [
+        "有可核验证据",
+        "有下一步验证",
+        "有证伪条件",
+        "有来源文件",
+        "数据质量降权"
+      ],
+      "upgrade_rank": 1,
+      "upgrade_priority": "优先验证",
+      "upgrade_condition": "服务器、PCB、液冷、交换机与核心股同步放量才跟踪；只高开不追。 数据质量恢复或二次行情源确认前，不升级为可用机会。"
+    },
+    {
+      "title": "主线变化：AI应用/物理AI",
+      "type": "theme_shift",
+      "trigger_reason": "主线变化扫描触发：升温/降温/抱团/风险状态出现边际变化。",
+      "conclusion": "AI应用/物理AI 有升温迹象，但仍需量价和后排扩散验证。",
+      "confidence": "low",
+      "evidence": [
+        "2026-11-27 MSFT +0.59%、AMZN +3.96%；Longbridge。",
+        "港股平台股弱于恒科或软件无量冲高。"
+      ],
+      "source_files": [
+        "topics.json"
+      ],
+      "watch_next": [
+        "腾讯、阿里、百度相对恒科走强且A股软件放量才观察；未确认不追。"
+      ],
+      "invalidation": "AI应用/物理AI 需要次日竞价、量能和后排扩散共同确认。",
+      "tags": [],
+      "quality_flags": [
+        "数据质量待确认",
+        "全局数据降级，主线变化需二次确认"
+      ],
+      "tone": "good",
+      "discovery_type": "theme_shift_scan",
+      "evidence_score": 74,
+      "missing_evidence": [
+        "数据源降级需二次确认"
+      ],
+      "next_action": "腾讯、阿里、百度相对恒科走强且A股软件放量才观察；未确认不追。",
+      "observation_source": "主线变化扫描",
+      "independent_observation": true,
+      "signal_score": 53,
+      "signal_grade": "C",
+      "use_action": "降权观察",
+      "use_reasons": [
+        "有可核验证据",
+        "有下一步验证",
+        "有证伪条件",
+        "有来源文件",
+        "数据质量降权"
+      ],
+      "upgrade_rank": 2,
+      "upgrade_priority": "观察验证",
+      "upgrade_condition": "腾讯、阿里、百度相对恒科走强且A股软件放量才观察；未确认不追。 数据质量恢复或二次行情源确认前，不升级为可用机会。"
+    },
+    {
+      "title": "主线变化：智能驾驶",
+      "type": "theme_shift",
+      "trigger_reason": "主线变化扫描触发：升温/降温/抱团/风险状态出现边际变化。",
+      "conclusion": "智能驾驶 有升温迹象，但仍需量价和后排扩散验证。",
+      "confidence": "low",
+      "evidence": [
+        "Longbridge 2026-11-27美股收盘。",
+        "港股整车股不跟随或整体高开兑现。"
+      ],
+      "source_files": [
+        "topics.json"
+      ],
+      "watch_next": [
+        "观察整车、域控、激光雷达是否同步放量；不按海外科技反弹追高。"
+      ],
+      "invalidation": "智能驾驶 需要次日竞价、量能和后排扩散共同确认。",
+      "tags": [],
+      "quality_flags": [
+        "数据质量待确认",
+        "全局数据降级，主线变化需二次确认"
+      ],
+      "tone": "good",
+      "discovery_type": "theme_shift_scan",
+      "evidence_score": 74,
+      "missing_evidence": [
+        "数据源降级需二次确认"
+      ],
+      "next_action": "观察整车、域控、激光雷达是否同步放量；不按海外科技反弹追高。",
+      "observation_source": "主线变化扫描",
+      "independent_observation": true,
+      "signal_score": 53,
+      "signal_grade": "C",
+      "use_action": "降权观察",
+      "use_reasons": [
+        "有可核验证据",
+        "有下一步验证",
+        "有证伪条件",
+        "有来源文件",
+        "数据质量降权"
+      ],
+      "upgrade_rank": 3,
+      "upgrade_priority": "观察验证",
+      "upgrade_condition": "观察整车、域控、激光雷达是否同步放量；不按海外科技反弹追高。 数据质量恢复或二次行情源确认前，不升级为可用机会。"
+    },
+    {
+      "title": "主线变化：创新药/CRO",
+      "type": "theme_shift",
+      "trigger_reason": "主线变化扫描触发：升温/降温/抱团/风险状态出现边际变化。",
+      "conclusion": "创新药/CRO 有新出现或轮动增强迹象，需看次日扩散确认。",
+      "confidence": "low",
+      "evidence": [
+        "本轮聚焦科技盘前，无新增医药核心事实。",
+        "市场风格切换时防守线也可能失效。"
+      ],
+      "source_files": [
+        "topics.json"
+      ],
+      "watch_next": [
+        "仅在行业与代表股同步走强时观察。"
+      ],
+      "invalidation": "创新药/CRO 需要次日竞价、量能和后排扩散共同确认。",
+      "tags": [
+        "创新药/CRO"
+      ],
+      "quality_flags": [
+        "数据质量待确认",
+        "全局数据降级，主线变化需二次确认"
+      ],
+      "tone": "good",
+      "discovery_type": "theme_shift_scan",
+      "evidence_score": 54,
+      "missing_evidence": [
+        "数据源降级需二次确认"
+      ],
+      "next_action": "仅在行业与代表股同步走强时观察。",
+      "observation_source": "主线变化扫描",
+      "independent_observation": true,
+      "signal_score": 53,
+      "signal_grade": "C",
+      "use_action": "降权观察",
+      "use_reasons": [
+        "有可核验证据",
+        "有下一步验证",
+        "有证伪条件",
+        "有来源文件",
+        "数据质量降权"
+      ],
+      "upgrade_rank": 4,
+      "upgrade_priority": "观察验证",
+      "upgrade_condition": "仅在行业与代表股同步走强时观察。 数据质量恢复或二次行情源确认前，不升级为可用机会。"
+    },
+    {
+      "title": "AI数据中心硬件",
+      "type": "theme",
+      "trigger_reason": "专题观察触发：既有专题出现新的量价证据或代表股变化。",
+      "conclusion": "AMD +4.55%、AVGO +3.81%、MRVL +7.33%，海外硬件反弹。",
+      "confidence": "low",
+      "evidence": [
+        "Longbridge 2026-11-27美股收盘。"
+      ],
+      "source_files": [
+        "topics.json"
+      ],
+      "watch_next": [
+        "服务器、PCB、液冷、交换机与核心股同步放量才跟踪；只高开不追。"
+      ],
+      "invalidation": "AI数据中心硬件核心股冲高回落、ETF转弱或后排不扩散，则机会降级为观察。",
+      "tags": [
+        "科技硬件链"
+      ],
+      "quality_flags": [
+        "数据质量待确认"
+      ],
+      "tone": "good",
+      "discovery_type": "topic_watch_scan",
+      "evidence_score": 60,
+      "missing_evidence": [
+        "缺少代表股验证",
+        "数据源降级需二次确认"
+      ],
+      "next_action": "服务器、PCB、液冷、交换机与核心股同步放量才跟踪；只高开不追。",
+      "observation_source": "专题继承",
+      "independent_observation": false,
+      "signal_score": 46,
+      "signal_grade": "C",
+      "use_action": "降权观察",
+      "use_reasons": [
+        "有可核验证据",
+        "有下一步验证",
+        "有证伪条件",
+        "有来源文件",
+        "数据质量降权"
+      ],
+      "upgrade_rank": 5,
+      "upgrade_priority": "低优先",
+      "upgrade_condition": "服务器、PCB、液冷、交换机与核心股同步放量才跟踪；只高开不追。 至少2-3只核心股强于板块ETF或指数。 数据质量恢复或二次行情源确认前，不升级为可用机会。"
+    },
+    {
+      "title": "光模块/高速互联",
+      "type": "theme",
+      "trigger_reason": "专题观察触发：既有专题出现新的量价证据或代表股变化。",
+      "conclusion": "MRVL +7.33%，外盘网络芯片强势。",
+      "confidence": "low",
+      "evidence": [
+        "Longbridge 2026-11-27美股收盘。"
+      ],
+      "source_files": [
+        "topics.json"
+      ],
+      "watch_next": [
+        "中际旭创、新易盛、天孚通信与交换机/PCB共振才观察。"
+      ],
+      "invalidation": "光模块/高速互联核心股冲高回落、ETF转弱或后排不扩散，则机会降级为观察。",
+      "tags": [
+        "科技硬件链"
+      ],
+      "quality_flags": [
+        "数据质量待确认"
+      ],
+      "tone": "good",
+      "discovery_type": "topic_watch_scan",
+      "evidence_score": 60,
+      "missing_evidence": [
+        "缺少代表股验证",
+        "数据源降级需二次确认"
+      ],
+      "next_action": "中际旭创、新易盛、天孚通信与交换机/PCB共振才观察。",
+      "observation_source": "专题继承",
+      "independent_observation": false,
+      "signal_score": 46,
+      "signal_grade": "C",
+      "use_action": "降权观察",
+      "use_reasons": [
+        "有可核验证据",
+        "有下一步验证",
+        "有证伪条件",
+        "有来源文件",
+        "数据质量降权"
+      ],
+      "upgrade_rank": 6,
+      "upgrade_priority": "低优先",
+      "upgrade_condition": "中际旭创、新易盛、天孚通信与交换机/PCB共振才观察。 至少2-3只核心股强于板块ETF或指数。 数据质量恢复或二次行情源确认前，不升级为可用机会。"
+    },
+    {
+      "title": "AI内存与存储",
+      "type": "theme",
+      "trigger_reason": "专题观察触发：既有专题出现新的量价证据或代表股变化。",
+      "conclusion": "MU +7.60%，存储是外盘最强分支之一。",
+      "confidence": "low",
+      "evidence": [
+        "Longbridge 2026-11-27美股收盘。"
+      ],
+      "source_files": [
+        "topics.json"
+      ],
+      "watch_next": [
+        "观察澜起、兆易、江波龙与佰维的实际承接；不以HBM传闻追高。"
+      ],
+      "invalidation": "AI内存与存储核心股冲高回落、ETF转弱或后排不扩散，则机会降级为观察。",
+      "tags": [
+        "科技硬件链"
+      ],
+      "quality_flags": [
+        "数据质量待确认"
+      ],
+      "tone": "good",
+      "discovery_type": "topic_watch_scan",
+      "evidence_score": 60,
+      "missing_evidence": [
+        "缺少代表股验证",
+        "数据源降级需二次确认"
+      ],
+      "next_action": "观察澜起、兆易、江波龙与佰维的实际承接；不以HBM传闻追高。",
+      "observation_source": "专题继承",
+      "independent_observation": false,
+      "signal_score": 46,
+      "signal_grade": "C",
+      "use_action": "降权观察",
+      "use_reasons": [
+        "有可核验证据",
+        "有下一步验证",
+        "有证伪条件",
+        "有来源文件",
+        "数据质量降权"
+      ],
+      "upgrade_rank": 7,
+      "upgrade_priority": "低优先",
+      "upgrade_condition": "观察澜起、兆易、江波龙与佰维的实际承接；不以HBM传闻追高。 至少2-3只核心股强于板块ETF或指数。 数据质量恢复或二次行情源确认前，不升级为可用机会。"
+    },
+    {
+      "title": "半导体设备材料",
+      "type": "theme",
+      "trigger_reason": "专题观察触发：既有专题出现新的量价证据或代表股变化。",
+      "conclusion": "SOXX代理 +4.75%、TSM ADR +3.21%，制造链外盘情绪回暖。",
+      "confidence": "low",
+      "evidence": [
+        "Longbridge 2026-11-27美股收盘。"
+      ],
+      "source_files": [
+        "topics.json"
+      ],
+      "watch_next": [
+        "中芯、华虹及A股设备材料核心承接、成交扩散后再观察。"
+      ],
+      "invalidation": "半导体设备材料核心股冲高回落、ETF转弱或后排不扩散，则机会降级为观察。",
+      "tags": [
+        "科技硬件链"
+      ],
+      "quality_flags": [
+        "数据质量待确认"
+      ],
+      "tone": "good",
+      "discovery_type": "topic_watch_scan",
+      "evidence_score": 60,
+      "missing_evidence": [
+        "缺少代表股验证",
+        "数据源降级需二次确认"
+      ],
+      "next_action": "中芯、华虹及A股设备材料核心承接、成交扩散后再观察。",
+      "observation_source": "专题继承",
+      "independent_observation": false,
+      "signal_score": 46,
+      "signal_grade": "C",
+      "use_action": "降权观察",
+      "use_reasons": [
+        "有可核验证据",
+        "有下一步验证",
+        "有证伪条件",
+        "有来源文件",
+        "数据质量降权"
+      ],
+      "upgrade_rank": 8,
+      "upgrade_priority": "低优先",
+      "upgrade_condition": "中芯、华虹及A股设备材料核心承接、成交扩散后再观察。 至少2-3只核心股强于板块ETF或指数。 数据质量恢复或二次行情源确认前，不升级为可用机会。"
+    }
+  ],
   "risks": [
     {
       "title": "数据质量降级",
       "type": "data_quality",
       "trigger_reason": "风控兜底触发：市场宽度、数据质量或回撤条件触发风险优先。",
-      "conclusion": "共 6 条检查提示，其中 4 条需处理、2 条背景记录（1 个价格/行情复核，2 个信号复核，3 个背景复核）。",
+      "conclusion": "共 4 条检查提示，其中 2 条需处理、2 条背景记录（1 个价格/行情复核，3 个背景复核）。",
       "confidence": "high",
       "evidence": [
-        "资料适用日期不是当前交易日：2026-10-30",
-        "资料适用日期不是当前交易日：2026-11-01",
-        "alerts[0] 候选异动未达到最低短周期价格、方向占比和成交门槛，不得作为当前候选展示",
-        "alerts[1] 候选异动未达到最低短周期价格、方向占比和成交门槛，不得作为当前候选展示"
+        "资料适用日期不是当前交易日：2026-11-27"
       ],
       "source_files": [
         "quality-report.json",
@@ -121,52 +529,293 @@
       "quality_flags": [],
       "tone": "risk",
       "discovery_type": "risk_guardrail",
-      "evidence_score": 90,
+      "evidence_score": 74,
       "missing_evidence": [],
       "next_action": "污染 alert 修复前，盘中异动信号必须降权；观察池个股涨跌幅以已审计源为准。",
       "observation_source": "系统风控扫描",
       "independent_observation": true,
-      "signal_score": 100,
+      "signal_score": 84,
       "signal_grade": "A",
       "use_action": "可跟踪",
       "use_reasons": [
         "有可核验证据",
         "有下一步验证",
         "有证伪条件",
-        "有来源文件",
-        "证据链较完整"
+        "有来源文件"
       ]
     },
     {
-      "title": "未命名主题",
+      "title": "AI模型/AI应用",
       "type": "theme",
-      "trigger_reason": "主动盘面扫描触发：涨跌停、炸板、尾盘承接或板块扩散出现可验证变化。",
-      "conclusion": "风险线需继续观察。",
-      "confidence": "medium",
-      "evidence": [],
+      "trigger_reason": "专题观察触发：既有专题出现新的量价证据或代表股变化。",
+      "conclusion": "港股平台股弱于恒科或软件无量冲高。",
+      "confidence": "high",
+      "evidence": [
+        "2026-11-27 MSFT +0.59%、AMZN +3.96%；Longbridge。"
+      ],
       "source_files": [
-        "midday.json"
+        "topics.json"
       ],
       "watch_next": [
-        "午后只在宽度与指数维持同向时观察延续。"
+        "腾讯、阿里、百度相对恒科走强且A股软件放量才观察；未确认不追。"
       ],
-      "invalidation": "未命名主题风险信号收敛、核心股重新放量承接，则风险降级。",
+      "invalidation": "AI模型/AI应用风险信号收敛、核心股重新放量承接，则风险降级。",
+      "tags": [],
+      "quality_flags": [],
+      "tone": "risk",
+      "discovery_type": "topic_watch_scan",
+      "evidence_score": 67,
+      "missing_evidence": [
+        "缺少代表股验证"
+      ],
+      "next_action": "腾讯、阿里、百度相对恒科走强且A股软件放量才观察；未确认不追。",
+      "observation_source": "专题继承",
+      "independent_observation": false,
+      "signal_score": 79,
+      "signal_grade": "B",
+      "use_action": "等待确认",
+      "use_reasons": [
+        "有可核验证据",
+        "有下一步验证",
+        "有证伪条件",
+        "有来源文件",
+        "有证据缺口"
+      ]
+    },
+    {
+      "title": "光模块/高速互联",
+      "type": "theme",
+      "trigger_reason": "专题观察触发：既有专题出现新的量价证据或代表股变化。",
+      "conclusion": "高位拥挤、单点冲高回落。",
+      "confidence": "high",
+      "evidence": [
+        "Longbridge 2026-11-27美股收盘。"
+      ],
+      "source_files": [
+        "topics.json"
+      ],
+      "watch_next": [
+        "中际旭创、新易盛、天孚通信与交换机/PCB共振才观察。"
+      ],
+      "invalidation": "光模块/高速互联风险信号收敛、核心股重新放量承接，则风险降级。",
+      "tags": [
+        "科技硬件链"
+      ],
+      "quality_flags": [],
+      "tone": "risk",
+      "discovery_type": "topic_watch_scan",
+      "evidence_score": 67,
+      "missing_evidence": [
+        "缺少代表股验证"
+      ],
+      "next_action": "中际旭创、新易盛、天孚通信与交换机/PCB共振才观察。",
+      "observation_source": "专题继承",
+      "independent_observation": false,
+      "signal_score": 79,
+      "signal_grade": "B",
+      "use_action": "等待确认",
+      "use_reasons": [
+        "有可核验证据",
+        "有下一步验证",
+        "有证伪条件",
+        "有来源文件",
+        "有证据缺口"
+      ]
+    },
+    {
+      "title": "半导体设备材料",
+      "type": "theme",
+      "trigger_reason": "专题观察触发：既有专题出现新的量价证据或代表股变化。",
+      "conclusion": "港股中芯/华虹竞价走弱。",
+      "confidence": "high",
+      "evidence": [
+        "Longbridge 2026-11-27美股收盘。"
+      ],
+      "source_files": [
+        "topics.json"
+      ],
+      "watch_next": [
+        "中芯、华虹及A股设备材料核心承接、成交扩散后再观察。"
+      ],
+      "invalidation": "半导体设备材料风险信号收敛、核心股重新放量承接，则风险降级。",
+      "tags": [
+        "科技硬件链"
+      ],
+      "quality_flags": [],
+      "tone": "risk",
+      "discovery_type": "topic_watch_scan",
+      "evidence_score": 67,
+      "missing_evidence": [
+        "缺少代表股验证"
+      ],
+      "next_action": "中芯、华虹及A股设备材料核心承接、成交扩散后再观察。",
+      "observation_source": "专题继承",
+      "independent_observation": false,
+      "signal_score": 79,
+      "signal_grade": "B",
+      "use_action": "等待确认",
+      "use_reasons": [
+        "有可核验证据",
+        "有下一步验证",
+        "有证伪条件",
+        "有来源文件",
+        "有证据缺口"
+      ]
+    },
+    {
+      "title": "消费电子/端侧AI",
+      "type": "theme",
+      "trigger_reason": "专题观察触发：既有重点方向出现状态更新，需等待盘口量化验证。",
+      "conclusion": "港股消费电子弱于恒科。",
+      "confidence": "high",
+      "evidence": [
+        "本轮未将周末传闻计入事实。"
+      ],
+      "source_files": [
+        "topics.json"
+      ],
+      "watch_next": [
+        "仅在苹果链、小米产业链低位放量修复时观察。"
+      ],
+      "invalidation": "消费电子/端侧AI风险信号收敛、核心股重新放量承接，则风险降级。",
+      "tags": [
+        "科技硬件链"
+      ],
+      "quality_flags": [],
+      "tone": "risk",
+      "discovery_type": "topic_watch_scan",
+      "evidence_score": 40,
+      "missing_evidence": [
+        "缺少量化盘口证据",
+        "缺少代表股验证"
+      ],
+      "next_action": "仅在苹果链、小米产业链低位放量修复时观察。",
+      "observation_source": "专题继承",
+      "independent_observation": false,
+      "signal_score": 74,
+      "signal_grade": "B",
+      "use_action": "等待确认",
+      "use_reasons": [
+        "有可核验证据",
+        "有下一步验证",
+        "有证伪条件",
+        "有来源文件",
+        "有证据缺口"
+      ]
+    },
+    {
+      "title": "机器人/工业自动化",
+      "type": "theme",
+      "trigger_reason": "专题观察触发：既有专题出现新的量价证据或代表股变化。",
+      "conclusion": "高位个股波动及科技主线吸金。",
+      "confidence": "high",
+      "evidence": [
+        "2026-11-30盘前，未取得周末新增官方订单公告。"
+      ],
+      "source_files": [
+        "topics.json"
+      ],
+      "watch_next": [
+        "等待代表股与机械设备扩散确认，不追短线急拉。"
+      ],
+      "invalidation": "机器人/工业自动化风险信号收敛、核心股重新放量承接，则风险降级。",
+      "tags": [
+        "科技硬件链",
+        "机器人/工业自动化",
+        "风控"
+      ],
+      "quality_flags": [],
+      "tone": "risk",
+      "discovery_type": "topic_watch_scan",
+      "evidence_score": 67,
+      "missing_evidence": [
+        "缺少代表股验证"
+      ],
+      "next_action": "等待代表股与机械设备扩散确认，不追短线急拉。",
+      "observation_source": "专题继承",
+      "independent_observation": false,
+      "signal_score": 79,
+      "signal_grade": "B",
+      "use_action": "等待确认",
+      "use_reasons": [
+        "有可核验证据",
+        "有下一步验证",
+        "有证伪条件",
+        "有来源文件",
+        "有证据缺口"
+      ]
+    },
+    {
+      "title": "主线变化：涨停105",
+      "type": "theme_shift",
+      "trigger_reason": "主线变化扫描触发：升温/降温/抱团/风险状态出现边际变化。",
+      "conclusion": "涨停105 出现负反馈或风险信号，优先作为风险观察。",
+      "confidence": "medium",
+      "evidence": [
+        "涨停105、跌停0、炸板20；完整宽度缺失，异动监测不可用。 涨停105、跌停0、炸板20；完整宽度缺失，异动监测不可用。"
+      ],
+      "source_files": [
+        "intraday.json"
+      ],
+      "watch_next": [
+        "看涨停105负反馈是否收敛，跌停/炸板是否减少。"
+      ],
+      "invalidation": "风险信号收敛、后排扩散恢复且核心股放量承接。",
       "tags": [
         "风控"
       ],
       "quality_flags": [],
       "tone": "risk",
-      "discovery_type": "active_market_scan",
-      "evidence_score": 14,
-      "missing_evidence": [
-        "缺少可核验证据",
-        "缺少量化盘口证据",
-        "缺少代表股验证"
-      ],
-      "next_action": "午后只在宽度与指数维持同向时观察延续。",
-      "observation_source": "主动盘面扫描",
+      "discovery_type": "theme_shift_scan",
+      "evidence_score": 74,
+      "missing_evidence": [],
+      "next_action": "看涨停105负反馈是否收敛，跌停/炸板是否减少。",
+      "observation_source": "主线变化扫描",
       "independent_observation": true,
-      "signal_score": 43,
+      "signal_score": 77,
+      "signal_grade": "B",
+      "use_action": "等待确认",
+      "use_reasons": [
+        "有可核验证据",
+        "有下一步验证",
+        "有证伪条件",
+        "有来源文件"
+      ]
+    }
+  ],
+  "verifications": [
+    {
+      "title": "盘中追踪：AI算力",
+      "type": "opportunity_watch",
+      "trigger_reason": "盘前/晚间注意点已转为盘中追踪清单，等待实时行情触发。",
+      "conclusion": "等待代表股最新行情，暂不列为优先机会。",
+      "confidence": "low",
+      "evidence": [],
+      "source_files": [
+        "opportunity-watch.json"
+      ],
+      "watch_next": [
+        "先看代表股能否持续走强，再看同板块是否有更多股票跟涨。",
+        "成交同步增加、板块涨势持续后，再看正式异动提示；短线急拉不算确认。",
+        "核心股低开后放量收复开盘价或跌幅明显收敛",
+        "同题材后排不再扩大负反馈，跌停/炸板数量下降"
+      ],
+      "invalidation": "核心股高开低走或冲高回落",
+      "tags": [
+        "科技硬件链",
+        "风控"
+      ],
+      "quality_flags": [],
+      "tone": "neutral",
+      "discovery_type": "premarket_watch_queue",
+      "evidence_score": 28,
+      "missing_evidence": [
+        "缺少可核验证据"
+      ],
+      "next_action": "先看代表股能否持续走强，再看同板块是否有更多股票跟涨。",
+      "observation_source": "数据派生",
+      "independent_observation": false,
+      "signal_score": 47,
       "signal_grade": "D",
       "use_action": "仅复核",
       "use_reasons": [
@@ -178,37 +827,39 @@
       ]
     },
     {
-      "title": "主线变化：收盘市场状态",
-      "type": "theme_shift",
-      "trigger_reason": "主线变化扫描触发：升温/降温/抱团/风险状态出现边际变化。",
-      "conclusion": "收盘市场状态 出现负反馈或风险信号，优先作为风险观察。",
-      "confidence": "high",
+      "title": "盘中追踪：交换机/高速以太网",
+      "type": "opportunity_watch",
+      "trigger_reason": "盘前/晚间注意点已转为盘中追踪清单，等待实时行情触发。",
+      "conclusion": "代表股涨跌见下方；还需板块跟涨、成交和持续性确认，目前仅作观察。",
+      "confidence": "low",
       "evidence": [
-        "上证指数+1.08%",
-        "深证成指+1.63%",
-        "创业板指+1.87%",
-        "科创50+3.11%",
-        "沪深300+0.79%"
+        "紫光股份（000938）+5.26%，11:05:21，腾讯财经HTTP",
+        "中兴通讯（000063）+0.26%，11:05:24，腾讯财经HTTP",
+        "菲菱科思（301191）+1.95%，11:05:24，腾讯财经HTTP",
+        "共进股份（603118）-0.35%，11:05:25，腾讯财经HTTP",
+        "锐捷网络（301165）+0.88%，11:05:24，腾讯财经HTTP"
       ],
       "source_files": [
-        "intraday.json"
+        "opportunity-watch.json"
       ],
       "watch_next": [
-        "次日先观察强势方向量价承接，不以单一行业涨幅直接追涨。"
+        "先看代表股能否持续走强，再看同板块是否有更多股票跟涨。",
+        "成交同步增加、板块涨势持续后，再看正式异动提示；短线急拉不算确认。"
       ],
-      "invalidation": "风险信号收敛、后排扩散恢复且核心股放量承接。",
+      "invalidation": "核心股高开低走或冲高回落",
       "tags": [
+        "科技硬件链",
         "风控"
       ],
       "quality_flags": [],
-      "tone": "risk",
-      "discovery_type": "theme_shift_scan",
+      "tone": "neutral",
+      "discovery_type": "premarket_watch_queue",
       "evidence_score": 90,
       "missing_evidence": [],
-      "next_action": "次日先观察强势方向量价承接，不以单一行业涨幅直接追涨。",
-      "observation_source": "主线变化扫描",
-      "independent_observation": true,
-      "signal_score": 100,
+      "next_action": "先看代表股能否持续走强，再看同板块是否有更多股票跟涨。",
+      "observation_source": "数据派生",
+      "independent_observation": false,
+      "signal_score": 92,
       "signal_grade": "A",
       "use_action": "可跟踪",
       "use_reasons": [
@@ -218,21 +869,181 @@
         "有来源文件",
         "证据链较完整"
       ]
-    }
-  ],
-  "verifications": [
+    },
+    {
+      "title": "盘中追踪：半导体设备材料",
+      "type": "opportunity_watch",
+      "trigger_reason": "盘前/晚间注意点已转为盘中追踪清单，等待实时行情触发。",
+      "conclusion": "等待代表股最新行情，暂不列为优先机会。",
+      "confidence": "low",
+      "evidence": [
+        "中微公司（688012）+2.19%，11:05:23，腾讯财经HTTP"
+      ],
+      "source_files": [
+        "opportunity-watch.json"
+      ],
+      "watch_next": [
+        "先看代表股能否持续走强，再看同板块是否有更多股票跟涨。",
+        "成交同步增加、板块涨势持续后，再看正式异动提示；短线急拉不算确认。"
+      ],
+      "invalidation": "核心股高开低走或冲高回落",
+      "tags": [
+        "科技硬件链",
+        "风控"
+      ],
+      "quality_flags": [],
+      "tone": "neutral",
+      "discovery_type": "premarket_watch_queue",
+      "evidence_score": 89,
+      "missing_evidence": [],
+      "next_action": "先看代表股能否持续走强，再看同板块是否有更多股票跟涨。",
+      "observation_source": "数据派生",
+      "independent_observation": false,
+      "signal_score": 76,
+      "signal_grade": "B",
+      "use_action": "等待确认",
+      "use_reasons": [
+        "有可核验证据",
+        "有下一步验证",
+        "有证伪条件",
+        "有来源文件",
+        "证据链较完整"
+      ]
+    },
+    {
+      "title": "盘中追踪：CPO/光模块",
+      "type": "opportunity_watch",
+      "trigger_reason": "盘前/晚间注意点已转为盘中追踪清单，等待实时行情触发。",
+      "conclusion": "代表股涨跌见下方；还需板块跟涨、成交和持续性确认，目前仅作观察。",
+      "confidence": "low",
+      "evidence": [
+        "新易盛（300502）-0.81%，11:05:24，腾讯财经HTTP",
+        "中际旭创（300308）-1.96%，11:05:21，腾讯财经HTTP"
+      ],
+      "source_files": [
+        "opportunity-watch.json"
+      ],
+      "watch_next": [
+        "先看代表股能否持续走强，再看同板块是否有更多股票跟涨。",
+        "成交同步增加、板块涨势持续后，再看正式异动提示；短线急拉不算确认。"
+      ],
+      "invalidation": "核心股高开低走或冲高回落",
+      "tags": [
+        "科技硬件链",
+        "风控"
+      ],
+      "quality_flags": [],
+      "tone": "neutral",
+      "discovery_type": "premarket_watch_queue",
+      "evidence_score": 81,
+      "missing_evidence": [],
+      "next_action": "先看代表股能否持续走强，再看同板块是否有更多股票跟涨。",
+      "observation_source": "数据派生",
+      "independent_observation": false,
+      "signal_score": 83,
+      "signal_grade": "A",
+      "use_action": "可跟踪",
+      "use_reasons": [
+        "有可核验证据",
+        "有下一步验证",
+        "有证伪条件",
+        "有来源文件",
+        "证据链较完整"
+      ]
+    },
+    {
+      "title": "盘中追踪：存储/HBM",
+      "type": "opportunity_watch",
+      "trigger_reason": "盘前/晚间注意点已转为盘中追踪清单，等待实时行情触发。",
+      "conclusion": "等待代表股最新行情，暂不列为优先机会。",
+      "confidence": "low",
+      "evidence": [
+        "澜起科技（688008）+3.04%，11:05:23，腾讯财经HTTP"
+      ],
+      "source_files": [
+        "opportunity-watch.json"
+      ],
+      "watch_next": [
+        "先看代表股能否持续走强，再看同板块是否有更多股票跟涨。",
+        "成交同步增加、板块涨势持续后，再看正式异动提示；短线急拉不算确认。"
+      ],
+      "invalidation": "核心股高开低走或冲高回落",
+      "tags": [
+        "科技硬件链",
+        "风控"
+      ],
+      "quality_flags": [],
+      "tone": "neutral",
+      "discovery_type": "premarket_watch_queue",
+      "evidence_score": 74,
+      "missing_evidence": [],
+      "next_action": "先看代表股能否持续走强，再看同板块是否有更多股票跟涨。",
+      "observation_source": "数据派生",
+      "independent_observation": false,
+      "signal_score": 71,
+      "signal_grade": "B",
+      "use_action": "等待确认",
+      "use_reasons": [
+        "有可核验证据",
+        "有下一步验证",
+        "有证伪条件",
+        "有来源文件"
+      ]
+    },
+    {
+      "title": "盘中追踪：机器人/工业自动化",
+      "type": "opportunity_watch",
+      "trigger_reason": "盘前/晚间注意点已转为盘中追踪清单，等待实时行情触发。",
+      "conclusion": "等待代表股最新行情，暂不列为优先机会。",
+      "confidence": "low",
+      "evidence": [],
+      "source_files": [
+        "opportunity-watch.json"
+      ],
+      "watch_next": [
+        "核心股低开后放量收复开盘价或跌幅明显收敛",
+        "同题材后排不再扩大负反馈，跌停/炸板数量下降",
+        "板块ETF或指数不再创新低并出现承接"
+      ],
+      "invalidation": "核心股继续放量下跌",
+      "tags": [
+        "科技硬件链",
+        "机器人/工业自动化",
+        "风控"
+      ],
+      "quality_flags": [],
+      "tone": "neutral",
+      "discovery_type": "premarket_watch_queue",
+      "evidence_score": 28,
+      "missing_evidence": [
+        "缺少可核验证据"
+      ],
+      "next_action": "核心股低开后放量收复开盘价或跌幅明显收敛",
+      "observation_source": "数据派生",
+      "independent_observation": false,
+      "signal_score": 47,
+      "signal_grade": "D",
+      "use_action": "仅复核",
+      "use_reasons": [
+        "缺少证据",
+        "有下一步验证",
+        "有证伪条件",
+        "有来源文件",
+        "有证据缺口"
+      ]
+    },
     {
       "title": "验证条件",
       "type": "verification",
       "trigger_reason": "验证队列触发：前序结论需要用下一交易窗口确认或证伪。",
-      "conclusion": "观察上涨是否扩散到多数股票，代表股回踩有承接后再考虑，不追急拉。",
+      "conclusion": "等待市场宽度和异动监测恢复以确认扩散，不追逐局部强势。",
       "confidence": "actionable",
       "evidence": [],
       "source_files": [
         "intraday.json"
       ],
       "watch_next": [
-        "观察上涨是否扩散到多数股票，代表股回踩有承接后再考虑，不追急拉。"
+        "等待市场宽度和异动监测恢复以确认扩散，不追逐局部强势。"
       ],
       "invalidation": "条件不出现或反向出现，即撤销对应方向判断。",
       "tags": [],
@@ -241,7 +1052,7 @@
       "discovery_type": "verification_queue",
       "evidence_score": 35,
       "missing_evidence": [],
-      "next_action": "观察上涨是否扩散到多数股票，代表股回踩有承接后再考虑，不追急拉。",
+      "next_action": "等待市场宽度和异动监测恢复以确认扩散，不追逐局部强势。",
       "observation_source": "验证队列",
       "independent_observation": true,
       "signal_score": 60,
@@ -255,28 +1066,28 @@
       ]
     },
     {
-      "title": "金融/消费防御验证",
+      "title": "风控验证",
       "type": "verification",
       "trigger_reason": "验证队列触发：前序结论需要用下一交易窗口确认或证伪。",
-      "conclusion": "观察软件开发、小家电、酒店餐饮等上午强势行业的扩散性；行业涨幅不得替代个股确认。",
+      "conclusion": "看涨停105负反馈是否收敛，跌停/炸板是否减少。",
       "confidence": "actionable",
       "evidence": [],
       "source_files": [
-        "midday.json"
+        "theme-shifts.json"
       ],
       "watch_next": [
-        "观察软件开发、小家电、酒店餐饮等上午强势行业的扩散性；行业涨幅不得替代个股确认。"
+        "看涨停105负反馈是否收敛，跌停/炸板是否减少。"
       ],
       "invalidation": "条件不出现或反向出现，即撤销对应方向判断。",
       "tags": [
-        "金融/消费防御"
+        "风控"
       ],
       "quality_flags": [],
-      "tone": "neutral",
+      "tone": "risk",
       "discovery_type": "verification_queue",
       "evidence_score": 35,
       "missing_evidence": [],
-      "next_action": "观察软件开发、小家电、酒店餐饮等上午强势行业的扩散性；行业涨幅不得替代个股确认。",
+      "next_action": "看涨停105负反馈是否收敛，跌停/炸板是否减少。",
       "observation_source": "验证队列",
       "independent_observation": true,
       "signal_score": 60,
@@ -290,7 +1101,36 @@
       ]
     }
   ],
-  "conflicts": [],
+  "conflicts": [
+    {
+      "theme": "光模块/高速互联",
+      "sections": [
+        "opportunities",
+        "risks"
+      ],
+      "verdict": "风险优先，只做验证",
+      "severity": "risk_first",
+      "action": "先按风险栏处理；只有风险收敛、核心股承接和数据质量恢复后，才允许从验证栏升级。",
+      "evidence": [
+        "机会：C级/降权观察，MRVL +7.33%，外盘网络芯片强势。",
+        "风险：B级/等待确认，高位拥挤、单点冲高回落。"
+      ]
+    },
+    {
+      "theme": "半导体设备材料",
+      "sections": [
+        "opportunities",
+        "risks"
+      ],
+      "verdict": "风险优先，只做验证",
+      "severity": "risk_first",
+      "action": "先按风险栏处理；只有风险收敛、核心股承接和数据质量恢复后，才允许从验证栏升级。",
+      "evidence": [
+        "机会：C级/降权观察，SOXX代理 +4.75%、TSM ADR +3.21%，制造链外盘情绪回暖。",
+        "风险：B级/等待确认，港股中芯/华虹竞价走弱。"
+      ]
+    }
+  ],
   "rules": [
     "每条机会/风险必须带 source_files；没有证据时置信度不得高于 low。",
     "机会只代表候选方向，必须经过下一步验证，不生成交易指令。",

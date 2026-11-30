@@ -225,10 +225,28 @@ class AuditContracts(unittest.TestCase):
                 self.assertEqual(alert_requires_trade_gate(data, data["alerts"], NOW, "morning"), expected)
                 self.assertEqual(smoke_trade_gate(data, data["alerts"], NOW), expected)
 
-    def test_current_confirmed_unverified_is_blocked_even_without_pollution(self):
+    def test_secondary_missing_does_not_block_primary_alert(self):
         issues = []
         validate_alert(payload([row(confirmation_level="confirmed")]), {}, issues, NOW, "morning")
-        self.assertTrue(any(i["code"] == "alert_quote_not_cross_verified" and i["severity"] == "critical" for i in issues))
+        self.assertTrue(any(i["code"] == "alert_quote_not_cross_verified" and i["severity"] == "warning" for i in issues))
+        self.assertFalse(any(i["severity"] == "critical" for i in issues), issues)
+
+    def test_secondary_failures_keep_candidate_visible_but_primary_failure_does_not(self):
+        for state in ("pending", "mismatch", "failed", "error", "insufficient_precision"):
+            value = audit()
+            value["secondary_verification"] = {"state": state}
+            report = build_report({}, payload([row(quote_audit=value)]), {}, NOW)
+            self.assertEqual(report["status"], "candidate_visible")
+            value["sanity_checks"]["price_move_valid"] = False
+            report = build_report({}, payload([row(quote_audit=value)]), {}, NOW)
+            self.assertEqual(report["status"], "active_needs_review")
+
+    def test_primary_failure_still_blocks_confirmed_alert(self):
+        value = audit(True)
+        value["sanity_checks"]["price_move_valid"] = False
+        issues = []
+        validate_alert(payload([row(confirmation_level="confirmed", quote_audit=value)]), {}, issues, NOW, "morning")
+        self.assertTrue(any(i["code"] == "primary_alert_quote_failed" and i["severity"] == "critical" for i in issues))
 
     def test_expired_unverified_alert_does_not_block_current_confirmed(self):
         rows = [row(confirmation_level="confirmed", quote_audit=audit(True)), row(valid_until=NOW.isoformat())]

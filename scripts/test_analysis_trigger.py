@@ -1,9 +1,9 @@
 import json
 import tempfile
 import unittest
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
-from check_analysis_trigger import check, SLOTS
+from check_analysis_trigger import check, SLOTS, apply_publication_cooldown
 from intraday_recovery import TZ
 
 
@@ -72,6 +72,82 @@ class TriggerTests(unittest.TestCase):
         before = {str(p): p.read_bytes() for p in self.root.rglob('*') if p.is_file()}
         self.at('2026-11-02T08:35')
         self.assertEqual(before, {str(p): p.read_bytes() for p in self.root.rglob('*') if p.is_file()})
+
+    def failed_publication(self):
+        self.ready()
+        self.put('logs/publisher-status.json', dict(state='blocked', detail='audit failed'))
+        for name in ('build-report', 'quality-report', 'smoke-report', 'runtime-smoke-report'):
+            self.put('data/' + name + '.json', dict(status='critical', issues=[dict(code='test_failure', message='test')]))
+        for name in ('app.js', 'index.html', 'scripts/smoke_dashboard_static.py',
+                     'scripts/smoke_dashboard_runtime.js', 'scripts/build_dashboard_reports.py',
+                     'scripts/publish_dashboard.sh', 'scripts/check_analysis_trigger.py',
+                     'scripts/audit_dashboard_data.py', 'scripts/build_topics.py'):
+            target = self.root / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text('test')
+        self.now = datetime.fromisoformat('2026-11-02T08:35:00+08:00')
+        self.state = self.root / 'logs/analysis-review-state.json'
+        self.failure = self.at('2026-11-02T08:35')
+
+    def cooldown(self, result=None, minutes=0, ack=None):
+        return apply_publication_cooldown(self.root, result or self.failure,
+                                          self.now + timedelta(minutes=minutes), self.state, ack)
+
+    def acknowledge(self):
+        fingerprint = self.cooldown()['publication_fingerprint']
+        self.assertTrue(self.cooldown(ack=fingerprint)['review_recorded'])
+
+    def test_cooldown_requires_actual_review_and_expires(self):
+        self.failed_publication()
+        self.assertEqual(self.cooldown()['state'], 'needs_review')
+        self.assertFalse(self.state.exists())
+        self.acknowledge()
+        self.assertEqual(self.cooldown(minutes=119)['state'], 'skip')
+        self.assertIn('publisher:blocked', self.cooldown()['deferred_issues'])
+        self.assertEqual(self.cooldown(minutes=120)['state'], 'needs_review')
+        self.assertEqual(self.cooldown(minutes=-1)['state'], 'needs_review')
+
+    def test_cooldown_never_hides_stage_or_new_failures(self):
+        self.failed_publication()
+        self.acknowledge()
+        stage_failure = dict(self.failure, issues=self.failure['issues'] + ['source_invalidated'])
+        result = self.cooldown(stage_failure)
+        self.assertEqual(result['state'], 'needs_review')
+        self.assertEqual(result['issues'], ['source_invalidated'])
+        self.put('data/smoke-report.json', dict(status='critical', issues=[dict(code='new_failure')]))
+        self.assertEqual(self.cooldown()['state'], 'needs_review')
+
+    def test_code_changes_bypass_cooldown_but_report_timestamps_do_not(self):
+        self.failed_publication()
+        self.acknowledge()
+        self.put('data/smoke-report.json', dict(timestamp='new timestamp', status='critical', issues=[dict(code='test_failure', message='test')]))
+        self.assertEqual(self.cooldown()['state'], 'skip')
+        (self.root / 'app.js').write_text('fixed')
+        self.assertEqual(self.cooldown()['state'], 'needs_review')
+
+    def test_new_build_step_failure_is_reviewed(self):
+        self.failed_publication()
+        self.acknowledge()
+        self.put('data/build-report.json', dict(status='critical',
+            steps=[dict(name='audit', status='script_error', blocking=True, returncode=1, stderr_tail='new error')],
+            issues=[dict(code='test_failure', message='test')]))
+        self.assertEqual(self.cooldown()['state'], 'needs_review')
+
+    def test_corrupt_state_or_missing_report_fails_open_for_review(self):
+        self.failed_publication()
+        self.state.write_text('{')
+        self.assertEqual(self.cooldown()['state'], 'needs_review')
+        self.acknowledge()
+        (self.root / 'data/smoke-report.json').unlink()
+        self.assertEqual(self.cooldown()['state'], 'needs_review')
+
+    def test_changed_failure_cannot_be_acknowledged_and_recurrence_is_new(self):
+        self.failed_publication()
+        self.assertFalse(self.cooldown(ack='old').get('review_recorded', False))
+        self.acknowledge()
+        healthy = dict(state='skip', issues=[], publisher_state='ok', publication_pending=False)
+        self.cooldown(healthy)
+        self.assertEqual(self.cooldown()['state'], 'needs_review')
 
 
 if __name__ == '__main__':
