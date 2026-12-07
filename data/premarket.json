@@ -1,13 +1,13 @@
 {
   "date": "2026-12-07",
   "trade_date": "2026-12-07",
-  "timestamp": "2026-12-07T11:03:43+08:00",
-  "analysis_time": "2026-12-07T11:03:43+08:00",
-  "market_time": "2026-12-07T11:03:43+08:00",
-  "phase": "周一科技消息盘前汇总（11:03盘中回看）",
+  "timestamp": "2026-12-07T11:06:44+08:00",
+  "analysis_time": "2026-12-07T11:06:44+08:00",
+  "market_time": "2026-12-07T11:06:44+08:00",
+  "phase": "09:00盘前增量更新",
   "status": "monday_tech_premarket_refreshed",
-  "data_status": "partial_hk_auction_unavailable",
-  "summary": "美股AI硬件在12月5日显著回撤（纳指-2.37%、SOXX-6.59%、NVDA-7.81%）；12月7日港股盘中科技与芯片逆势修复。港股09:00-09:15竞价无可核验快照，不能把盘中修复倒推为竞价强势。",
+  "data_status": "waiting_validation_0900",
+  "summary": "09:00已在08:30版本上完成增量更新时间；港股竞价与A股集合竞价仍须以当日实时报价验证，未取得事实的字段继续等待，不沿用旧值。",
   "strategy": [
     {
       "action": "风险优先，等待量价确认",
@@ -137,12 +137,12 @@
     "conclusion": "外盘为AI硬件风险释放，不能单独决定A股或港股方向。"
   },
   "hk_auction": {
-    "window": "09:00-09:15",
-    "status": "无可核验竞价快照",
+    "window": "09:00",
+    "status": "等待验证",
     "indices": [],
     "sectors": [],
     "stocks": [],
-    "sentiment": "竞价强弱未知。作为盘中旁证，10:40附近恒生科技+0.84%，中芯国际+1.87%；11:03 Longbridge 查询中芯+2.85%、华虹+3.55%、腾讯+2.15%，但这不是竞价证据。"
+    "sentiment": "09:00港股盘前窗口已到，尚无本轮可核验竞价报价；等待验证。"
   },
   "overnight_news": [
     {
@@ -237,5 +237,26 @@
     }
   ],
   "not_investment_advice": "以上仅为公开信息整理与条件化市场观察，不构成投资建议。",
-  "generation_mode": "codex_monday_tech_premarket"
+  "generation_mode": "automatic_stage_guard",
+  "market_context": {
+    "as_of": "2026-12-07T11:06:44+08:00",
+    "status": "waiting_preopen_validation",
+    "facts": [
+      "2026-12-07已由已验证交易所日历确认是A股交易日。"
+    ],
+    "inference": "没有竞价事实时不使用旧日价格推导当日方向。",
+    "action": "等待港股和A股竞价报价后再更新。"
+  },
+  "source_notes": [
+    "本地阶段守卫只负责当日文件与等待边界，不生成未经核验的市场事实。"
+  ],
+  "stage_updates": [
+    {
+      "stage": "09:00",
+      "timestamp": "2026-12-07T11:06:44+08:00",
+      "status": "waiting_validation",
+      "note": "当日文件已落盘；没有可核验竞价事实的字段保持等待验证。"
+    }
+  ],
+  "data_boundary": "不交易、不修改用户资产、不改变V2生产状态；未开始或未取得报价的市场明确写等待验证。"
 }
