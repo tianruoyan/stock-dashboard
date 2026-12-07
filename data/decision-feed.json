@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-07T12:42:34+08:00",
+  "timestamp": "2026-12-07T12:59:48+08:00",
   "current_signal_date": "2026-12-07",
   "quality_gate": {
     "status": "degraded",
@@ -15,15 +15,17 @@
   },
   "summary": "09:24指数涨跌分化或方向不明：上证指数-0.00%、深证成指+0.00%、创业板指+0.00%、科创50+0.00%、沪深300+0.00%。行业表现居前：农林牧渔+0.00%、农产品加工+0.00%、饲料+0.00%；居后：农林牧渔+0.00%、农产品加工+0.00%、饲料+0.00%。涨停1只、跌停0只、炸板0只；全市场上涨与下跌家数暂未取得，不把…",
   "observation_coverage": {
-    "summary": "独立盘面/盘后扫描 5 条，但缺少纯主动新线。",
-    "independent_count": 5,
-    "inherited_count": 18,
-    "active_market_count": 0,
+    "summary": "主动扫描捕捉 1 条：代表股风险：CPO/光模块",
+    "independent_count": 6,
+    "inherited_count": 16,
+    "active_market_count": 1,
     "postmarket_scan_count": 0,
-    "topic_inherited_count": 12,
+    "topic_inherited_count": 11,
     "verification_count": 2,
-    "active_titles": [],
-    "status": "independent"
+    "active_titles": [
+      "代表股风险：CPO/光模块"
+    ],
+    "status": "active"
   },
   "decision_brief": {
     "stance": "风险优先，只做验证",
@@ -31,13 +33,13 @@
     "reasons": [
       "共 7 条检查提示，其中 6 条需处理、1 条背景记录（2 个价格/行情复核，3 个信号复核，2 个背景复核）。",
       "A/B级风险 8 条",
-      "风险优先冲突 4 条",
+      "风险优先冲突 3 条",
       "可用机会 0 条，降权候选 7 条"
     ],
     "risk_focus": [
+      "代表股风险：CPO/光模块",
       "数据质量降级",
-      "AI数据中心硬件",
-      "光模块/高速互联"
+      "AI数据中心硬件"
     ],
     "upgrade_watch": [
       "#1 主线变化：智能驾驶：整车、域控、激光雷达同步放量才观察。 数据质量恢复或二次行情源确认前，不升级为可用机会。",
@@ -68,6 +70,12 @@
     "active_opportunities": [],
     "trackable_risks": [
       {
+        "title": "代表股风险：CPO/光模块",
+        "grade": "A",
+        "use_action": "可跟踪",
+        "reason": "等代表股止跌、收复开盘价，再核对板块是否同步回升；单股反弹不算确认。"
+      },
+      {
         "title": "数据质量降级",
         "grade": "A",
         "use_action": "可跟踪",
@@ -84,12 +92,6 @@
         "grade": "B",
         "use_action": "等待确认",
         "reason": "中际旭创、新易盛、天孚通信需与交换机/PCB同步转强。"
-      },
-      {
-        "title": "AI内存与存储",
-        "grade": "B",
-        "use_action": "等待确认",
-        "reason": "仅在存储代表股低开承接、放量修复时观察。"
       }
     ],
     "verification_queue": [
@@ -486,6 +488,45 @@
   ],
   "risks": [
     {
+      "title": "代表股风险：CPO/光模块",
+      "type": "representative_risk",
+      "trigger_reason": "当日代表股行情走弱，不再沿用盘前机会预期。",
+      "conclusion": "已取得行情的代表股多数明显下跌，且低于开盘价；先看下跌风险，暂不列为优先机会。",
+      "confidence": "low",
+      "evidence": [
+        "新易盛（300502）-7.00%，12:59:30，腾讯财经HTTP",
+        "中际旭创（300308）-5.43%，12:59:18，腾讯财经HTTP"
+      ],
+      "source_files": [
+        "opportunity-watch.json"
+      ],
+      "watch_next": [
+        "等代表股止跌、收复开盘价，再核对板块是否同步回升；单股反弹不算确认。"
+      ],
+      "invalidation": "代表股止跌并与板块同步回升后重新评估，不自动转为机会。",
+      "tags": [
+        "CPO/光模块"
+      ],
+      "quality_flags": [],
+      "tone": "risk",
+      "discovery_type": "active_stock_scan",
+      "evidence_score": 81,
+      "missing_evidence": [],
+      "next_action": "等代表股止跌、收复开盘价，再核对板块是否同步回升；单股反弹不算确认。",
+      "observation_source": "主动盘面扫描",
+      "independent_observation": true,
+      "signal_score": 83,
+      "signal_grade": "A",
+      "use_action": "可跟踪",
+      "use_reasons": [
+        "有可核验证据",
+        "有下一步验证",
+        "有证伪条件",
+        "有来源文件",
+        "证据链较完整"
+      ]
+    },
+    {
       "title": "数据质量降级",
       "type": "data_quality",
       "trigger_reason": "风控兜底触发：市场宽度、数据质量或回撤条件触发风险优先。",
@@ -772,44 +813,6 @@
         "有来源文件",
         "有证据缺口"
       ]
-    },
-    {
-      "title": "智能驾驶",
-      "type": "theme",
-      "trigger_reason": "专题观察触发：既有专题出现新的量价证据或代表股变化。",
-      "conclusion": "海外科技压力和整车冲高回落。",
-      "confidence": "high",
-      "evidence": [
-        "TSLA -3.32%（12月5日 Longbridge）。"
-      ],
-      "source_files": [
-        "topics.json"
-      ],
-      "watch_next": [
-        "整车、域控、激光雷达同步放量才观察。"
-      ],
-      "invalidation": "智能驾驶风险信号收敛、核心股重新放量承接，则风险降级。",
-      "tags": [],
-      "quality_flags": [],
-      "tone": "risk",
-      "discovery_type": "topic_watch_scan",
-      "evidence_score": 67,
-      "missing_evidence": [
-        "缺少代表股验证"
-      ],
-      "next_action": "整车、域控、激光雷达同步放量才观察。",
-      "observation_source": "专题继承",
-      "independent_observation": false,
-      "signal_score": 79,
-      "signal_grade": "B",
-      "use_action": "等待确认",
-      "use_reasons": [
-        "有可核验证据",
-        "有下一步验证",
-        "有证伪条件",
-        "有来源文件",
-        "有证据缺口"
-      ]
     }
   ],
   "verifications": [
@@ -819,7 +822,9 @@
       "trigger_reason": "盘前/晚间注意点已转为盘中追踪清单，等待实时行情触发。",
       "conclusion": "等待代表股最新行情，暂不列为优先机会。",
       "confidence": "low",
-      "evidence": [],
+      "evidence": [
+        "中微公司（688012）-0.78%，12:59:27，腾讯财经HTTP"
+      ],
       "source_files": [
         "opportunity-watch.json"
       ],
@@ -835,63 +840,20 @@
       "quality_flags": [],
       "tone": "neutral",
       "discovery_type": "premarket_watch_queue",
-      "evidence_score": 28,
-      "missing_evidence": [
-        "缺少可核验证据"
-      ],
+      "evidence_score": 89,
+      "missing_evidence": [],
       "next_action": "先看代表股能否持续走强，再看同板块是否有更多股票跟涨。",
       "observation_source": "数据派生",
       "independent_observation": false,
-      "signal_score": 47,
-      "signal_grade": "D",
-      "use_action": "仅复核",
+      "signal_score": 76,
+      "signal_grade": "B",
+      "use_action": "等待确认",
       "use_reasons": [
-        "缺少证据",
+        "有可核验证据",
         "有下一步验证",
         "有证伪条件",
         "有来源文件",
-        "有证据缺口"
-      ]
-    },
-    {
-      "title": "盘中追踪：CPO/光模块",
-      "type": "opportunity_watch",
-      "trigger_reason": "盘前/晚间注意点已转为盘中追踪清单，等待实时行情触发。",
-      "conclusion": "等待代表股最新行情，暂不列为优先机会。",
-      "confidence": "low",
-      "evidence": [],
-      "source_files": [
-        "opportunity-watch.json"
-      ],
-      "watch_next": [
-        "核心股低开后放量收复开盘价或跌幅明显收敛",
-        "同题材后排不再扩大负反馈，跌停/炸板数量下降",
-        "板块ETF或指数不再创新低并出现承接"
-      ],
-      "invalidation": "核心股继续放量下跌",
-      "tags": [
-        "科技硬件链",
-        "风控"
-      ],
-      "quality_flags": [],
-      "tone": "neutral",
-      "discovery_type": "premarket_watch_queue",
-      "evidence_score": 28,
-      "missing_evidence": [
-        "缺少可核验证据"
-      ],
-      "next_action": "核心股低开后放量收复开盘价或跌幅明显收敛",
-      "observation_source": "数据派生",
-      "independent_observation": false,
-      "signal_score": 47,
-      "signal_grade": "D",
-      "use_action": "仅复核",
-      "use_reasons": [
-        "缺少证据",
-        "有下一步验证",
-        "有证伪条件",
-        "有来源文件",
-        "有证据缺口"
+        "证据链较完整"
       ]
     },
     {
@@ -900,7 +862,9 @@
       "trigger_reason": "盘前/晚间注意点已转为盘中追踪清单，等待实时行情触发。",
       "conclusion": "等待代表股最新行情，暂不列为优先机会。",
       "confidence": "low",
-      "evidence": [],
+      "evidence": [
+        "澜起科技（688008）-3.00%，12:59:24，腾讯财经HTTP"
+      ],
       "source_files": [
         "opportunity-watch.json"
       ],
@@ -917,22 +881,19 @@
       "quality_flags": [],
       "tone": "neutral",
       "discovery_type": "premarket_watch_queue",
-      "evidence_score": 28,
-      "missing_evidence": [
-        "缺少可核验证据"
-      ],
+      "evidence_score": 74,
+      "missing_evidence": [],
       "next_action": "核心股低开后放量收复开盘价或跌幅明显收敛",
       "observation_source": "数据派生",
       "independent_observation": false,
-      "signal_score": 47,
-      "signal_grade": "D",
-      "use_action": "仅复核",
+      "signal_score": 71,
+      "signal_grade": "B",
+      "use_action": "等待确认",
       "use_reasons": [
-        "缺少证据",
+        "有可核验证据",
         "有下一步验证",
         "有证伪条件",
-        "有来源文件",
-        "有证据缺口"
+        "有来源文件"
       ]
     },
     {
@@ -1128,20 +1089,6 @@
     }
   ],
   "conflicts": [
-    {
-      "theme": "智能驾驶",
-      "sections": [
-        "opportunities",
-        "risks"
-      ],
-      "verdict": "风险优先，只做验证",
-      "severity": "risk_first",
-      "action": "先按风险栏处理；只有风险收敛、核心股承接和数据质量恢复后，才允许从验证栏升级。",
-      "evidence": [
-        "机会：D级/仅复核，智能驾驶 有升温迹象，但仍需量价和后排扩散验证。",
-        "风险：B级/等待确认，海外科技压力和整车冲高回落。"
-      ]
-    },
     {
       "theme": "半导体设备材料",
       "sections": [
