@@ -7,13 +7,13 @@
   "phase": "09:00盘前增量更新",
   "status": "monday_tech_premarket_refreshed",
   "data_status": "waiting_validation_0900",
-  "summary": "09:00已在08:30版本上完成增量更新时间；港股竞价与A股集合竞价仍须以当日实时报价验证，未取得事实的字段继续等待，不沿用旧值。",
+  "summary": "道琼斯-0.77%；标普500-1.47%；纳斯达克-2.37%。日韩早盘见下方；港股竞价报价仍缺，开盘后的港股行情单独展示。",
   "strategy": [
     {
-      "action": "风险优先，等待量价确认",
+      "action": "等待A股确认",
       "logic": [
-        "海外AI硬件大跌与港股科技盘中修复构成背离；只在A/H代表股同步且放量时观察。",
-        "高开但量能不扩散，按兑现风险处理；低开后修复需看芯片、服务器、CPO是否共同转强。"
+        "外盘行情用于确定观察方向；是否参与，还要看A股相关板块及代表股是否同步走强。",
+        "缺少港股竞价或A股代表股依据时，不给出买入或加仓结论。"
       ]
     }
   ],
@@ -21,109 +21,146 @@
     "status": "已核验最近一个美股常规交易日（12月5日）",
     "indices": [
       {
-        "name": "纳斯达克",
-        "symbol": ".IXIC.US",
-        "close": 24186.779,
-        "change_pct": -2.37,
-        "source": "Longbridge",
-        "as_of": "2026-12-05"
-      },
-      {
+        "code": "usDJI",
         "name": "道琼斯",
-        "symbol": ".DJI.US",
         "close": 50760.79,
+        "previous_close": 51156.87,
         "change_pct": -0.77,
-        "source": "Longbridge",
-        "as_of": "2026-12-05"
+        "quote_time": "2026-12-05T05:48:34+08:00",
+        "collected_at": "2026-12-07T11:10:51+08:00",
+        "available_at": "2026-12-07T11:10:51+08:00",
+        "source": "腾讯财经",
+        "source_url": "https://qt.gtimg.cn/q=usDJI",
+        "note": "12-05 05:48 北京时间 · 腾讯财经",
+        "status": "12-05 05:48 北京时间 · 腾讯财经"
       },
       {
-        "name": "费城半导体 ETF 代理",
-        "symbol": "SOXX.US",
-        "close": 137.6,
-        "change_pct": -6.59,
-        "source": "Longbridge",
-        "as_of": "2026-12-05"
+        "code": "usINX",
+        "name": "标普500",
+        "close": 7297.07,
+        "previous_close": 7405.98,
+        "change_pct": -1.47,
+        "quote_time": "2026-12-05T05:45:25+08:00",
+        "collected_at": "2026-12-07T11:10:51+08:00",
+        "available_at": "2026-12-07T11:10:51+08:00",
+        "source": "腾讯财经",
+        "source_url": "https://qt.gtimg.cn/q=usINX",
+        "note": "12-05 05:45 北京时间 · 腾讯财经",
+        "status": "12-05 05:45 北京时间 · 腾讯财经"
       },
       {
-        "name": "纳指100 ETF",
-        "symbol": "QQQ.US",
-        "close": 654.41,
-        "change_pct": -2.64,
-        "source": "Longbridge",
-        "as_of": "2026-12-05"
+        "code": "usIXIC",
+        "name": "纳斯达克",
+        "close": 24186.78,
+        "previous_close": 24773.02,
+        "change_pct": -2.37,
+        "quote_time": "2026-12-05T06:15:59+08:00",
+        "collected_at": "2026-12-07T11:10:51+08:00",
+        "available_at": "2026-12-07T11:10:51+08:00",
+        "source": "腾讯财经",
+        "source_url": "https://qt.gtimg.cn/q=usIXIC",
+        "note": "12-05 06:15 北京时间 · 腾讯财经",
+        "status": "12-05 06:15 北京时间 · 腾讯财经"
       }
     ],
     "tech_stocks": [
       {
-        "name": "NVIDIA",
-        "symbol": "NVDA.US",
-        "change_pct": -7.81
+        "code": "usNVDA",
+        "name": "英伟达",
+        "close": 138.81,
+        "previous_close": 150.57,
+        "change_pct": -7.81,
+        "quote_time": "2026-12-05T05:00:01+08:00",
+        "collected_at": "2026-12-07T11:10:51+08:00",
+        "available_at": "2026-12-07T11:10:51+08:00",
+        "source": "腾讯财经",
+        "source_url": "https://qt.gtimg.cn/q=usNVDA",
+        "note": "12-05 05:00 北京时间 · 腾讯财经",
+        "status": "12-05 05:00 北京时间 · 腾讯财经"
       },
       {
-        "name": "AMD",
-        "symbol": "AMD.US",
-        "change_pct": -8.01
-      },
-      {
-        "name": "Broadcom",
-        "symbol": "AVGO.US",
-        "change_pct": -7.82
-      },
-      {
-        "name": "美光",
-        "symbol": "MU.US",
-        "change_pct": -4.47
-      },
-      {
-        "name": "Marvell",
-        "symbol": "MRVL.US",
-        "change_pct": -5.91
-      },
-      {
-        "name": "台积电ADR",
-        "symbol": "TSM.US",
-        "change_pct": -4.69
-      },
-      {
-        "name": "微软",
-        "symbol": "MSFT.US",
-        "change_pct": -3.66
-      },
-      {
-        "name": "亚马逊",
-        "symbol": "AMZN.US",
-        "change_pct": -1.65
-      },
-      {
-        "name": "特斯拉",
-        "symbol": "TSLA.US",
-        "change_pct": -3.32
+        "code": "usMU",
+        "name": "美光科技",
+        "close": 727.08,
+        "previous_close": 761.1,
+        "change_pct": -4.47,
+        "quote_time": "2026-12-05T05:00:01+08:00",
+        "collected_at": "2026-12-07T11:10:51+08:00",
+        "available_at": "2026-12-07T11:10:51+08:00",
+        "source": "腾讯财经",
+        "source_url": "https://qt.gtimg.cn/q=usMU",
+        "note": "12-05 05:00 北京时间 · 腾讯财经",
+        "status": "12-05 05:00 北京时间 · 腾讯财经"
       }
     ],
     "japan_korea": {
-      "status": "早盘已见普遍回落；采用数据源提供的当日早段报价，后补采不作为9:00前决策依据。",
+      "status": "已取得早盘行情",
       "indices": [
         {
+          "code": "^N225",
           "name": "日经225",
+          "close": 59579.9219,
+          "previous_close": 59944.73,
           "change_pct": -0.61,
-          "as_of": "09:25 CST",
-          "source": "Yahoo Finance"
+          "quote_time": "2026-12-07T09:25:00+08:00",
+          "bar_start": "2026-12-07T09:24:00+08:00",
+          "collected_at": "2026-12-07T11:10:51+08:00",
+          "available_at": "2026-12-07T11:10:51+08:00",
+          "historical_backfill": true,
+          "source": "雅虎财经",
+          "source_url": "https://finance.yahoo.com/quote/%5EN225/",
+          "note": "12-07 09:25 北京时间 · 雅虎财经 · 11:10补采，不作为当时已知信息",
+          "status": "12-07 09:25 北京时间 · 雅虎财经 · 11:10补采，不作为当时已知信息"
         },
         {
+          "code": "^KS11",
           "name": "韩国KOSPI",
+          "close": 5166.3398,
+          "previous_close": 5241.55,
           "change_pct": -1.43,
-          "as_of": "09:25 CST",
-          "source": "Yahoo Finance"
+          "quote_time": "2026-12-07T09:25:00+08:00",
+          "bar_start": "2026-12-07T09:24:00+08:00",
+          "collected_at": "2026-12-07T11:10:51+08:00",
+          "available_at": "2026-12-07T11:10:51+08:00",
+          "historical_backfill": true,
+          "source": "雅虎财经",
+          "source_url": "https://finance.yahoo.com/quote/%5EKS11/",
+          "note": "12-07 09:25 北京时间 · 雅虎财经 · 11:10补采，不作为当时已知信息",
+          "status": "12-07 09:25 北京时间 · 雅虎财经 · 11:10补采，不作为当时已知信息"
         }
       ],
       "stocks": [
         {
+          "code": "005930.KS",
           "name": "三星电子",
-          "change_pct": -2.22
+          "close": 184600.0,
+          "previous_close": 188800.0,
+          "change_pct": -2.22,
+          "quote_time": "2026-12-07T09:25:00+08:00",
+          "bar_start": "2026-12-07T09:24:00+08:00",
+          "collected_at": "2026-12-07T11:10:51+08:00",
+          "available_at": "2026-12-07T11:10:51+08:00",
+          "historical_backfill": true,
+          "source": "雅虎财经",
+          "source_url": "https://finance.yahoo.com/quote/005930.KS/",
+          "note": "12-07 09:25 北京时间 · 雅虎财经 · 11:10补采，不作为当时已知信息",
+          "status": "12-07 09:25 北京时间 · 雅虎财经 · 11:10补采，不作为当时已知信息"
         },
         {
+          "code": "000660.KS",
           "name": "SK海力士",
-          "change_pct": -3.03
+          "close": 1215000.0,
+          "previous_close": 1253000.0,
+          "change_pct": -3.03,
+          "quote_time": "2026-12-07T09:25:00+08:00",
+          "bar_start": "2026-12-07T09:24:00+08:00",
+          "collected_at": "2026-12-07T11:10:51+08:00",
+          "available_at": "2026-12-07T11:10:51+08:00",
+          "historical_backfill": true,
+          "source": "雅虎财经",
+          "source_url": "https://finance.yahoo.com/quote/000660.KS/",
+          "note": "12-07 09:25 北京时间 · 雅虎财经 · 11:10补采，不作为当时已知信息",
+          "status": "12-07 09:25 北京时间 · 雅虎财经 · 11:10补采，不作为当时已知信息"
         }
       ]
     },
@@ -134,7 +171,9 @@
       "网络芯片与高速互联",
       "AI估值敏感软件"
     ],
-    "conclusion": "外盘为AI硬件风险释放，不能单独决定A股或港股方向。"
+    "conclusion": "道琼斯-0.77%；标普500-1.47%；纳斯达克-2.37%",
+    "reason": "以上为行情事实；新闻催化与A股影响需另行核实。",
+    "impact_to_a_share": "先对照A股相关板块及代表股的实际涨跌，不能仅凭海外上涨或下跌决定买卖。"
   },
   "hk_auction": {
     "window": "09:00",
@@ -142,7 +181,7 @@
     "indices": [],
     "sectors": [],
     "stocks": [],
-    "sentiment": "09:00港股盘前窗口已到，尚无本轮可核验竞价报价；等待验证。"
+    "sentiment": "当前公开行情接口不提供可核验的港股竞价参考价，不能判断竞价强弱。已过盘前时段；下方开盘后行情不替代早上的竞价记录。"
   },
   "overnight_news": [
     {
@@ -258,5 +297,71 @@
       "note": "当日文件已落盘；没有可核验竞价事实的字段保持等待验证。"
     }
   ],
-  "data_boundary": "不交易、不修改用户资产、不改变V2生产状态；未开始或未取得报价的市场明确写等待验证。"
+  "data_boundary": "不交易、不修改用户资产、不改变V2生产状态；未开始或未取得报价的市场明确写等待验证。",
+  "hk_followup": {
+    "indices": [
+      {
+        "code": "hkHSI",
+        "name": "恒生指数",
+        "close": 22309.26,
+        "previous_close": 22272.52,
+        "change_pct": 0.16,
+        "quote_time": "2026-12-07T10:55:47+08:00",
+        "collected_at": "2026-12-07T11:10:51+08:00",
+        "available_at": "2026-12-07T11:10:51+08:00",
+        "source": "腾讯财经",
+        "source_url": "https://qt.gtimg.cn/q=hkHSI",
+        "note": "12-07 10:55 北京时间 · 腾讯财经 · 延时报价",
+        "status": "12-07 10:55 北京时间 · 腾讯财经 · 延时报价"
+      },
+      {
+        "code": "hkHSTECH",
+        "name": "恒生科技",
+        "close": 3495.8,
+        "previous_close": 3469.14,
+        "change_pct": 0.77,
+        "quote_time": "2026-12-07T10:55:44+08:00",
+        "collected_at": "2026-12-07T11:10:51+08:00",
+        "available_at": "2026-12-07T11:10:51+08:00",
+        "source": "腾讯财经",
+        "source_url": "https://qt.gtimg.cn/q=hkHSTECH",
+        "note": "12-07 10:55 北京时间 · 腾讯财经 · 延时报价",
+        "status": "12-07 10:55 北京时间 · 腾讯财经 · 延时报价"
+      }
+    ],
+    "stocks": [
+      {
+        "code": "hk00700",
+        "name": "腾讯控股",
+        "close": 340.6,
+        "previous_close": 334.4,
+        "change_pct": 1.85,
+        "quote_time": "2026-12-07T10:55:38+08:00",
+        "collected_at": "2026-12-07T11:10:51+08:00",
+        "available_at": "2026-12-07T11:10:51+08:00",
+        "source": "腾讯财经",
+        "source_url": "https://qt.gtimg.cn/q=hk00700",
+        "note": "12-07 10:55 北京时间 · 腾讯财经 · 延时报价",
+        "status": "12-07 10:55 北京时间 · 腾讯财经 · 延时报价"
+      },
+      {
+        "code": "hk00981",
+        "name": "中芯国际",
+        "close": 52.1,
+        "previous_close": 50.85,
+        "change_pct": 2.46,
+        "quote_time": "2026-12-07T10:55:43+08:00",
+        "collected_at": "2026-12-07T11:10:51+08:00",
+        "available_at": "2026-12-07T11:10:51+08:00",
+        "source": "腾讯财经",
+        "source_url": "https://qt.gtimg.cn/q=hk00981",
+        "note": "12-07 10:55 北京时间 · 腾讯财经 · 延时报价",
+        "status": "12-07 10:55 北京时间 · 腾讯财经 · 延时报价"
+      }
+    ],
+    "note": "开盘后补充，按各条报价时间阅读；不代表09:00港股盘前判断。"
+  },
+  "external_data_notice": "",
+  "external_refresh_notice": "",
+  "external_updated_at": "2026-12-07T11:10:51+08:00"
 }
