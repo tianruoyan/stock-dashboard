@@ -752,6 +752,18 @@ def midday_index(code: str, day: str, payload: dict[str, Any]) -> dict[str, Any]
             "quote_time": date_key + "113000", "source": "腾讯财经分时"}
 
 
+def noon_snapshot(rows, now):
+    from update_intraday_market import parse_quote_time
+    by_code = {}
+    for q in rows:
+        at = parse_quote_time(q.get("quote_time"))
+        if (q.get("code") in INDEX_CODES and q.get("source") and at and at.date()==now.date()
+                and time(11,30)<=at.time()<time(13) and at<=now and q["value"]>0
+                and math.isfinite(q["value"]) and math.isfinite(q["change_pct"])):
+            by_code[q["code"]] = q
+    return [by_code[k] for k in INDEX_CODES if k in by_code]
+
+
 def ensure_midday(root: Path, now: datetime) -> bool:
     # Only the 11:30 point, never the latest (possibly afternoon) price.
     if not time(11, 31) <= now.time() < time(15, 10):
@@ -765,8 +777,15 @@ def ensure_midday(root: Path, now: datetime) -> bool:
         url = "https://web.ifzq.gtimg.cn/appstock/app/minute/query?code=" + code
         with urllib.request.urlopen(url, timeout=5) as response:
             return midday_index(code, day, json.load(response))
-    with ThreadPoolExecutor(max_workers=5) as pool:
-        indices = list(pool.map(load, INDEX_CODES))
+    indices = []
+    if now.time()<time(13):
+        try:
+            indices = noon_snapshot(fetch_indices(),now)
+        except (OSError,ValueError,KeyError,TypeError,RuntimeError):
+            pass
+    if len(indices)!=len(INDEX_CODES):
+        with ThreadPoolExecutor(max_workers=5) as pool:
+            indices = list(pool.map(load, INDEX_CODES))
     collected = datetime.now(TZ)
     if collected.date() != now.date() or read_json(path) != existing:
         return False
@@ -776,8 +795,15 @@ def ensure_midday(root: Path, now: datetime) -> bool:
     summary = (f"11:30 收盘，五个指数中有 {sum(i['change_pct'] > 0 for i in indices)} 个上涨。"
                f"{strongest['name']}（{strongest['change_pct']:+.2f}%）相对最强，"
                f"{weakest['name']}（{weakest['change_pct']:+.2f}%）相对最弱。")
+    late = collected.time()>=time(13)
+    rising = sum(q["change_pct"]>0 for q in indices)
+    falling = sum(q["change_pct"]<0 for q in indices)
+    view = ("多数指数下跌，先看弱势方向能否止跌。" if falling>=3 else
+            "多数指数上涨，午后先看领涨方向能否保持优势。" if rising>=3 else
+            "指数走势不一致，别把局部反弹当成全市场走强。")
     write_json_atomic(path, {
-        "trade_date": day, "timestamp": stamp, "status": "midday_facts_only",
+        "trade_date": day, "timestamp": stamp, "status": "midday_facts_only" if late else "midday_index_review",
+        "index_view": "" if late else view,
         "historical_backfill": collected.time() >= time(13), "evaluation_eligible": False,
         "morning_snapshot": {"timestamp": day + "T11:30:00+08:00", "source_collected_at": stamp,
                              "indices": indices},

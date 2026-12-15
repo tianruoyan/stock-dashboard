@@ -3,7 +3,7 @@ import json
 import math
 import re
 from concurrent.futures import ThreadPoolExecutor
-from datetime import timedelta
+from datetime import datetime, timedelta
 from urllib.request import urlopen
 
 from import_monitor_signals import (DEFAULT_SIGNAL_LOG, convert_record, read_signal_records,
@@ -53,7 +53,8 @@ def archived_series(root, code, day, now):
                     and type(v) in (int,float) and math.isfinite(v) and v>0 for k,v in values.items())):
         return prev,values
     prev, values = series(code,day)
-    write_json(path,dict(code=code,date=day,source="腾讯财经分时",collected_at=now.isoformat(timespec="seconds"),
+    collected = datetime.now(now.tzinfo)
+    write_json(path,dict(code=code,date=day,source="腾讯财经分时",collected_at=collected.isoformat(timespec="seconds"),
                         previous_close=prev,values=values))
     return prev,values
 

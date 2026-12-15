@@ -5,8 +5,9 @@ from pathlib import Path
 
 from live_market import Scanner, TZ, movement, fresh
 from opening_brief import opening_rows, select_news, plans, refresh_brief
-from stage_fallback import next_open
-from trader_review import follow, first_events, turning_point, series, check_pair
+from stage_fallback import next_open, noon_snapshot
+from trader_review import follow, first_events, turning_point, series, check_pair, archived_series
+from tempfile import TemporaryDirectory
 from build_topics import CORE, representatives_current
 from build_opportunity_watch import assess_item, build_report
 
@@ -19,6 +20,12 @@ def quotes(*pct):
 
 
 class SessionTests(unittest.TestCase):
+    def test_noon_quotes_never_use_morning_or_afternoon_instead(self):
+        at = NOW.replace(hour=11,minute=34)
+        q = dict(code="sh000001",value=100,change_pct=2,source="test")
+        rows = [dict(q,quote_time="20261215"+s) for s in ["112959","113006","130000"]]
+        self.assertEqual(noon_snapshot(rows,at),[rows[1]])
+
     @patch("live_market.journal")
     def test_early_jump_then_peers_and_no_lunch_comparison(self, log):
         s = Scanner()
@@ -46,6 +53,7 @@ class SessionTests(unittest.TestCase):
                       at=NOW.isoformat()) for i in range(1,21)]
         items.append(dict(items[-1],code="BK9999",at=(NOW-timedelta(seconds=70)).isoformat()))
         s.last_audit = NOW.hour*60+NOW.minute
+        s.last_ticks = {q["code"]:q["at"] for q in items}
         s.update(NOW,{(2,1):items})
         self.assertEqual(len(write.call_args.args[1]["boards"]),20)
         self.assertIn("BK0020",s.ranks)
@@ -58,6 +66,19 @@ class SessionTests(unittest.TestCase):
         self.assertIsNone(turning_point("甲",100,values,[e])["alert"])
         e["risk"]=False
         self.assertEqual(turning_point("甲",100,values,[e])["alert"],"13:04:00")
+
+    @patch("trader_review.series",return_value=(100,{"1500":101}))
+    def test_local_minutes_are_session_and_symbol_specific(self, get):
+        at = NOW.replace(hour=16)
+        with TemporaryDirectory() as directory, patch("trader_review.datetime") as clock:
+            clock.now.return_value = at
+            args = Path(directory),"sz000001",str(at.date()),at
+            self.assertEqual(archived_series(*args),archived_series(*args))
+            get.assert_called_once()
+            with self.assertRaises(ValueError):
+                archived_series(*args[:2],"2026-12-14",at)
+            archived_series(Path(directory),"sz000002",str(at.date()),at)
+            self.assertEqual(get.call_count,2)
 
     @patch("trader_review.urlopen")
     @patch("trader_review.json.load")

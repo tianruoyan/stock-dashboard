@@ -5100,6 +5100,9 @@ function renderMidday(data) {
 }
 
 function renderMiddayDecision(data) {
+  if (data.status === "midday_index_review" && !data.historical_backfill) {
+    return '<div class="plan-notice"><b>午间判断 · 只看指数</b><span>'+escapeHtml(data.index_view)+'</span></div>';
+  }
   if (data.status === "midday_facts_only") {
     const label = data.historical_backfill ? "午间收盘回看" : "午间收盘";
     return '<div class="plan-notice"><b>' + label + '</b><span>11:30 行情 · ' +
