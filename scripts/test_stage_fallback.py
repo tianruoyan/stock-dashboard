@@ -9,6 +9,8 @@ from unittest.mock import patch
 
 from stage_fallback import (
     TZ,
+    ensure_midday,
+    midday_index,
     ensure_postmarket,
     execute,
     postmarket_complete,
@@ -111,6 +113,34 @@ def watchlist_payload(day: str = "20260901") -> dict:
 
 
 class StageFallbackTests(unittest.TestCase):
+    def test_midday_uses_only_exact_morning_close(self):
+        code = "sh000001"
+        quote = [""] * 31
+        quote[2], quote[3], quote[4], quote[30] = "000001", "108", "100", "20261215141000"
+        series = {"date": "20261215", "data": ["1129 96", "1130 98", "1410 108"]}
+        raw = {"data": {code: {"qt": {code: quote}, "data": series}}}
+        row = midday_index(code, "2026-12-15", raw)
+        self.assertEqual((row["change_pct"], row["quote_time"]), (-2, "20261215113000"))
+        with self.assertRaises(ValueError):
+            midday_index(code, "2026-12-16", raw)
+        for lines in (["1129 96"], ["1130 nan"], ["1130 98", "1130 99"]):
+            series["data"] = lines
+            with self.assertRaises(ValueError):
+                midday_index(code, "2026-12-15", raw)
+
+    def test_midday_does_not_replace_existing_analysis_or_count_facts_as_analysis(self):
+        from build_automation_health import evidence_issue
+        now = datetime(2026, 12, 15, 14, 10, tzinfo=TZ)
+        with tempfile.TemporaryDirectory() as folder, patch("stage_fallback.urllib.request.urlopen") as request:
+            root = Path(folder)
+            data = {"timestamp": now.isoformat(), "morning_review": {"one_sentence": "已分析"}}
+            write_json(root / "data/midday.json", data)
+            self.assertFalse(ensure_midday(root, now))
+            request.assert_not_called()
+            spec = {"id": "midday", "due": "11:30"}
+            self.assertFalse(evidence_issue(spec, data, now, "2026-12-15"))
+            self.assertIn("午盘判断", evidence_issue(spec, dict(data, status="midday_facts_only"), now, "2026-12-15"))
+
     def test_weekend_backfill_keeps_actual_collection_time(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

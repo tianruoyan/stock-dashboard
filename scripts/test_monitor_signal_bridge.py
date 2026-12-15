@@ -48,6 +48,25 @@ def theme_record(timestamp: str, side: str = "up", speed: float = 1.8) -> dict:
 
 
 class MonitorSignalBridgeTests(unittest.TestCase):
+    def test_warmup_and_missing_quotes_are_not_no_trigger(self):
+        from import_monitor_signals import sample_notice
+        now = datetime(2026, 12, 15, 14, 10, tzinfo=TZ)
+        samples = dict(quote_at=now.isoformat(), themes=24, speed_ready=0, amount_ready=0)
+        self.assertIn("可能漏报", sample_notice({}, now))
+        self.assertIn("收集最近3分钟", sample_notice(samples, now))
+        samples.update(speed_ready=24)
+        self.assertIn("是否放量", sample_notice(samples, now))
+        samples.update(amount_ready=24)
+        self.assertFalse(sample_notice(samples, now))
+        self.assertTrue(should_refresh({"sample_notice": "等待成交"}, {}, now))
+
+    def test_missing_speed_uses_labeled_day_move_not_zero(self):
+        record = theme_record("2026-12-15T14:10:00+08:00")
+        record["details"]["theme"]["leaders"][0]["metrics"].update(speed_pct=None, amount_ratio=None)
+        leader = convert_record(record)["leaders"][0]
+        self.assertEqual((leader["change_pct"], leader["metric_label"]), (10, "日内"))
+        self.assertFalse(any("成交放大" in item for item in leader["factors"]))
+
     def test_primary_quote_provenance_is_kept_for_independence_check(self):
         record = theme_record("2026-09-11T10:01:02")
         record["details"]["theme"]["leaders"][0]["metrics"]["tick"]["source"] = "腾讯财经HTTP"
