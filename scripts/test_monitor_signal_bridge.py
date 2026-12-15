@@ -58,7 +58,7 @@ class MonitorSignalBridgeTests(unittest.TestCase):
         self.assertIn("是否放量", sample_notice(samples, now))
         samples.update(amount_ready=24)
         self.assertFalse(sample_notice(samples, now))
-        self.assertTrue(should_refresh({"sample_notice": "等待成交"}, {}, now))
+        self.assertTrue(should_refresh({"sample_notice": "等待成交", "timestamp": now.isoformat()}, {}, now))
 
     def test_missing_speed_uses_labeled_day_move_not_zero(self):
         record = theme_record("2026-12-15T14:10:00+08:00")

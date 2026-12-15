@@ -830,6 +830,7 @@ def execute(
     if selected is None:
         return {"state": "not_due", "date": day, "written": False, "published": False}
 
+    midday_retry = {}
     if stage is None and selected == "premarket-0900" and time(11, 31) <= now.time():
         previous = read_json(root / "logs/stage-fallback-status.json")
         retry_at = parse_datetime(previous.get("next_midday_retry"))
@@ -842,12 +843,12 @@ def execute(
                             raise RuntimeError(result.stderr or "午盘事实发布失败")
                     return {"state": "updated", "stage": "midday", "date": day,
                             "written": True, "published": publish}
-            except (OSError, ValueError, KeyError, IndexError, TypeError) as exc:
-                return {"state": "midday_retry", "date": day, "error": str(exc),
-                        "next_midday_retry": now_iso(now + timedelta(minutes=2)),
-                        "written": False, "published": False}
+            except (OSError, ValueError, KeyError, IndexError, TypeError, AttributeError) as exc:
+                midday_retry = {"midday_error": str(exc),
+                                "next_midday_retry": now_iso(now + timedelta(minutes=2))}
         else:
-            return previous
+            midday_retry = {"midday_error": previous.get("midday_error"),
+                            "next_midday_retry": previous["next_midday_retry"]}
 
     if selected == "premarket-0830":
         written = ensure_premarket(root, now, "08:30")
@@ -884,6 +885,7 @@ def execute(
         "written": written,
         "published": published,
         "automation_health_current": health_ok(root, selected, day) if publish else None,
+        **midday_retry,
     }
 
 

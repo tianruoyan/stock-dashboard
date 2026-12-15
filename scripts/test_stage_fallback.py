@@ -113,6 +113,18 @@ def watchlist_payload(day: str = "20260901") -> dict:
 
 
 class StageFallbackTests(unittest.TestCase):
+    def test_midday_retry_has_backoff_and_other_collection_continues(self):
+        tmp, root, calendar = self.make_root()
+        self.addCleanup(tmp.cleanup)
+        with patch("stage_fallback.ensure_midday", side_effect=[TimeoutError("掉线"), True]) as fetch:
+            for minute in (31, 32, 33):
+                now = datetime(2026, 9, 1, 11, minute, tzinfo=TZ)
+                result = execute(root, now, publish=False, calendar_path=calendar)
+                write_json(root / "logs/stage-fallback-status.json", result)
+            self.assertEqual(fetch.call_count, 2)
+            self.assertEqual(self.external.call_count, 2)
+            self.assertEqual(result["stage"], "midday")
+
     def test_midday_uses_only_exact_morning_close(self):
         code = "sh000001"
         quote = [""] * 31
