@@ -58,7 +58,8 @@ def main() -> int:
     premarket = load_json(DATA_DIR / "premarket.json")
     evening = load_json(DATA_DIR / "evening-sentiment.json")
     topics = load_json(DATA_DIR / "topics.json")
-    report = build_report(premarket, evening, topics, load_json(DATA_DIR / "watchlist-quotes.json"))
+    quotes = load_json(DATA_DIR / "watchlist-quotes.json")
+    report = build_report(premarket, evening, topics, combined_quotes(quotes))
     with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=DATA_DIR, suffix=".tmp", delete=False) as tmp:
         tmp.write(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
     Path(tmp.name).replace(OUT)
@@ -135,6 +136,16 @@ def build_report(premarket, evening, topics, quotes, now=None):
     }
 
 
+def combined_quotes(watch, path=Path.home() / "Documents/投资/monitor.quotes.json"):
+    try:
+        ticks = json.loads(path.read_text(encoding="utf8"))["stocks"]
+        if not isinstance(ticks, list):
+            return watch
+    except (OSError, KeyError, TypeError, ValueError):
+        return watch
+    return {"stocks": [*(watch.get("stocks") or []), *ticks]}
+
+
 def representative_quotes(item, quotes, now):
     minute = now.hour * 60 + now.minute
     if minute < 570 or minute >= 900:
@@ -176,13 +187,18 @@ def assess_item(item, quotes, now):
     item["representative_quotes"] = rows
     item["evidence"] = [f'{q["name"]}（{q["code"][2:]}）{q["change_pct"]:+.2f}%，'
                         f'{q["quote_time"][11:19]}，{q["source"]}' for q in rows]
-    item["assessment"] = "等待代表股最新行情，暂不列为优先机会。"
+    item["assessment"] = "代表股报价暂缺，先看其他方向。" if not rows else f"目前只有{rows[0]['name']}的行情，还看不出板块是否跟涨。"
     minute = now.hour * 60 + now.minute
     if minute < 570:
         item.update(status="premarket_watch", assessment="盘前关注，开盘后再看代表股与板块是否一起走强。")
     elif minute >= 900:
         item.update(status="session_closed", assessment="已收盘，盘前计划仅供回看。")
     elif len(rows) >= 2:
+        high = max(rows, key=lambda q: q["change_pct"])
+        low = min(rows, key=lambda q: q["change_pct"])
+        above = sum(q["price"] >= q["open"] for q in rows)
+        item["confirm_rules"] = [f"看{high['name']}能否守住开盘价{high['open']:.2f}元，{low['name']}能否同步走强。"]
+        item["invalidate_rules"] = [f"若{high['name']}和{low['name']}都跌到开盘价下方，先放弃这次走强预期。"]
         weak = [q for q in rows if q["change_pct"] <= -3 and q["price"] < q["open"]]
         negative = [q for q in rows if q["change_pct"] < 0 and q["price"] < q["open"]]
         if len(weak) >= 2 and len(weak) > len(rows) / 2:
@@ -193,7 +209,8 @@ def assess_item(item, quotes, now):
         elif len(negative) >= 2 and len(negative) > len(rows) / 2:
             item["assessment"] = "已取得行情的代表股多数偏弱，尚未支持盘前预期；等待止跌，不作为优先机会。"
         else:
-            item["assessment"] = "代表股涨跌见下方；还需板块跟涨、成交和持续性确认，目前仅作观察。"
+            item["assessment"] = (f"{len(rows)}只中有{above}只不低于开盘价。"
+                                  + (f"{high['name']}领涨，观察能否带动其他股票。" if high["change_pct"] > 0 else "还没有股票翻红，先看能否止跌。"))
     return item
 
 

@@ -326,6 +326,10 @@ def convert_record(record: dict[str, Any]) -> Optional[dict[str, Any]]:
     alert_class, signal_type, confirmation = classify_record(kind, details, side, sector)
     board = board_metrics(kind, details, side)
     rules = details.get("trigger_rules") if isinstance(details.get("trigger_rules"), list) else []
+    if kind.startswith("small_deng") and rules:
+        state = details.get("theme") or {}
+        if all(("跌停" in rule or "涨停" in rule) for rule in rules) and limit_count(state, up=side != "down") < 2:
+            return None
     reason = normalize_reason(record.get("body") or record.get("title") or "")
     audit = item_quote_audit(timestamp, leaders, board, alert_class)
     sector_tick = (details.get("theme") or {}).get("board") if isinstance(details.get("theme"), dict) else None
@@ -723,8 +727,9 @@ def limit_count(theme: dict[str, Any], up: bool) -> int:
     for row in rows or []:
         metrics = row.get("metrics") if isinstance(row, dict) and isinstance(row.get("metrics"), dict) else {}
         tick = metrics.get("tick") if isinstance(metrics.get("tick"), dict) else {}
-        day_change = as_float(tick.get("change_pct"))
-        if day_change is not None and (day_change >= 9.5 if up else day_change <= -9.5):
+        boundary = as_float(tick.get("limit_up" if up else "limit_down"))
+        price, previous = as_float(tick.get("price")), as_float(tick.get("prev_close"))
+        if boundary and previous and price == boundary and 0 < boundary and (boundary > previous if up else boundary < previous):
             count += 1
     return count
 
