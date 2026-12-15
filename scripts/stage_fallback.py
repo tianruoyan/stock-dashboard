@@ -676,6 +676,32 @@ def refresh_close_structure(root: Path, now: datetime, *, force: bool = False, t
     return True
 
 
+def refresh_hk_watch_quotes(root: Path, now: datetime) -> bool:
+    from update_intraday_market import parse_quote_time
+    path = root/"data/watchlist-quotes.json"
+    previous = read_json(path)
+    day = now.date()
+    if now.time() < time(16,30) or (previous.get("timestamp") or "")[:10] != str(day):
+        return False
+    def closed(q):
+        at = parse_quote_time(q.get("quote_time"))
+        return (at and at.date()==day and at.time()>=time(16,8) and at<=now and q.get("source")
+                and isinstance(q.get("price"),(int,float)) and q["price"]>0
+                and isinstance(q.get("change_pct"),(int,float)) and math.isfinite(q["change_pct"]))
+    pending = {q["code"]:q["name"] for q in previous.get("stocks",[])
+               if q["code"].startswith("hk") and not closed(q)}
+    if not pending:
+        return False
+    fresh = fetch_watchlist_quotes(root/"config/watchlist.json")
+    valid = {q["code"]:q for q in fresh["stocks"] if pending.get(q["code"])==q["name"] and closed(q)}
+    if not valid or read_json(path)!=previous:
+        return False
+    rows = [valid.get(q["code"],q) for q in previous["stocks"]]
+    latest = max(t for q in rows if (t:=parse_quote_time(q.get("quote_time"))) and t<=now)
+    write_json_atomic(path,dict(previous,stocks=rows,quote_as_of=now_iso(latest),timestamp=fresh["timestamp"]))
+    return True
+
+
 def refresh_hk_close(root: Path, now: datetime) -> bool:
     """Append closing facts without rewriting the original A-share judgement."""
     path = root / "data" / "postmarket.json"
@@ -879,6 +905,10 @@ def execute(
         written = refresh_close_structure(root, now) or written
         if selected == "postmarket-1630":
             written = refresh_hk_close(root, now) or written
+            try:
+                written = refresh_hk_watch_quotes(root, now) or written
+            except (OSError,ValueError,KeyError,TypeError,IndexError) as exc:
+                print("HK closing quotes:", exc, file=sys.stderr)
     else:
         raise RuntimeError(f"未知阶段：{selected}")
 

@@ -37,6 +37,27 @@ def series(code, day):
     return prev, points
 
 
+def archived_series(root, code, day, now):
+    if not re.fullmatch(r"(?:sh|sz|bj|pt)\d+",code) or day!=str(now.date()):
+        raise ValueError("invalid session")
+    path = root/"logs"/"minutes"/day/(code+".json")
+    saved = read_json(path)
+    at = parse_datetime(saved.get("collected_at"))
+    values = saved.get("values")
+    prev = saved.get("previous_close")
+    if (saved.get("code")==code and saved.get("date")==day and saved.get("source")=="腾讯财经分时"
+            and at and at<=now and at.date()==now.date() and at.hour>=15
+            and isinstance(values,dict) and "1500" in values and type(prev) in (int,float)
+            and math.isfinite(prev) and prev>0
+            and all(re.fullmatch(r"\d{4}",k) and trading_minute(k) is not None
+                    and type(v) in (int,float) and math.isfinite(v) and v>0 for k,v in values.items())):
+        return prev,values
+    prev, values = series(code,day)
+    write_json(path,dict(code=code,date=day,source="腾讯财经分时",collected_at=now.isoformat(timespec="seconds"),
+                        previous_close=prev,values=values))
+    return prev,values
+
+
 def pct(last, first):
     return round(100*(last/first-1), 2)
 
@@ -150,7 +171,10 @@ def check_pair(pair, paths):
     up = sum(v["1000"]>0 for v in moves)
     if up == 2:
         return "10点两只都上涨" + ("，收盘未能双双收红" if any(v["1500"]<=0 for v in moves) else "，收盘仍都上涨")
-    return "10点只有一只上涨" if up else "10点两只都没涨"
+    result = "10点只有一只上涨" if up else "10点两只都没涨"
+    if all(v["1500"]>0 for v in moves):
+        return result+"，收盘双双上涨"
+    return result + ("，收盘仍都没涨" if not up and all(v["1500"]<=0 for v in moves) else "")
 
 
 def turning_point(name, prev, points, entries):
@@ -196,7 +220,7 @@ def collect(root, now, post):
     paths = {}
     def get(code):
         try:
-            paths[code] = series(code, day)
+            paths[code] = archived_series(root, code, day, now)
         except (OSError, ValueError, TypeError, KeyError, IndexError):
             pass
     with ThreadPoolExecutor(max_workers=6) as pool:

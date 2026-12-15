@@ -47,7 +47,7 @@ function showMovements() {
     return;
   }
   const html = live.cards.map(e => {
-    const delta = n => "近3分钟涨跌幅变化" + (n > 0 ? "+" : "") + n + "个百分点";
+    const delta = n => (e.seconds ? e.seconds+"秒内" : "近3分钟") + "涨跌幅变化" + (n > 0 ? "+" : "") + n + "个百分点";
     const quotes = (e.delta != null ? "板块" + escapeHtml(delta(e.delta)) + "<br>" : "") +
       e.leaders.map(q => escapeHtml(q.name + " " + q.code.slice(-6) + " 今日" + formatPct(q.change_pct)
       + (q.delta != null ? "，" + delta(q.delta) : "") + " · " + formatUpdateTime(q.quote_time))).join("<br>");
@@ -55,14 +55,24 @@ function showMovements() {
       escapeHtml(e.sector + " · " + e.type) + '</b> · ' + escapeHtml(formatUpdateTime(e.time)) +
       ' 首次提醒<p>' + quotes + '</p><b>' + escapeHtml(e.action) + '</b></div>';
   }).join("");
-  const boards = live.boards.map(q => escapeHtml(q.group + " · " + q.name + " " + formatPct(q.pct) + " · " + q.up + "涨/" + q.down +
-    "跌" + (q.peers?.length ? " · " + q.peers.map(v => v.name + formatPct(v.change_pct)).join("、") :
-      q.leader ? " · 领涨 " + q.leader + formatPct(q.change) : "") + " " + formatUpdateTime(q.at))).join("<br>");
+  const preview = new Map();
+  const moving = live.boards.filter(q=>q.move && !q.confirmed)
+    .sort((a,b)=>Math.abs(b.delta)-Math.abs(a.delta));
+  const early = moving.filter(q=>!preview.has(q.name) && preview.set(q.name,true)).slice(0,4).map(q =>
+    '<div class="evidence-line"><b>' + escapeHtml(q.name + " · " + q.move) + '</b> ' +
+    escapeHtml(q.seconds+"秒内从 "+formatPct(q.pct-q.delta)+" 到 "+formatPct(q.pct)+" · "+formatUpdateTime(q.at)+" "+q.source) +
+    (q.risk ? "，先看跌势是否扩大。" : "，先看是否有多只股票跟涨。") + '</div>').join("");
+  const heads = live.boards.filter(q=>q.rank<=2 && q.pct!==0 && (q.pct>0)===Boolean(q.order));
+  const boards = heads.map(q => escapeHtml(q.group + " · " + q.name + " " + formatPct(q.pct) +
+    (q.up+q.down ? " · " + q.up + "涨/" + q.down + "跌" : "") +
+    (q.peers?.length ? " · " + q.peers.map(v => v.name + formatPct(v.change_pct)).join("、") :
+      q.leader ? " · 领涨 " + q.leader + formatPct(q.change) : "") + " " + formatUpdateTime(q.at)+" "+q.source)).join("<br>");
   el.innerHTML = '<p class="muted">' + (live.count ? escapeHtml(formatUpdateTime(live.as_of)) + " · 腾讯财经 · 跟踪中 " +
     live.count + " 只" : "个股报价未更新，暂不判断急涨急跌。") + '</p>' +
     (html ? '<b>短线观察</b><div class="opportunity-watch-grid">' + html + '</div>' : "") +
-    (boards ? '<details open><summary>行业和概念涨跌榜 · 东方财富（日内）</summary>' + boards + '</details>'
-      : '<p class="muted">行业榜暂未更新，以下仅看已跟踪的股票。</p>');
+    (early ? '<b>板块先动 · 个股是否跟上还不明确</b>' + early : "") +
+    (boards ? '<details><summary>行业和概念涨跌榜</summary>' + boards + '</details>'
+      : live.boards.length ? "" : '<p class="muted">行业榜暂未更新，以下仅看已跟踪的股票。</p>');
 }
 async function fastRefresh() {
   if (fastBusy || pageSuspended || document.hidden) return;
@@ -72,9 +82,11 @@ async function fastRefresh() {
     const files = ["data/alert.json"];
     if (["localhost", "127.0.0.1"].includes(window.location?.hostname)) files.push("live-market.json");
     await Promise.allSettled(files.map(async file => {
-      const data = await fetchDashboardJson(file);
+      const data = await fetchDashboardJson(file, 4000);
       if (file === "live-market.json") liveMarket = data;
       else if (!(parseTimestampMs(data.timestamp) < parseTimestampMs(cache[file]?.timestamp))) cache[file] = data;
+      showMovements();
+      rerenderAlertsIfLoaded();
     }));
     showMovements();
     rerenderAlertsIfLoaded();
@@ -110,6 +122,7 @@ window.addEventListener?.('pageshow', () => {
 document.addEventListener?.('visibilitychange', () => {
   if (!document.hidden && !pageSuspended) {
     refreshTimeSensitiveAlerts();
+    fastRefresh();
     updateAll({ scheduleNext: true });
   }
 });
@@ -121,6 +134,7 @@ function init() { updateAll({ scheduleNext: shouldAutoScheduleRefresh() }); }
 ========================= */
 function validDashboardPayload(file, data) {
   if (!data || typeof data !== 'object' || Array.isArray(data)) return false;
+  if (file==="live-market.json" && (!Array.isArray(data.cards) || !Array.isArray(data.boards) || !parseTimestampMs(data.timestamp))) return false;
   const required = {
     'live-market.json': ['cards', 'boards'],
     'data/alert.json': ['alerts'], 'data/intraday.json': ['indices', 'index', 'main_trends', 'themes', 'summary'],
@@ -147,7 +161,7 @@ function validDashboardPayload(file, data) {
   return true;
 }
 
-async function fetchDashboardJson(file) {
+async function fetchDashboardJson(file, timeoutMs = REQUEST_TIMEOUT_MS) {
   const controller = typeof AbortController === 'function' ? new AbortController() : null;
   let timer;
   // Promise.race also bounds the body read and providers that ignore abort.
@@ -155,7 +169,7 @@ async function fetchDashboardJson(file) {
     timer = setTimeout(() => {
       controller?.abort();
       reject(new Error('request_timeout'));
-    }, REQUEST_TIMEOUT_MS);
+    }, timeoutMs);
   });
   try {
     return await Promise.race([timeout, (async () => {
@@ -542,7 +556,7 @@ function renderDashboardControl() {
       <div class="control-title">${escapeHtml(style.title)}</div>
       <div class="control-sub">${escapeHtml(style.reason)}</div>
       <div class="control-meta">行情时间：${escapeHtml(latest ? formatUpdateTime(latest) : "待更新")} · ${escapeHtml(freshness)}</div>
-      <div class="control-meta">${escapeHtml(conclusionMeta.type)} · 行情与分析时间不同，页面检查不代表行情更新</div>
+      <div class="control-meta">判断依据：${escapeHtml(after ? "收盘复盘 " + formatUpdateTime(postmarket.timestamp) : conclusionMeta.basis)}</div>
     </div>
     ${after ? "" : `<div class="control-position">
       <span>原策略参考仓位</span>
@@ -2983,9 +2997,22 @@ function renderSignalReview(data) {
     el.innerHTML = "";
     return;
   }
-  let html = '<h3>上午到收盘 · ' + escapeHtml(data.date) + '</h3>';
   const rows = data.timeline;
   const signed = v => typeof v === "number" ? formatPct(v) : "—";
+  let html = "";
+  if (data.pairs?.length) {
+    html += '<h3>' + (data.pairs.every(q=>q.timely) ? "盘前关注的股票，后来怎样了？" : "事后回看 · 不计作盘前提醒") + '</h3>';
+    html += data.pairs.map(q=>'<div class="evidence-line"><b>' + escapeHtml(q.theme+" · "+q.result) +
+      '</b><br>' + q.stocks.map(v=>escapeHtml(v.name+" "+v.code.slice(-6)+"　开盘 "+signed(v.moves?.["0930"])+
+      " → 10点 "+signed(v.moves?.["1000"])+" → 收盘 "+signed(v.moves?.["1500"]))).join("<br>")+'</div>').join("");
+  }
+  if (data.swings?.length) {
+    html += '<details><summary>收盘涨跌靠前行业中，哪些急涨急跌没有同名提醒？</summary>' +
+      '<p>对照每个行业变化最大的连续3分钟，查找这段时间及随后10分钟内的同方向提醒。行业名称不同也可能对不上。</p>' +
+      data.swings.map(q=>'<p>'+escapeHtml(q.name+" "+q.mark.slice(0,2)+":"+q.mark.slice(2)+" 前3分钟涨跌幅变化 "+
+        (q.delta>0?"+":"")+q.delta+"个百分点 · "+(q.alert ? q.alert+" 提醒" : "未找到同名提醒"))+'</p>').join("")+'</details>';
+  }
+  html += '<details><summary>指数与行业从开盘到收盘的变化 · ' + escapeHtml(data.date) + '</summary>';
   if (rows.length) {
     html += '<div class="opportunity-watch-grid">' + rows.map(q =>
       '<div class="opportunity-watch-card"><b>' + escapeHtml(q.name) + '</b><p>' +
@@ -2998,7 +3025,7 @@ function renderSignalReview(data) {
       escapeHtml("午收 " + signed(q.points["1130"]) + " → 收盘 " + signed(q.points["1500"]) +
         " · 最后30分钟 " + signed(q.tail)) + '</div>').join("");
   }
-  html += '<h3>短线提醒后来怎样了？</h3>';
+  html += '</details><h3>短线提醒后来怎样了？</h3>';
   if (!data.events) html += '<p>没有可回看的提醒记录，不能据此判断全天没有异动。</p>';
   else html += '<p>' + escapeHtml(String(data.events)) + ' 次提醒 · 按当时的代表股价格看后续涨跌，午休不计时。</p>';
   const cards = data.signals.map(r => {
@@ -3009,7 +3036,11 @@ function renderSignalReview(data) {
       (s.high != null ? escapeHtml("30分钟内最高 "+signed(s.high)+"，最低 "+signed(s.low)+"，最大回撤 "+signed(s.drawdown)) : "") + '</div>';
   });
   html += cards.slice(0,4).join("") + (cards.length>4 ? '<details><summary>更多提醒</summary>' + cards.slice(4).join("") + '</details>' : "");
-  if (data.unchecked?.length) html += '<p>收盘靠前但没找到同名提醒：' + escapeHtml(data.unchecked.join("、")) + '。可能是慢涨或行业名称不同，需回看分时。</p>';
+  if (data.signals.length) {
+    const checked = data.signals.filter(q=>Number.isFinite(q.outcome?.["15"]));
+    const failed = checked.filter(q=>["上涨未延续","随后未继续下跌"].includes(q.status));
+    html += '<p>能核对15分钟走势的代表股共 '+checked.length+' 条，其中 '+failed.length+' 条未延续提醒方向。</p>';
+  }
   el.innerHTML = html + '<p class="muted">腾讯财经分时 · 按分钟报价统计，不代表实际成交收益。</p>';
 }
 
@@ -3612,8 +3643,9 @@ function renderAlertsSummary(alerts, timestamp, invalidatedState = null, sourceD
     return;
   }
   if (sourceData?.source_status === "monitor_live_no_trigger") {
-    el.innerHTML = recentLive()?.cards?.length ? "" : '<p class="muted">' + escapeHtml(formatUpdateTime(timestamp)) +
-      ' · 跟踪范围内暂未发现新的急涨急跌。下方是持续观察的方向。</p>';
+    const live = recentLive();
+    el.innerHTML = !live?.count || live.cards.length || live.boards.some(q=>q.move) ? "" :
+      '<p class="muted">' + escapeHtml(formatUpdateTime(live.as_of)) + ' · 跟踪范围内暂未发现新的急涨急跌。</p>';
     return;
   }
   if (sourceData?.source_status === "monitor_session_closed") {
@@ -3963,7 +3995,7 @@ function getIntradayThemes(data) {
 function intradayMood(data) {
   const s = data.sentiment || {};
   const {up, down, broken} = intradayCounts(data);
-  const judgement = s.judgement || s.interpretation || "";
+  const judgement = intradayReading(data) || s.judgement || s.interpretation || "";
   if (judgement) {
     const cls = /风险|弱|分歧|退潮|回落/.test(judgement) ? "warn" : /强|修复|进攻/.test(judgement) ? "good" : "neutral";
     return { title: judgement, detail: limitCountText(data), cls };
@@ -4040,7 +4072,7 @@ function intradayRiskSpreadSignal(data, risks) {
   const riskNames = risks.slice(0, 2).map(t => themeDisplayName(t)).join(" / ");
   if (down >= 20 || broken >= 30) {
     return {
-      title: "风险未收敛",
+      title: down >= 20 ? "跌停股仍多" : "涨停后打开的股票较多",
       detail: riskNames ? `${riskNames}；看跌停和炸板是否继续扩散` : "看跌停和炸板是否继续扩散",
       cls: "risk"
     };
@@ -4080,7 +4112,16 @@ function intradayIndexSignal(data) {
       cls: "good"
     };
   }
-  return { title: "指数分化", detail: `${upCount}涨 / ${downCount}跌，看权重与题材是否共振`, cls: "action" };
+  return { title: "指数涨跌不一", detail: `${upCount}涨 / ${downCount}跌，再看多数股票是涨还是跌`, cls: "action" };
+}
+
+function intradayReading(data) {
+  if (!/^指数截至.*宽度截至/.test(data.sentiment?.judgement || "")) return "";
+  const b = data.market_structure_facts?.breadth;
+  if (!b || !recentStructureFact(b.as_of) || b.trade_date !== data.trade_date ||
+      ![b.advance_count,b.decline_count].every(Number.isInteger)) return "涨跌家数暂未更新，先看指数和个股表现。";
+  return b.advance_count > b.decline_count ? "上涨股票更多，观察领涨股能否带动同行。" :
+    b.advance_count < b.decline_count ? "下跌股票更多，指数上涨不代表多数股票在涨。" : "上涨和下跌家数相同。";
 }
 
 function renderCodexIntraday(data) {
@@ -4105,12 +4146,19 @@ function renderCodexIntraday(data) {
   const replacedMissing = originalAdvice.filter(item => countsComplete && breadthComplete && /涨跌家数|涨跌停结构|全A/.test(item) && /尚未取得|未取得|缺失/.test(item) && !/推断|行动|等待.*后/.test(item));
   const adviceItems = originalAdvice.filter(item => !replacedMissing.includes(item));
   const mainLine = themes[0] ? trendName(themes[0]) : "等待主线确认";
-  const mainLineStatus = themes[0]?.status || data.summary || "看强方向是否继续扩散";
+  const autoReading = intradayReading(data);
+  if (autoReading && /^盘后核验/.test(adviceItems[0] || "")) {
+    action.title = "下个交易日先看什么";
+    adviceItems.splice(0,1,"先看今天领涨的行业是否仍有多只股票上涨。若只有一只冲高、同行多数下跌，先别追。");
+  }
+  const mainLineStatus = autoReading && themes[0]?.name==="盘中市场状态" ?
+    (ranking.industryTop.slice(0,2).map(q=>q.name+" "+formatPct(q.change_pct)).join("、") || "暂无行业排名") :
+    themes[0]?.status || data.summary || "看强方向是否继续扩散";
 
   let html = `
     <div class="subsection intraday-snapshot">
       <h3>盘中事实速读</h3>
-      ${data.sentiment?.judgement || data.sentiment?.interpretation ? `<details class="intraday-analysis-history"><summary>查看上次分析判断 · ${escapeHtml(formatUpdateTime(data.analysis_time || data.timestamp) || '时间待确认')}</summary><p>以下保留当时判断，数据限制可能已变化；不代表当前交易信号。</p><p>${escapeHtml(data.sentiment.judgement || data.sentiment.interpretation)}</p></details>` : ''}
+      ${!autoReading && (data.sentiment?.judgement || data.sentiment?.interpretation) ? `<details class="intraday-analysis-history"><summary>上次判断 · ${escapeHtml(formatUpdateTime(data.analysis_time || data.timestamp) || "时间待确认")}</summary><p>${escapeHtml(data.sentiment.judgement || data.sentiment.interpretation)}</p></details>` : ""}
       <div class="snapshot-grid">
         <div class="snapshot-item snapshot-wide">
           <span>${themes[0]?.type === 'strong_line' && !/未确认|观察|待/.test(mainLineStatus) ? '当前主线' : '重点观察'}</span>
@@ -4630,7 +4678,7 @@ function openingBrief(data) {
   const esc = escapeHtml;
   let html = '<div class="subsection"><h3>' + esc(data.trade_date) + (brief.historical ? ' · 开盘前消息回看（事后补查）' : ' · 开盘先看什么') + '</h3>';
   if (brief.historical) html += '<p class="muted">下列消息和观察条件为事后整理，不是当时发出的提醒。</p>';
-  const index = brief.quotes.filter(q => q.group === "美股").slice(0,3);
+  const index = brief.quotes.filter(q => q.group === "美股" && /^(道琼斯|标普500|纳斯达克)$/.test(q.name));
   if (index.length) {
     const up = index.filter(q=>q.pct>0).length, down = index.filter(q=>q.pct<0).length;
     html += '<b>' + (down===3 ? "美股三大指数收跌，先看A股能否低开后企稳。" :
@@ -4649,7 +4697,7 @@ function openingBrief(data) {
   }
   html += '<div class="opportunity-watch-grid">' + brief.plans.map(q =>
     '<div class="opportunity-watch-card"><b>' + esc(q.theme + " · " + q.stance) + '</b><p>' + esc(q.why) +
-    '</p>' + esc(q.watch) + '<p class="down">' + esc(q.stop) + '</p></div>').join("") + '</div>';
+    '</p>' + (q.link ? '<p>'+esc(q.link)+'</p>' : '') + esc(q.watch) + '<p class="down">' + esc(q.stop) + '</p></div>').join("") + '</div>';
   if (brief.news.length) html += '<h3>隔夜至开盘前 · 东方财富快讯</h3><ul class="news-list">' +
     brief.news.map(q => '<li>' + esc(q.at.slice(5,16).replace("T"," ") + " " + q.group + " · ") +
       (/^https:\/\/finance\.eastmoney\.com\/a\/\d+\.html$/.test(q.url) ? '<a target="_blank" rel="noopener noreferrer" href="' +
@@ -4666,8 +4714,9 @@ function renderPremarket(data) {
   html += openingBrief(data);
   if (data.opening_brief && data.generation_mode === "automatic_stage_guard" && !data.a_share_mapping?.length && !data.hk_mapping?.length) {
     const asia = data.us_overnight?.japan_korea || {};
-    const extra = [...(asia.indices || []), ...(asia.stocks || []), ...(data.hk_followup?.quotes || [])]
-      .filter(q => q.available_at && q.available_at.slice(11,16) >= "09:30");
+    const extra = [...(asia.indices || []), ...(asia.stocks || []), ...(data.hk_followup?.indices || []), ...(data.hk_followup?.stocks || []), ...(data.hk_followup?.quotes || [])]
+      .filter(q => q.available_at?.slice(0,10) === data.trade_date && q.available_at.slice(11,16) >= "09:30" &&
+        q.quote_time?.slice(0,10) === data.trade_date && Number.isFinite(q.change_pct) && q.source);
     if (extra.length) html += '<details><summary>开盘后补充的海外行情</summary>' + extra.map(q =>
       '<p>' + escapeHtml(q.name + formatPct(q.change_pct) + " · 报价 " + formatUpdateTime(q.quote_time) +
       " · 取得 " + formatUpdateTime(q.available_at)) + '</p>').join("") + '</details>';
@@ -4958,7 +5007,7 @@ function renderPremarketDecision(data) {
       <span>${escapeHtml(relatedTags.slice(1).join(" / ") || (primary === "重点方向暂未确认" ? "开盘后看相关板块和代表股是否一起走强。" : "等待开盘验证"))}</span>
     </div>
     <div class="decision-card risk">
-      <span class="decision-label">回避/降级</span>
+      <span class="decision-label">需要小心</span>
       <b>${escapeHtml(userFacingText(risk))}</b>
       <span>${escapeHtml(userFacingText(riskPoints.slice(1, 3).join("；")))}</span>
     </div>
@@ -5053,8 +5102,8 @@ function renderMidday(data) {
 function renderMiddayDecision(data) {
   if (data.status === "midday_facts_only") {
     const label = data.historical_backfill ? "午间收盘回看" : "午间收盘";
-    return '<div class="plan-notice"><b>' + label + '</b><span>以下为11:30的指数表现，' +
-      escapeHtml(formatUpdateTime(data.timestamp)) + '补录。午后走势请看盘中全景。</span></div>';
+    return '<div class="plan-notice"><b>' + label + '</b><span>11:30 行情 · ' +
+      escapeHtml(formatUpdateTime(data.timestamp)) + (data.historical_backfill ? '补录，不是午后开盘前的提醒。' : '更新。') + '</span></div>';
   }
   if (data.historical_backfill && data.evaluation_eligible === false) {
     return `<div class="plan-notice"><b>历史记录 · 当时数据不完整</b><span>这是事后补充的事实摘要，不补造当时的午后判断或操作建议。${escapeHtml(userFacingText(data.summary || data.morning_review?.one_sentence || ''))}</span></div>`;
@@ -5140,27 +5189,30 @@ function renderPostmarket(data) {
   renderSignalReview(cached("data/signal-review.json"));
   const el = document.getElementById("postmarket");
   let html = "";
-  html += renderPostmarketDecision(data);
+  const top = document.getElementById("postmarket-top");
+  if (top) top.innerHTML = renderPostmarketDecision(data);
+  else html += renderPostmarketDecision(data);
   const reps = (data.review?.evidence || []).filter(q => q.type==="representative_stock" && typeof q.value === "number");
   if (reps.length) html += '<div class="subsection"><h3>观察池收盘表现</h3>' +
     escapeHtml(reps.map(q => q.name + " " + String(q.code).slice(-6) + " " + formatPct(q.value)).join("　")) + '</div>';
-  html += renderPostmarketSentimentIndicator(data.sentiment_indicator);
+  html += '<details><summary>全天情绪与涨跌停明细</summary>'+renderPostmarketSentimentIndicator(data.sentiment_indicator)+'</details>';
   if (data.hk_close_followup?.quotes?.length) {
     const hk = data.hk_close_followup;
-    html += `<div class="subsection"><h3>港股收盘补充</h3><p>${escapeHtml(hk.summary || '')}</p>` +
+    html += `<details><summary>港股收盘 · ${escapeHtml(hk.summary || "")}</summary>` +
       hk.quotes.map(row => `<div class="evidence-line">${escapeHtml(row.name)} ${escapeHtml(row.code || '')}：${escapeHtml(String(row.change_pct))}% · ${escapeHtml(formatUpdateTime(row.quote_time))} · ${escapeHtml(row.source || '')}</div>`).join('') +
-      `<p class="muted">${escapeHtml(hk.note || '')}</p></div>`;
+      `<p class="muted">${escapeHtml(hk.note || "")}</p></details>`;
   }
 
   // === Codex 格式: hotspots + review ===
   if (data.hotspots || data.review) {
     // 摘要
     if (data.index?.summary && data.index.summary !== data.review?.one_sentence) {
-      html += `<div class="subsection"><h3>📋 收盘摘要</h3><div class="breadth">${data.index.summary}</div></div>`;
+      const summary = String(data.index.summary).replace("按上证与深证成指口径估算约","约");
+      html += `<div class="subsection"><h3>收盘与成交额</h3><div class="breadth">${escapeHtml(summary)}</div></div>`;
     }
 
     // 一句话总结
-    if (data.review?.one_sentence && data.review.one_sentence !== data.index?.summary) {
+    if (data.review?.one_sentence && data.review.one_sentence !== data.index?.summary && data.review.one_sentence !== data.review.summary) {
       html += `<div class="subsection"><h3>📋 收盘总结</h3><div class="breadth">${data.review.one_sentence}</div></div>`;
     }
 
@@ -5370,7 +5422,7 @@ function renderPostmarketDecision(data) {
   const strong = hotspots.find(h => h.type === 'strong_line' && !isExplicitRiskLine(h)) || hotspots.find(h => !isExplicitRiskLine(h));
   const patch = data.closing_auction_patch || {};
   const watch = data.next_day_watch || patch.watch_next_day || [];
-  const reviewText = data.review?.summary || data.review?.one_sentence || data.index?.summary || "";
+  const reviewText = (data.review?.summary || data.review?.one_sentence || data.index?.summary || "").replace("个股宽度与部分指数表现不同步", "指数和多数股票走势不同");
   const mb = data.index?.market_breadth || {};
   const limitUp = mb.limit_up ?? data.market_breadth?.limit_up_count ?? data.index?.["涨停"];
   const limitDown = mb.limit_down ?? data.market_breadth?.limit_down_count ?? data.index?.["跌停"];
@@ -5618,7 +5670,7 @@ function renderEveningDecision(data, news, p0Alerts, counts) {
       <span>${escapeHtml(relatedTags.slice(1).join(" / ") || topP0?.why_p0 || "等待晚间新增舆情")}</span>
     </div>
     <div class="decision-card risk">
-      <span class="decision-label">回避/降级</span>
+      <span class="decision-label">需要小心</span>
       <b>${escapeHtml(riskP0?.title || "暂未形成明确风险结论")}</b>
       <span>${escapeHtml(riskP0?.why_p0 || "看核心观察池是否批量高低开")}</span>
     </div>
@@ -5727,7 +5779,7 @@ function topicResearchTimestamp(topic) {
 
 function topicNeedsReview(topic) {
   if (topic.update_scope === "closing_representatives_only" || topic.source_status === "invalidated") return true;
-  const cutoff = String(cached('data/postmarket.json')?.timestamp || shanghaiClock().date).slice(0, 10);
+  const cutoff = isMarketOpenDate() ? shanghaiClock().date : String(cached('data/postmarket.json')?.trade_date || shanghaiClock().date);
   const awareStamp = value => {
     const raw = typeof value === "string" ? value.replace(/(T\d{2}:\d{2})(Z|[+-]\d{2}:\d{2})$/, '$1:00$2') : value;
     return alertDeadlineMs(raw);
@@ -5770,7 +5822,11 @@ function renderTopicRepresentativeFacts(t) {
   if (!facts || typeof facts !== "object") return "";
   const summary = userFacingText(facts.summary || facts.conclusion || "");
   const evidence = arrayTextItems(facts.evidence);
-  return `<details class="alert-detail"><summary>代表股事实核对 · 不等同于专题研究更新</summary><div>${escapeHtml(formatUpdateTime(facts.source_as_of || facts.updated_at) || "行情时间待核对")}</div>${summary ? `<p>${escapeHtml(summary)}</p>` : ""}${evidence.map(row => `<p>${escapeHtml(row)}</p>`).join("")}</details>`;
+  const quotes = (facts.representatives || []).filter(q=>q.name && q.source && Number.isFinite(q.change_pct)
+    && q.quote_time && parseTimestampMs(q.quote_time)<=Date.now());
+  return (quotes.length ? '<div class="evidence-line">'+quotes.map(q=>escapeHtml(q.name+" "+formatPct(q.change_pct)+" · "+formatUpdateTime(q.quote_time))).join("　")+'</div>' : '') +
+    '<details class="alert-detail"><summary>查看代表股行情依据</summary><p>'+escapeHtml(summary)+'</p>'+
+    evidence.map(row=>'<p>'+escapeHtml(row)+'</p>').join("")+'</details>';
 }
 
 function renderTopicCard(t) {
@@ -5821,9 +5877,8 @@ function renderTopicsDecision(topics) {
   topics = topics.filter(t => !topicNeedsReview(t));
   const integrated = topics.filter(t => t.display === "integrated" || t.level === "母题材");
   const decisionTopics = integrated.length ? integrated : topics;
-  const riskTopics = decisionTopics.filter(t => /风险|弱|降级|回避/.test([t.status, t.action, t.note].join(" ")));
-  const activeTopics = decisionTopics.filter(t => /强化|强|观察|博弈|择强|监控/.test([t.status, t.action].join(" ")) && !riskTopics.includes(t));
-  const focus = activeTopics[0] || decisionTopics[0];
+  const riskTopics = decisionTopics.filter(t => t.type === "risk_line" || /风险|退潮|弱化|回避|转弱|未延续|下挫/.test(t.status||""));
+  const focus = decisionTopics.find(t=>!riskTopics.includes(t));
   const risk = riskTopics[0];
   const updatedCount = topics.length;
   const watchText = focus?.action || "等待专题更新";
@@ -5839,9 +5894,9 @@ function renderTopicsDecision(topics) {
       <span>${escapeHtml(watchText)}</span>
     </div>
     <div class="decision-card risk">
-      <span class="decision-label">回避/降级</span>
-      <b>${escapeHtml(risk?.name || (reviewCount ? "专题尚未完成复核" : "暂未形成明确风险结论"))}</b>
-      <span>${escapeHtml(risk?.action || risk?.note || "继续观察是否扩散")}</span>
+      <span class="decision-label">需要小心</span>
+      <b>${escapeHtml(risk?.name || "暂无明确风险方向")}</b>
+      <span>${escapeHtml(risk?.status || "")}</span>
     </div>
     <div class="decision-card neutral">
       <span class="decision-label">关联题材</span>

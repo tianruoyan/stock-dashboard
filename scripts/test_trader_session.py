@@ -6,7 +6,7 @@ from pathlib import Path
 from live_market import Scanner, TZ, movement, fresh
 from opening_brief import opening_rows, select_news, plans, refresh_brief
 from stage_fallback import next_open
-from trader_review import follow, first_events
+from trader_review import follow, first_events, turning_point, series, check_pair
 from build_topics import CORE, representatives_current
 from build_opportunity_watch import assess_item, build_report
 
@@ -19,6 +19,66 @@ def quotes(*pct):
 
 
 class SessionTests(unittest.TestCase):
+    @patch("live_market.journal")
+    def test_early_jump_then_peers_and_no_lunch_comparison(self, log):
+        s = Scanner()
+        q = dict(code="BK1234",name="行业",order=1,rank=18,pct=.1,up=9,down=3,peers=[],
+                 at=(NOW-timedelta(seconds=55)).isoformat())
+        self.assertFalse(s.board_moves([q],NOW))
+        q.update(at=NOW.isoformat(),rank=7,pct=.49)
+        self.assertFalse(s.board_moves([q],NOW))
+        self.assertIn("第18升至第7",q["move"])
+        log.assert_not_called()
+        s.pending = [dict(q,code="BK0001",rank=1),q]
+        s.pending[0].pop("move")
+        self.assertEqual(list(s.requests(100,set(),1)),[("BK1234",1)])
+        q["peers"] = quotes(1,2)
+        self.assertEqual(s.board_moves([q],NOW)[0]["seconds"],55)
+        after = NOW.replace(hour=13,minute=1)
+        self.assertFalse(s.board_moves([dict(q,at=after.isoformat(),pct=4)],after))
+        self.assertEqual(log.call_count,1)
+
+    @patch("live_market.write_json")
+    @patch("live_market.read_json",return_value={})
+    def test_all_ranks_and_stale_rows(self, read, write):
+        s = Scanner()
+        items = [dict(code=f"BK{i:04d}",name=str(i),order=1,rank=i,pct=.2,up=4,down=2,
+                      at=NOW.isoformat()) for i in range(1,21)]
+        items.append(dict(items[-1],code="BK9999",at=(NOW-timedelta(seconds=70)).isoformat()))
+        s.last_audit = NOW.hour*60+NOW.minute
+        s.update(NOW,{(2,1):items})
+        self.assertEqual(len(write.call_args.args[1]["boards"]),20)
+        self.assertIn("BK0020",s.ranks)
+
+    def test_review_does_not_bridge_missing_bar_or_lunch(self):
+        values = {"1129":99,"1130":100,"1300":102,"1302":103,"1303":104}
+        self.assertIsNone(turning_point("甲",100,values,[]))
+        values["1301"]=103
+        e = dict(sector="甲",risk=True,time=NOW.replace(hour=13,minute=4).isoformat())
+        self.assertIsNone(turning_point("甲",100,values,[e])["alert"])
+        e["risk"]=False
+        self.assertEqual(turning_point("甲",100,values,[e])["alert"],"13:04:00")
+
+    @patch("trader_review.urlopen")
+    @patch("trader_review.json.load")
+    def test_late_quote_requires_exact_close(self, load, url):
+        code = "sz000001"
+        quote = [""]*31
+        quote[2],quote[4],quote[30] = "000001","100","20261215161500"
+        lines = ["1500 103","1530 109"]
+        load.return_value = {"data":{code:{"qt":{code:quote},"data":{"date":"20261215","data":lines}}}}
+        self.assertEqual(series(code,"2026-12-15"),(100,{"1500":103}))
+        lines.pop(0)
+        with self.assertRaises(ValueError):
+            series(code,"2026-12-15")
+        pair = dict(stocks=[dict(code=code),dict(code="sz000002")])
+        self.assertIn("无法比较",check_pair(pair,{code:(100,{"1000":104,"1500":99})}))
+
+    def test_relevant_news_ahead_of_generic_news(self):
+        rows = [dict(title=t,code="2026121500000000",showTime="2026-12-15 08:00:00") for t in
+                ["央行发布金融文化展通知","央行宣布今日降准"]]
+        self.assertIn("降准",select_news(rows,NOW-timedelta(days=1),NOW)[0]["title"])
+
     def test_expired_and_missing(self):
         rows = quotes(1,2)
         rows[0]["price"] = None

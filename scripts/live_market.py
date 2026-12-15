@@ -242,6 +242,17 @@ class Scanner:
                     boards=len(boards), moving=sum("move" in q for q in boards),
                     matched=sum(bool(q.get("confirmed")) for q in boards), cards=len(cards)))+"\n")
             self.last_audit = minute
+        if active and boards:
+            seen = getattr(self,"last_ticks",{})
+            changed = [q for q in boards if seen.get(q["code"]) != q["at"]]
+            if changed:
+                path = ROOT/"logs"/f"board-quotes-{now.date()}.jsonl"
+                with path.open("a",encoding="utf8") as out:
+                    out.write(json.dumps(dict(collected_at=live["timestamp"], boards=[
+                        {k:v for k,v in q.items() if k in ("code","name","at","pct","source","up","down","rank","order")}
+                        for q in changed]),ensure_ascii=False)+"\n")
+                seen.update({q["code"]:q["at"] for q in changed})
+                self.last_ticks = seen
 
     def requests(self, t, busy, slots):
         def age(q):

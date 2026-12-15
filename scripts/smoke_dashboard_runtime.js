@@ -609,7 +609,12 @@ function checkDataRenderCoverage(document, issues, context) {
   const postmarket = readJsonIfExists("data/postmarket.json");
   const topics = readJsonIfExists("data/topics.json");
 
-  addCoverageCheck(checks, "section-intraday", intraday.sentiment?.judgement || intraday.sentiment?.interpretation, "盘中全景盘面状态未渲染");
+  const reading = context.intradayReading(intraday);
+  addCoverageCheck(checks, "section-intraday", reading || intraday.sentiment?.judgement || intraday.sentiment?.interpretation, "盘中全景盘面状态未渲染");
+  const breadth = intraday.market_structure_facts?.breadth;
+  if (reading && breadth && context.recentStructureFact(breadth.as_of) && Number.isInteger(breadth.advance_count) && Number.isInteger(breadth.decline_count)) {
+    addCoverageCheck(checks,"section-intraday","上涨"+breadth.advance_count+" / 下跌"+breadth.decline_count,"实际涨跌家数未展示");
+  }
   const currentUp = context.intradayCounts(intraday).up;
   addCoverageCheck(checks, "section-intraday", currentUp != null ? `涨停${currentUp}` : "", "盘中全景宽度未渲染");
   addCoverageCheck(checks, "section-intraday", themeCoverageSnippet(intraday.main_trends), "盘中全景主线未渲染");
@@ -918,7 +923,7 @@ function checkDashboardThemeCards(document, issues) {
   if (rendered.includes("待映射")) {
     issues.push(issue("critical", "dashboard_theme_standard_missing", "面向投资者的方向提示不能显示待映射占位词", "dashboard-control"));
   }
-  for (const label of ["行情时间", "页面检查不代表行情更新"]) {
+  for (const label of ["行情时间", "判断依据："]) {
     if (!rendered.includes(label)) {
       issues.push(issue("critical", "dashboard_conclusion_meta_missing", `今日结论缺少${label}说明`, "dashboard-control"));
     }
