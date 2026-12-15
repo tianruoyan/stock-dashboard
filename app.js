@@ -1,4 +1,6 @@
 const FILES = [
+  "config/cn-market-calendar.json",
+  "config/watchlist.json",
   "data/alert.json",
   "data/intraday.json",
   "data/premarket.json",
@@ -15,9 +17,7 @@ const FILES = [
   "data/opportunity-watch.json",
   "data/automation-health.json",
   "data/signal-review.json",
-  "config/watchlist.json",
   "config/alert-config.json",
-  "config/cn-market-calendar.json",
   "data/requirements.json",
   "data/source-health.json",
   "data/section-health.json"
@@ -187,6 +187,9 @@ function updateAll(options = {}) {
             try { render(file, data); } catch (error) { cache[file] = previous; throw error; }
           }
           loadFailures.delete(file);
+          if (["data/intraday.json","data/postmarket.json","data/signal-review.json","config/cn-market-calendar.json"].includes(file)) {
+            renderMarketGlance();
+          }
         } catch (error) {
           loadFailures.set(file, { reason: String(error.message || error), at: new Date().toISOString(), retained: !!cache[file] });
           console.error('load failed:', file, error);
@@ -196,6 +199,7 @@ function updateAll(options = {}) {
       if (window.location?.hostname) fastRefresh();
     } finally {
       renderRefreshStatus();
+      renderMarketGlance(true);
       const lastUpdate = document.getElementById('lastUpdate');
       if (lastUpdate) lastUpdate.innerText = `页面检查 ${formatUpdateTime(new Date().toISOString())}`;
       refreshInFlight = null;
@@ -205,6 +209,47 @@ function updateAll(options = {}) {
     }
   })();
   return refreshInFlight;
+}
+
+function renderMarketGlance(done = false) {
+  const box = document.getElementById("market-glance");
+  if (!box) return;
+  const {date,minute} = shanghaiClock();
+  const post = cached("data/postmarket.json");
+  const intra = cached("data/intraday.json");
+  const close = minute >= 900 && post?.trade_date === date;
+  const market = close ? post : intra;
+  const source = close ? post.index?.a_share_indices : intra?.indices;
+  const rows = (Array.isArray(source) ? source : []).filter(q => {
+    const ms = parseTimestampMs(q.quote_time);
+    return ms && ms<=Date.now() && q.source && Number.isFinite(q.change_pct)
+      && shanghaiClock(new Date(ms)).date === market.trade_date;
+  });
+  if (!rows.length) {
+    if (done) box.innerHTML = '大盘报价尚未取到，<a href="#section-premarket">查看盘前消息</a> · <a href="./index.html">重新加载</a>';
+    return;
+  }
+  const latest = Math.max(...rows.map(q=>parseTimestampMs(q.quote_time)));
+  const title = close ? "A股收盘" : market.trade_date!==date || minute>=900 ? "上次盘面" : "盘面速览";
+  const b = market.market_breadth || {};
+  const stats = [["上涨",b.advance_count],["下跌",b.decline_count],["涨停",b.limit_up_count??b.limit_up],
+    ["跌停",b.limit_down_count??b.limit_down],["炸板",b.broken_board_count??b.broken_board]]
+    .filter(([,n])=>Number.isInteger(n)).map(([k,n])=>k+" "+n+" 家");
+  const info = close && Number.isFinite(post.sentiment_indicator?.score) ? " · 情绪" + post.sentiment_indicator.level : "";
+  box.innerHTML = '<b>' + escapeHtml(title+" · "+formatUpdateTime(new Date(latest).toISOString())+info) +
+    '</b><div class="glance-prices">' + rows.slice(0,5).map(q=>'<div><span>'+escapeHtml(q.name)+'</span><b class="'+
+    pctClass(q.change_pct)+'">'+escapeHtml(formatPct(q.change_pct))+'</b></div>').join("") + '</div>' + escapeHtml(stats.join("　"));
+  const recap = document.getElementById("movement-recap");
+  const review = cached("data/signal-review.json");
+  if (!recap) return;
+  recap.innerHTML = "";
+  if (!close || review?.date!==date || !Array.isArray(review.industries)) return;
+  const moves = review.industries.filter(q=>Number.isFinite(q.afternoon)).sort((a,b)=>b.afternoon-a.afternoon);
+  const extremes = [...new Set([moves[0],moves[moves.length-1]])].filter(Boolean);
+  const msg = extremes.map(q=>q.name+" 午后"+formatPct(q.afternoon)+
+    (Number.isFinite(q.tail) ? "，最后半小时"+formatPct(q.tail) : "")).join("；");
+  recap.innerHTML = '<b>收盘回看</b> · ' + (review.events===0 ? "今天没有留下短线提醒记录。 " : "") +
+    escapeHtml(msg) + ' <a href="#section-postmarket">看全天走势和提醒结果 →</a>';
 }
 
 function renderRefreshStatus() {
@@ -2146,10 +2191,24 @@ function renderWatchLine(label, rows, options = {}) {
 
 function renderNeutralWatchLine(rows, quoteCurrent = true) {
   if (!rows.length) return `<div class="watch-line muted"><span>未触发</span><b>暂无</b></div>`;
-  return `<details class="watch-neutral-details">
-    <summary>${quoteCurrent ? '未触发' : '待更新'}（${rows.length} 只）</summary>
-    <div class="watch-line muted"><span>名单</span><b>${renderGroupedWatchStocks(rows)}</b></div>
-  </details>`;
+  const quotes = cached("data/watchlist-quotes.json")?.stocks || [];
+  const current = shanghaiClock();
+  const list = rows.map(stock=>{
+    const code = normalizeStockCodeForMatch(stock.code);
+    const q = quotes.find(q=>code && normalizeStockCodeForMatch(q.code)===code);
+    const ms = parseTimestampMs(q?.quote_time);
+    const valid = ms && ms<=Date.now() && shanghaiClock(new Date(ms)).date===current.date &&
+      Number.isFinite(q.change_pct) && q.source && !/无成交|指示价|未成交|待成交/.test(q.status||"");
+    return {stock, q, ms, valid};
+  }).sort((a,b)=>(b.valid?b.q.change_pct:-Infinity)-(a.valid?a.q.change_pct:-Infinity));
+  return '<b>其他关注 · '+rows.length+' 只</b><div class="watch-prices">'+list.map(({stock,q,ms,valid})=>{
+    const stale = valid && !/已收盘/.test(q.status||"") && Date.now()-ms>90000;
+    const label = valid ? formatPct(q.change_pct) : "待更新";
+    const time = valid ? (stale ? "上次报价 " : "")+formatUpdateTime(new Date(ms).toISOString()).slice(-8) : "";
+    return '<div><span>'+escapeHtml(watchStockDisplayName(stock))+'</span><b class="'+
+      (valid && !stale ? pctClass(q.change_pct) : "muted")+'">'+escapeHtml(label)+'</b><small>'+
+      escapeHtml(String(stock.code || "").replace(/^(sh|sz|bj)/,"")+" · "+time)+'</small></div>';
+  }).join("")+'</div>';
 }
 
 function renderGroupedWatchStocks(rows) {
@@ -3037,7 +3096,7 @@ function renderAlerts(data) {
   updatePanelMeta("alerts", recentLive()?.as_of || data.timestamp);
   const el = document.getElementById("alerts");
   const now = Date.now();
-  localStorage.removeItem(ALERT_KEY);
+  try { localStorage.removeItem(ALERT_KEY); } catch { /* Storage is optional for live results. */ }
   const invalidated = data.source_status === "monitor_session_closed" ? {invalidated:false} : alertInvalidationState(data);
   if (invalidated.invalidated) {
     renderAlertsSummary([], data.timestamp, invalidated);
