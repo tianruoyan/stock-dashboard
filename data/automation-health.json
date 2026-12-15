@@ -1,15 +1,15 @@
 {
-  "timestamp": "2026-12-15T15:16:10+08:00",
+  "timestamp": "2026-12-15T16:07:16+08:00",
   "current_signal_date": "2026-12-15",
   "target_trade_date": "2026-12-15",
   "overall_status": "degraded",
-  "summary": "1 个自动化产出异常：午盘分析。",
+  "summary": "2 个自动化产出异常：午盘分析、盘后复盘。",
   "counts": {
     "ok": 2,
-    "late": 1,
+    "late": 2,
     "missing": 0,
     "invalidated": 0,
-    "waiting": 4
+    "waiting": 3
   },
   "processes": [
     {
@@ -76,7 +76,7 @@
       "file": "data/alert.json",
       "due": "交易时段持续检查",
       "timestamp": "2026-12-15T15:10:01+08:00",
-      "deadline": "2026-12-15T15:16:10+08:00",
+      "deadline": "2026-12-15T16:07:16+08:00",
       "status": "waiting",
       "data_status": "unavailable",
       "blocking": false,
@@ -122,15 +122,16 @@
       "due": "15:10",
       "deadline": "2026-12-15T15:20:00+08:00",
       "timestamp": "2026-12-15T15:00:57+08:00",
-      "status": "waiting",
-      "data_status": "check_source_quality",
+      "status": "late",
+      "data_status": "unavailable",
       "blocking": false,
       "action": "等待当前检查点数据",
       "reason": "分析未覆盖应有检查点 15:10",
-      "failure_type": "not_due",
+      "failure_type": "stale_or_time_anomaly",
       "diagnosis": "分析未覆盖应有检查点 15:10",
       "next_actions": [
-        "计划 15:10 产出；宽限内继续检查实际证据。"
+        "核对文件 timestamp 是否由自动化真实写入。",
+        "重跑自动化，避免使用上一交易日或异常超前数据。"
       ],
       "related_sources": [],
       "analysis_coverage": {
@@ -175,10 +176,10 @@
       "status": "waiting",
       "data_status": "check_source_quality",
       "blocking": false,
-      "action": "等待产出",
-      "reason": "计划 15:30 后产出",
+      "action": "等待当前检查点数据",
+      "reason": "专题研究未覆盖15:30检查点（0/9项）；代表股事实更新不替代研究",
       "failure_type": "research_checkpoint_pending",
-      "diagnosis": "计划 15:30 后产出",
+      "diagnosis": "专题研究未覆盖15:30检查点（0/9项）；代表股事实更新不替代研究",
       "next_actions": [
         "15:30是专题研究检查点；18:30仅为宽限截止，不是第二次生产任务。",
         "build_topics.py只补代表股事实；重跑不能补齐缺失研究，不能改写原研究时间。",
@@ -289,10 +290,10 @@
   "next_session_readiness": {
     "target_trade_date": "2026-12-15",
     "status": "overdue",
-    "summary": "2026-12-15 有 1 个产出已过窗口未更新。",
-    "pending_count": 4,
+    "summary": "2026-12-15 有 2 个产出已过窗口未更新。",
+    "pending_count": 3,
     "ready_count": 2,
-    "overdue_count": 1,
+    "overdue_count": 2,
     "items": [
       {
         "id": "premarket",
@@ -344,7 +345,7 @@
         "file": "data/alert.json",
         "due": "交易时段持续检查",
         "timestamp": "2026-12-15T15:10:01+08:00",
-        "deadline": "2026-12-15T15:16:10+08:00",
+        "deadline": "2026-12-15T16:07:16+08:00",
         "status": "pending",
         "data_status": "unavailable",
         "blocking": false,
@@ -384,9 +385,9 @@
         "deadline": "2026-12-15T15:20:00+08:00",
         "timestamp": "2026-12-15T15:00:57+08:00",
         "file_date": "2026-12-15",
-        "status": "pending",
-        "action": "等待宽限",
-        "reason": "已到计划时间，宽限至 15:20",
+        "status": "overdue",
+        "action": "需要重跑",
+        "reason": "分析未覆盖应有检查点 15:10",
         "analysis_coverage": {
           "status": "stale",
           "timestamp": "2026-12-15T15:00:57+08:00",
@@ -421,8 +422,8 @@
         "timestamp": "2026-12-15T10:43:41+08:00",
         "file_date": "2026-12-15",
         "status": "pending",
-        "action": "等待产出",
-        "reason": "计划 15:30 后产出",
+        "action": "等待宽限",
+        "reason": "已到计划时间，宽限至 18:30",
         "research_coverage": {
           "status": "missing",
           "ready_count": 0,
