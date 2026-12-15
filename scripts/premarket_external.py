@@ -219,7 +219,7 @@ def refresh(root: Path, now: datetime, *, force: bool = False) -> bool:
     state_path = root / "logs" / "premarket-external-status.json"
     state = read_json(state_path)
     checked = parse_datetime(state.get("checked_at"))
-    interval = 180 if now.time() < time(9, 30) else 900
+    interval = 60 if now.time() < time(9, 30) else 900
     if not force and checked and timedelta(0) <= now - checked < timedelta(seconds=interval):
         return False
     rows, errors = collect(now)

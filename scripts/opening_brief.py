@@ -51,11 +51,18 @@ def select_news(rows, start, end):
         if not category:
             continue
         seen.add(key)
-        stocks = [s[2:] for s in row.get("stockList") or [] if re.fullmatch(r"[01]\.[036]\d{5}", s)]
+        stocks = [s[2:] for s in row.get("stockList") or [] if isinstance(s,str) and re.fullmatch(r"[01]\.[036]\d{5}", s)]
         buckets[category].append(dict(title=text, at=at.isoformat(), group=category,
                                      codes=stocks[:2], source="东方财富快讯",
                                      url=f"https://finance.eastmoney.com/a/{code}.html"))
-    return [group[i] for i in range(5) for group in buckets.values() if len(group)>i][:10]
+    def relevance(item):
+        title = item["title"]
+        return (bool(re.search("降息|加息|降准|关税|出口管制|禁令|立案|减持|预亏|预增|中标|停牌|获批", title)),
+                bool(extract_themes(title)), bool(item["codes"]), item["at"])
+    for group in buckets.values():
+        group.sort(key=relevance, reverse=True)
+    return [row for i in range(5) for row in sorted(
+        [g[i] for g in buckets.values() if len(g)>i],key=relevance,reverse=True)][:10]
 
 
 def opening_rows(pre, cutoff):
@@ -87,13 +94,17 @@ def plans(quotes, news):
         theme = {"英伟达":"AI算力", "中芯国际":"半导体制造"}.get(q["name"], "存储/HBM")
         ideas.setdefault(theme, []).append(q)
     result = []
-    for theme, rows in ideas.items():
+    links = {"AI算力":"英伟达的走势可能影响国内服务器股开盘情绪，不能代替订单消息。",
+             "存储/HBM":"先看存储芯片股是否跟随海外同行，别把一家公司涨跌当成全行业涨价。",
+             "半导体制造":"对照中芯国际两地股价，再看同行是否跟上。"}
+    for theme, rows in sorted(ideas.items(),key=lambda it:max(abs(q["pct"]) for q in it[1]),reverse=True):
         first, second = THEME_STOCKS[theme][:2]
         moves = [q["pct"] for q in rows]
         stance = "留意跟涨" if min(moves)>0 else "先防低开" if max(moves)<0 else "方向不一致，先观察"
-        result.append(dict(theme=theme, stance=stance,
+        result.append(dict(theme=theme, stance=stance, link=links[theme],
                            why="、".join(f"{q['name']}{q['pct']:+.2f}%" for q in rows),
-                           watch=f"看{first}和{second}能否一起翻红、站稳开盘价。",
+                           watch=(f"若低开，先看{first}和{second}能否一起收复昨收。" if max(moves)<0 else
+                                  f"看{first}和{second}能否一起上涨、守住开盘价。"),
                            stop=f"若{first}和{second}都跌破开盘价，先回避；只有一只走强也不追。"))
     for item in news:
         themes = extract_themes(item["title"])
@@ -117,7 +128,7 @@ def refresh_brief(root, now, pre, *, history=False):
     start = datetime.fromisoformat(previous+"T15:00:00+08:00")
     news = old.get("news", [])
     at = stamp(old.get("news_checked"))
-    if not at or now-at >= timedelta(minutes=5) or not news:
+    if not at or now-at >= timedelta(minutes=2 if now.hour == 9 else 5) or not news:
         rows = []
         try:
             rows.extend(headlines(start, cutoff))

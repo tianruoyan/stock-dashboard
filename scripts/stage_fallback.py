@@ -5,6 +5,7 @@ import argparse
 import json
 import math
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 import re
 import subprocess
 import sys
@@ -734,11 +735,12 @@ def ensure_midday(root: Path, now: datetime) -> bool:
     existing = read_json(path)
     if current_payload(existing, day) or signal_date(existing.get("timestamp")) > day:
         return False
-    indices = []
-    for code in INDEX_CODES:
+    def load(code):
         url = "https://web.ifzq.gtimg.cn/appstock/app/minute/query?code=" + code
         with urllib.request.urlopen(url, timeout=5) as response:
-            indices.append(midday_index(code, day, json.load(response)))
+            return midday_index(code, day, json.load(response))
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        indices = list(pool.map(load, INDEX_CODES))
     collected = datetime.now(TZ)
     if collected.date() != now.date() or read_json(path) != existing:
         return False
@@ -753,7 +755,12 @@ def ensure_midday(root: Path, now: datetime) -> bool:
         "historical_backfill": collected.time() >= time(13), "evaluation_eligible": False,
         "morning_snapshot": {"timestamp": day + "T11:30:00+08:00", "source_collected_at": stamp,
                              "indices": indices},
-        "morning_review": {"one_sentence": summary}, "afternoon_watch": [], "risk": [],
+        "morning_review": {"one_sentence": summary},
+        "afternoon_watch": [] if collected.time() >= time(13) else [
+            f"午后先看{strongest['name']}能否守住午收{strongest['value']}点，"
+            f"再看{weakest['name']}能否回到午收{weakest['value']}点上方。"],
+        "risk": [] if collected.time() >= time(13) else [
+            "若早盘最强的指数也跌破午收，最弱的指数仍在走低，别追单只股票的急拉。"],
     })
     return True
 
@@ -886,7 +893,8 @@ def execute(
                 path = root / "data/premarket.json"
                 original = read_json(path)
                 updated = dict(original)
-                if refresh_brief(root, now, updated) and original == read_json(path):
+                ready = datetime.now(TZ)
+                if ready.date() == now.date() and refresh_brief(root, ready, updated) and original == read_json(path):
                     write_json_atomic(path, updated)
                     written = True
             if selected.startswith("postmarket-"):

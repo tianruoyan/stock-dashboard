@@ -20,7 +20,7 @@ LIVE = ROOT / "live-market.json"
 
 def fresh(rows, now, ttl=60):
     result = {}
-    for q in rows:
+    for rank, q in enumerate(rows, 1):
         at = stamp(q.get("quote_time"))
         if (at and 0 <= (now-at).total_seconds() <= ttl and q.get("source") and q.get("name")
                 and re.fullmatch(r"(?:(?:sh|sz|bj))?\d{6}", str(q.get("code") or ""))
@@ -92,9 +92,10 @@ def market_ranks(kind, order):
     for q in rows:
         if not all(isinstance(q.get(k), (int, float)) for k in ("f124", "f3", "f104", "f105")):
             continue
-        if not q.get("f14") or abs(q["f3"]) < .5 or (q["f3"] > 0) != bool(order):
+        if not q.get("f14") or not re.fullmatch(r"BK\d+",str(q.get("f12"))) or not math.isfinite(q["f3"]):
             continue
         result.append(dict(name=q["f14"], code=q["f12"], pct=q["f3"], up=q["f104"], down=q["f105"],
+                           rank=rank, order=order, source="东方财富",
                            at=datetime.fromtimestamp(q["f124"], TZ).isoformat(),
                            leader=q.get("f128") if isinstance(q.get("f136"), (int,float)) and order else None,
                            change=q.get("f136") if order else None,
@@ -118,29 +119,54 @@ class Scanner:
         self.active = {}
         self.ranks = {}
         self.last_board = {}
+        self.requested = {}
+        self.pending = []
+        self.last_audit = None
 
     def board_moves(self, boards, now):
         cards = []
         for q in boards:
             at = stamp(q["at"]).timestamp()
             key = q["code"]
-            track = self.ranks.setdefault(key, deque(maxlen=20))
+            track = self.ranks.setdefault(key, deque(maxlen=40))
+            if track and at - track[-1][0] > 70:
+                track.clear()
             if not track or at > track[-1][0]:
-                track.append((at,q["pct"]))
-            if track[-1][0] != at or any(b[0]-a[0]>70 for a,b in zip(track,list(track)[1:]) if b[0]>=at-205):
+                track.append((at, q["pct"], q.get("rank"), q.get("order")))
+            if track[-1][0] != at or not 0 <= now.timestamp()-at <= 60:
                 continue
-            prev = next((p for t,p in reversed(track) if 160 <= at-t <= 205), None)
-            if prev is None or abs(q["pct"]-prev)<.45 or (now.timestamp()-at)>60:
+            def previous(lo, hi):
+                return next((v for v in reversed(track) if lo <= at-v[0] <= hi), None)
+            minute, short, long = previous(45,85), previous(160,205), previous(570,630)
+            pct = q["pct"]
+            jump = (minute and minute[2] and q.get("rank") and minute[3] == q.get("order")
+                    and minute[2]-q["rank"] >= 5 and (pct-minute[1])*(1 if minute[3] else -1) >= .25)
+            if short and abs(pct-short[1]) >= .45:
+                base = short
+                label = ("板块加速下跌" if pct < base[1] else "板块加速上涨")
+                if base[1] <= 0 < pct:
+                    label = "板块翻红"
+                elif base[1] > 0 >= pct:
+                    label = "板块翻绿"
+            elif jump:
+                base = minute
+                label = ("涨幅榜" if minute[3] else "跌幅榜")+f"第{minute[2]}升至第{q['rank']}"
+            elif long and short and abs(pct-long[1]) >= .8 and (pct-short[1])*(short[1]-long[1]) > 0:
+                base = long
+                label = "持续走强" if pct > long[1] else "持续走弱"
+            else:
                 continue
-            down = q["pct"] < prev
+            down = pct < base[1]
+            q.update(move=label, delta=round(pct-base[1],2), seconds=int(at-base[0]), risk=down)
             count = q["down"] if down else q["up"]
-            peers = [v for v in q["peers"] if (v["change_pct"] < 0) == down
+            peers = [v for v in q["peers"] if v["change_pct"]*(-1 if down else 1)>0
                      and 0 <= (now-stamp(v["quote_time"])).total_seconds() <= 60]
             if count < 2 or count*2 <= q["up"]+q["down"] or len(peers)<2:
                 continue
-            event = dict(sector=q["name"], type="板块加速下跌" if down else "板块加速上涨", risk=down,
-                         time=now.isoformat(timespec="seconds"), leaders=peers[:2],
-                         delta=round(q["pct"]-prev,2), as_of=q["at"],
+            q["confirmed"] = True
+            event = dict(sector=q["name"], type=("跌幅排名前移" if down else "涨幅排名前移") if base is minute else label,
+                         risk=down, time=now.isoformat(timespec="seconds"), leaders=peers[:2],
+                         delta=q["delta"], seconds=q["seconds"], as_of=q["at"], source=q["source"] if "source" in q else "东方财富",
                          action="若领跌股继续走低，先别急着接。" if down else "若跟涨股回落、只剩一只冲高，先不追。")
             last = self.last_board.get(key)
             if last and last["type"] == event["type"] and (now-stamp(last["time"])).total_seconds()<300:
@@ -186,16 +212,54 @@ class Scanner:
             watch["timestamp"] = now.isoformat(timespec="seconds")
         else:
             watch = {}
-        boards = [q for block in ranks.values() for q in block[:2]
-                  if 0 <= (now-stamp(q["at"])).total_seconds() <= 120]
+        # Keep all returned rows for comparison, even near zero. Never mutate a cached feed.
+        unique = {}
+        for block in ranks.values():
+            for q in block:
+                at = stamp(q.get("at"))
+                if not at or not 0 <= (now-at).total_seconds() <= 60:
+                    continue
+                old = unique.get(q["code"])
+                if old and (stamp(old["at"]), -old["rank"]) >= (at, -q["rank"]):
+                    continue
+                unique[q["code"]] = dict(q)
+        boards = list(unique.values())
         for q in boards:
-            q["peers"] = list(fresh((constituents or {}).get(q["code"], []), now, 120).values())
+            q["peers"] = list(fresh((constituents or {}).get(q["code"], []), now).values())
         minute = now.hour*60 + now.minute
         active = 570 <= minute < 690 or 780 <= minute < 900
+        cards = self.scan(rows, now)+self.board_moves(boards, now) if active else []
+        self.pending = [q for q in boards if q["code"].startswith("BK")]
         live = dict(timestamp=now.isoformat(timespec="seconds"), count=len(rows), watch=watch,
                     as_of=max((q["quote_time"] for q in rows.values()), default=None),
-                    boards=boards, cards=(self.scan(rows, now)+self.board_moves(boards, now)) if active else [])
+                    boards=boards, cards=sorted(cards, key=lambda c:c["time"], reverse=True))
         write_json(LIVE, live)
+        if active and minute != self.last_audit:
+            path = ROOT/"logs"/f"scan-{now.date()}.jsonl"
+            path.parent.mkdir(exist_ok=True)
+            with path.open("a") as out:
+                out.write(json.dumps(dict(time=live["timestamp"], as_of=live["as_of"], stocks=len(rows),
+                    boards=len(boards), moving=sum("move" in q for q in boards),
+                    matched=sum(bool(q.get("confirmed")) for q in boards), cards=len(cards)))+"\n")
+            self.last_audit = minute
+
+    def requests(self, t, busy, slots):
+        def age(q):
+            return t-self.requested.get(q["code"], -10000)
+        eligible = [q for q in self.pending if q["code"] not in busy and
+                    age(q) >= (15 if "move" in q else 45)]
+        eligible.sort(key=lambda q: ("move" not in q, -age(q), q["rank"]))
+        for q in eligible[:slots]:
+            self.requested[q["code"]] = t
+            yield q["code"], int(not q["risk"]) if "move" in q else q["order"]
+
+
+def industry_snapshot():
+    from update_intraday_market import fetch_industries
+    rows = sorted(fetch_industries(), key=lambda q:q["change_pct"], reverse=True)
+    return [dict(name=q["name"], code=q["code"], pct=q["change_pct"], at=stamp(q["quote_time"]).isoformat(),
+                 rank=min(i+1,len(rows)-i), order=int(i<len(rows)/2), group="行业", source="腾讯财经", up=0, down=0)
+            for i,q in enumerate(rows) if stamp(q["quote_time"]) and math.isfinite(q["change_pct"])]
 
 
 def main():
@@ -204,31 +268,38 @@ def main():
         return subprocess.call(cmd)
     scanner = Scanner()
     tasks, ranks, constituents = {}, {}, {}
-    last, next_check, next_rank = None, 0, 0
-    with ThreadPoolExecutor(max_workers=4) as pool:
+    last, next_check, next_rank, next_industry = None, 0, 0, 0
+    importer = None
+    with (ThreadPoolExecutor(max_workers=5) as pool, ThreadPoolExecutor(max_workers=4) as peers,
+          ThreadPoolExecutor(max_workers=1) as publisher):
         while market_mode(CALENDAR, datetime.now(TZ)) == "active":
             t = time.monotonic()
             modified = DEFAULT_SIGNAL_LOG.stat().st_mtime_ns if DEFAULT_SIGNAL_LOG.exists() else 0
-            if last != modified or t >= next_check:
-                result = subprocess.run(cmd, capture_output=True, text=True)
-                if not result.returncode and "等待发布" not in result.stdout and "已有接线" not in result.stdout:
-                    last, next_check = modified, t+55
-                elif result.stderr:
-                    print(result.stderr, file=sys.stderr)
+            if importer and importer.done():
+                try:
+                    result = importer.result()
+                    if not result.returncode and "等待发布" not in result.stdout and "已有接线" not in result.stdout:
+                        last, next_check = scheduled, t+55
+                    elif result.stderr:
+                        print(result.stderr, file=sys.stderr)
+                except Exception as exc:
+                    print("signal import", exc, file=sys.stderr)
+                importer = None
+            if not importer and (last != modified or t >= next_check):
+                scheduled = modified
+                importer = publisher.submit(subprocess.run, cmd, capture_output=True, text=True)
             for key, future in list(tasks.items()):
                 if future.done():
                     del tasks[key]
                     try:
-                        if isinstance(key, str):
-                            constituents[key] = future.result()
-                        else:
-                            ranks[key] = future.result()
-                            if ranks[key]:
-                                code = ranks[key][0]["code"]
-                                if code not in tasks:
-                                    tasks[code] = pool.submit(members, code, key[1])
+                        result = future.result()
+                        if result:
+                            (constituents if isinstance(key, str) else ranks)[key] = result
                     except Exception as exc:
                         print("board", key, exc, file=sys.stderr)
+            if t >= next_industry and (0,0) not in tasks:
+                tasks[0,0] = pool.submit(industry_snapshot)
+                next_industry = t+35
             if t >= next_rank:
                 for key in [(2,1),(2,0),(3,1),(3,0)]:
                     if key not in tasks:
@@ -236,6 +307,9 @@ def main():
                 next_rank = t+25
             try:
                 scanner.update(datetime.now(TZ), ranks, constituents)
+                busy = {key for key in tasks if isinstance(key, str)}
+                for code, order in scanner.requests(t, busy, min(2,4-len(busy))):
+                    tasks[code] = peers.submit(members, code, order)
             except Exception as exc:
                 print("local scan", exc, file=sys.stderr)
             time.sleep(3)

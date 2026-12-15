@@ -17,11 +17,16 @@ def series(code, day):
         raw = json.load(res)["data"][code]
     block, quote = raw["data"], raw["qt"][code]
     key = day.replace("-", "")
-    if (block["date"] != key or quote[2] != code[2:] or not re.fullmatch(key+r"15\d{4}", quote[30])):
+    # The quote envelope can be refreshed after the auction. Use the dated
+    # 15:00 bar itself, never a later fixed-price or after-hours trade.
+    if (block["date"] != key or quote[2] != code[2:] or
+            not re.fullmatch(key+r"(?:1[5-9]|2[0-3])[0-5]\d[0-5]\d", quote[30])):
         raise ValueError("not today's close")
     points = {}
     for line in block["data"]:
         mark, price, *_ = line.split()
+        if not re.fullmatch(r"\d{4}",mark) or trading_minute(mark) is None:
+            continue
         value = float(price)
         if not math.isfinite(value) or value <= 0 or mark in points:
             raise ValueError("bad minute quote")
@@ -107,10 +112,81 @@ def stock_code(raw):
     return ("sh" if raw.startswith("6") else "sz" if raw.startswith(("0","3")) else "bj") + raw
 
 
+def morning_pairs(root, day):
+    from build_opportunity_watch import THEME_STOCKS
+    from import_monitor_signals import INVESTMENT_ROOT
+    pre = read_json(root/"data/premarket.json")
+    brief = pre.get("opening_brief") or {}
+    if pre.get("trade_date") != day:
+        return []
+    ready = parse_datetime(brief.get("ready_at"))
+    timely = bool(not brief.get("historical") and ready and str(ready.date())==day and ready.hour*60+ready.minute<570)
+    groups = read_json(INVESTMENT_ROOT/"configs/watchlists.json").get("small_deng",{})
+    mapping = {}
+    for group in groups.values():
+        for row in group:
+            code = stock_code(row["symbol"])
+            if code:
+                mapping.setdefault(row["name"],set()).add(code)
+    pairs = []
+    for idea in brief.get("plans",[]):
+        names = THEME_STOCKS.get(idea["theme"],[])[:2]
+        if len(names)!=2 or not all(n in idea["watch"] for n in names):
+            continue
+        pairs.append(dict(theme=idea["theme"], timely=timely, stance=idea["stance"],
+                          stocks=[dict(name=n,code=next(iter(mapping[n])) if len(mapping.get(n,[]))==1 else "")
+                                  for n in names]))
+    return pairs
+
+
+def check_pair(pair, paths):
+    for q in pair["stocks"]:
+        if q["code"] in paths:
+            prev, values = paths[q["code"]]
+            q["moves"] = {k:pct(values[k],prev) for k in ("0930","1000","1500") if k in values}
+    moves = [q.get("moves",{}) for q in pair["stocks"]]
+    if not all("1000" in v for v in moves):
+        return "10点报价不全，无法比较"
+    up = sum(v["1000"]>0 for v in moves)
+    if up == 2:
+        return "10点两只都上涨" + ("，收盘未能双双收红" if any(v["1500"]<=0 for v in moves) else "，收盘仍都上涨")
+    return "10点只有一只上涨" if up else "10点两只都没涨"
+
+
+def turning_point(name, prev, points, entries):
+    # Ex-post sample of the largest three-minute move, not a simulated alert.
+    samples = []
+    for mark, price in sorted(points.items()):
+        m = trading_minute(mark)
+        if m is None or m < 3 or (mark >= "1300" and m < 123):
+            continue
+        start = int(mark[:2])*60+int(mark[2:])-3
+        marks = [f"{t//60:02d}{t%60:02d}" for t in range(start,start+4)]
+        if all(k in points for k in marks):
+            samples.append((100*(price-points[marks[0]])/prev,mark))
+    if not samples:
+        return
+    delta, mark = max(samples,key=lambda v:abs(v[0]))
+    if abs(delta) < .45:
+        return
+    when = int(mark[:2])*3600+int(mark[2:])*60
+    matches = []
+    for e in entries:
+        if name != e["sector"] or bool(e.get("risk")) != (delta<0):
+            continue
+        t = parse_datetime(e["time"])
+        lag = t.hour*3600+t.minute*60+t.second-when
+        if -180 <= lag <= 600:
+            matches.append(t.strftime("%H:%M:%S"))
+    return dict(name=name,mark=mark,delta=round(delta,2), alert=min(matches,default=None))
+
+
 def collect(root, now, post):
     day = str(now.date())
     entries = list(first_events(root, now))
     codes = {stock_code(q.get("code")) for e in entries for q in e.get("leaders", [])[:2]}
+    pairs = morning_pairs(root, day)
+    codes.update(q["code"] for pair in pairs for q in pair["stocks"])
     codes.discard("")
     index = post.get("index") or {}
     sectors = index.get("industry_top5") or []
@@ -144,11 +220,14 @@ def collect(root, now, post):
                                 time=e["time"], code=code, price=q.get("price") if valid else None,
                                 quote_time=q.get("quote_time"), source=q.get("source"), status=status, outcome=outcome))
     industries = [timeline(k,*paths[k],name) for k,name in ranked.items() if k in paths]
-    unchecked = [q["name"] for q in sectors if q.get("change_pct",0)>0 and not any(
-        q["name"] in e["sector"] or e["sector"] in q["name"] for e in entries)]
-    return dict(date=day, source="腾讯财经分时", timestamp=now.isoformat(timespec="seconds"),
-                timeline=lines, industries=industries, signals=signals, events=len(entries), unchecked=unchecked,
+    for pair in pairs:
+        pair["result"] = check_pair(pair, paths)
+    swings = [turning_point(name,*paths[k],entries) for k,name in ranked.items() if k in paths]
+    return dict(version=2,date=day, source="腾讯财经分时", timestamp=now.isoformat(timespec="seconds"),
+                timeline=lines, industries=industries, signals=signals, events=len(entries), pairs=pairs,
+                swings=sorted(filter(None,swings),key=lambda q:abs(q["delta"]),reverse=True),
                 missing=len(codes.union(INDEX_CODES)-paths.keys()))
+
 
 
 def refresh_review(root, now, post):
@@ -156,12 +235,16 @@ def refresh_review(root, now, post):
         return False
     path = root/"data/signal-review.json"
     old = read_json(path)
-    if old.get("date") == str(now.date()):
+    if old.get("date") == str(now.date()) and old.get("version")==2:
         last = parse_datetime(old.get("timestamp"))
         if not old.get("missing") or (last and now-last < timedelta(minutes=10)):
             return False
     review = collect(root, now, post)
-    if old.get("date") == review["date"] and old.get("missing",0) <= review["missing"]:
+    if old.get("date") == review["date"] and (
+            len(review["timeline"])<len(old.get("timeline",[])) or
+            len(review["industries"])<len(old.get("industries",[])) or
+            review["events"]<old.get("events",0) or
+            (old.get("version")==2 and old.get("missing",0) <= review["missing"])):
         return False
     write_json(root/"logs"/f"signal-review-{now.date()}.json", review)
     write_json(path, review)
