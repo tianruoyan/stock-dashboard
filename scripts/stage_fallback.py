@@ -382,6 +382,15 @@ def postmarket_complete(payload: dict[str, Any], day: str) -> bool:
     return True
 
 
+def next_open(breadth):
+    up, down = breadth.get("advance_count"), breadth.get("decline_count")
+    if up is None or down is None or up == down:
+        return "明早先看上涨家数能否超过下跌家数，再看领涨股能否守住开盘价。"
+    if up > down:
+        return f"今天{up}只涨、{down}只跌。明早看上涨家数能否继续占优；若指数涨、个股多数跌，就不追高。"
+    return f"今天{up}只涨、{down}只跌。明早先看跌多涨少能否扭转；若只有指数反弹，先别急着追。"
+
+
 def build_postmarket_payload(
     root: Path,
     now: datetime,
@@ -471,9 +480,9 @@ def build_postmarket_payload(
             ],
             "continuity": "只有当日收盘行业排名，不用单日排名替代连续性证据。",
             "risk": "还需核实是否有共同的消息或订单带动；少数股票上涨，不代表整个方向都值得追。",
-            "action": "次日先看行业宽度和代表股承接，不追高。",
-            "confirm": "行业继续前排且至少两类代表股同向扩散。",
-            "invalidate": "行业排名快速回落或仅少数高标维持。",
+            "action": "明早看今天领涨的股票回落时能否守住开盘价。",
+            "confirm": "行业仍靠前，至少两只代表股跟涨。",
+            "invalidate": "行业排名快速回落，或只剩一只股票在涨。",
             "stocks": [],
         },
         {
@@ -543,20 +552,20 @@ def build_postmarket_payload(
             "evidence": evidence,
             "facts": [summary, f"行业相对前排为{top_names}；相对后排为{bottom_names}。"],
             "inference": "行业排名只说明当日相对强弱，不自动等于可持续主线。",
-            "action": "次日以行业宽度、代表股承接和成交延续共同验证。",
+            "action": next_open(breadth),
         },
         "hotspots": hotspots,
         "next_day_watch": [
-            f"强势行业：{top_names}的宽度、成交和代表股承接。",
-            f"弱势行业：{bottom_names}能否止跌。",
-            "观察池强弱代表是否与行业结构同向，不用个股替代板块结论。",
+            f"排名靠前：{top_names}。看明早是否仍有多只股票跟涨。",
+            f"排名靠后：{bottom_names}。看跌幅能否收窄。",
+            "若只有个别股票上涨，先别急着追。",
         ],
         "next_day_watch_details": [
             {
-                "theme": "收盘结构延续",
-                "action": "只观察，不自动交易。",
-                "confirm": "行业与至少两类代表股同向，成交保持。",
-                "invalidate": "高开低走、后排不扩散或行情源日期异常。",
+                "theme": top_names,
+                "action": "看领涨股开盘后的表现。",
+                "confirm": "行业仍靠前，至少两只代表股跟涨。",
+                "invalidate": "领涨股高开低走，其他股票不跟涨。",
             }
         ],
         "primary_action": "下一交易日先看强势方向能否延续，条件不足不追高。",
@@ -564,7 +573,7 @@ def build_postmarket_payload(
             "summary": "已保存A股收盘行情；尚未取得完整尾盘走势，不能判断是否尾盘抢筹或集中卖出。",
             "snapshot_1500": {"timestamp": quote_as_of, "indices": close_map, "note": "当日可核验收盘快照。"},
             "signals": ["主要指数收盘事实已保存。", "缺少的14:30历史快照未补造。"],
-            "impact": "下一交易日先看多数股票是否止跌，再看强势股能否继续上涨。",
+            "impact": next_open(breadth),
             "watch_next_day": ["开盘后能否稳住、同板块是否有更多股票上涨、自选股是否跟上。"],
             "snapshot_1432": None,
             "deviation": None,
@@ -653,7 +662,8 @@ def refresh_close_structure(root: Path, now: datetime, *, force: bool = False, t
     breadth["source"] = "各项统计按各自来源及时间记录"
     if payload.get("source_mode") == "automatic_1630_close_fallback" and trade_date is None:
         payload["risk"] = ["如果多数股票仍在下跌，少数个股上涨不能视为全市场回暖。", "缺少完整尾盘走势时，不能仅凭收盘价格判断是否有资金抢筹。"]
-        payload["closing_auction_patch"]["impact"] = "下一交易日先看多数股票是否止跌，再看强势股能否继续上涨。"
+        payload["closing_auction_patch"]["impact"] = next_open(breadth)
+        payload["review"]["action"] = next_open(breadth)
     write_json_atomic(path, payload)
     intraday_path = root / "data/intraday.json"
     intraday = read_json(intraday_path)
@@ -867,6 +877,22 @@ def execute(
     if selected.startswith("premarket-"):
         # A dated skeleton is not collected evidence. Retry independently of stage rank.
         written = refresh_external(root, now) or written
+
+    if root.resolve() == ROOT:
+        try:
+            if selected.startswith("premarket-") and now.time() < time(9,30):
+                from opening_brief import refresh_brief
+                path = root / "data/premarket.json"
+                original = read_json(path)
+                updated = dict(original)
+                if refresh_brief(root, now, updated) and original == read_json(path):
+                    write_json_atomic(path, updated)
+                    written = True
+            if selected.startswith("postmarket-"):
+                from trader_review import refresh_review
+                written = refresh_review(root, now, read_json(root/"data/postmarket.json")) or written
+        except Exception as exc:
+            print("session supplement:", exc, file=sys.stderr)
 
     should_publish = publish and (written or not health_ok(root, selected, day))
     published = False
