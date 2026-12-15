@@ -614,9 +614,18 @@ function checkDataRenderCoverage(document, issues, context) {
   addCoverageCheck(checks, "section-intraday", currentUp != null ? `涨停${currentUp}` : "", "盘中全景宽度未渲染");
   addCoverageCheck(checks, "section-intraday", themeCoverageSnippet(intraday.main_trends), "盘中全景主线未渲染");
   addCoverageCheck(checks, "section-intraday", firstIndexName(intraday), "盘中全景指数/港股快照未渲染");
-  addCoverageCheck(checks, "section-premarket", premarket.summary, "早盘 summary 未渲染");
-  for (const key of ['opening_plan', 'action_conditions', 'invalidation_conditions']) {
-    for (const text of (premarket[key] || [])) addCoverageCheck(checks, 'section-premarket', context.userFacingText(text), '盘前确认或失效条件未完整渲染');
+  if (premarket.opening_brief && premarket.generation_mode === 'automatic_stage_guard') {
+    const digest = premarket.opening_brief;
+    for (const q of digest.news) addCoverageCheck(checks, "section-premarket", q.title, "盘前消息未渲染");
+    for (const q of digest.plans) {
+      for (const text of [q.theme,q.why,q.watch,q.stop]) addCoverageCheck(checks, "section-premarket", text, "盘前依据、确认或失效条件未完整渲染");
+    }
+    for (const q of digest.quotes) addCoverageCheck(checks, "section-premarket", q.name, "盘前报价未渲染");
+  } else {
+    addCoverageCheck(checks, "section-premarket", premarket.summary, "早盘 summary 未渲染");
+    for (const key of ['opening_plan', 'action_conditions', 'invalidation_conditions']) {
+      for (const text of (premarket[key] || [])) addCoverageCheck(checks, 'section-premarket', context.userFacingText(text), '盘前确认或失效条件未完整渲染');
+    }
   }
   for (const key of ['a_share_mapping', 'hk_mapping']) {
     for (const row of (premarket[key] || [])) {
