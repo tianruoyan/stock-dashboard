@@ -13,4 +13,4 @@ if [ "$weekday" -gt 5 ] || [ "$hhmm" -lt 0850 ] || [ "$hhmm" -gt 1510 ]; then
 fi
 
 cd "$ROOT" || exit 1
-exec "$PYTHON_BIN" scripts/import_monitor_signals.py --ensure-monitor
+exec "$PYTHON_BIN" scripts/live_market.py

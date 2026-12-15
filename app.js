@@ -27,6 +27,57 @@ let cache = {};
 let refreshTimer = null;
 let refreshInFlight = null;
 let refreshRequested = false;
+let liveMarket = null;
+let fastBusy = false;
+
+function liveSession() {
+  const m = shanghaiClock().minute;
+  return isMarketOpenDate() && ((m >= 570 && m < 690) || (m >= 780 && m < 900));
+}
+function recentLive() {
+  const age = Date.now() - parseTimestampMs(liveMarket?.timestamp);
+  return liveSession() && age >= 0 && age <= 15000 ? liveMarket : null;
+}
+function showMovements() {
+  const el = document.getElementById("live-moves");
+  if (!el) return;
+  const live = recentLive();
+  if (!live) {
+    el.textContent = liveSession() && liveMarket ? "最新行情暂未更新，先核对报价时间。" : "";
+    return;
+  }
+  const html = live.cards.map(e => {
+    const quotes = e.leaders.map(q => escapeHtml(q.name + " " + q.code.slice(-6) + " 今日" + formatPct(q.change_pct)
+      + "，近3分钟涨跌幅变化" + (q.delta > 0 ? "+" : "") + q.delta + "个百分点")).join("<br>");
+    return '<div class="opportunity-watch-card"><b class="' + (e.risk ? "down" : "up") + '">' +
+      escapeHtml(e.sector + " · " + e.type) + '</b> · ' + escapeHtml(formatUpdateTime(e.time)) +
+      ' 首次提醒<p>' + quotes + '</p><b>' + escapeHtml(e.action) + '</b></div>';
+  }).join("");
+  const boards = live.boards.map(q => escapeHtml(q.name + " " + formatPct(q.pct) + " · " + q.up + "涨/" + q.down +
+    "跌" + (q.peers?.length ? " · " + q.peers.map(v => v.name + formatPct(v.change_pct)).join("、") :
+      q.leader ? " · 领涨 " + q.leader + formatPct(q.change) : "") + " " + formatUpdateTime(q.at))).join("<br>");
+  el.innerHTML = '<p class="muted">' + (live.count ? escapeHtml(formatUpdateTime(live.as_of)) + " · 腾讯财经 · 跟踪中 " +
+    live.count + " 只" : "个股报价未更新，暂不判断急涨急跌。") + '</p>' +
+    (html ? '<b>短线观察</b><div class="opportunity-watch-grid">' + html + '</div>' : "") +
+    (boards ? '<details open><summary>行业和概念涨跌榜 · 东方财富（日内）</summary>' + boards + '</details>'
+      : '<p class="muted">行业榜暂未更新，以下仅看已跟踪的股票。</p>');
+}
+async function fastRefresh() {
+  if (fastBusy || pageSuspended || document.hidden) return;
+  if (!liveSession()) { showMovements(); return; }
+  fastBusy = true;
+  try {
+    const files = ["data/alert.json"];
+    if (["localhost", "127.0.0.1"].includes(window.location?.hostname)) files.push("live-market.json");
+    await Promise.allSettled(files.map(async file => {
+      const data = await fetchDashboardJson(file);
+      if (file === "live-market.json") liveMarket = data;
+      else if (!(parseTimestampMs(data.timestamp) < parseTimestampMs(cache[file]?.timestamp))) cache[file] = data;
+    }));
+    showMovements();
+    rerenderAlertsIfLoaded();
+  } finally { fastBusy = false; }
+}
 let pageSuspended = false;
 let lastAlertTemporalKey = "";
 const REQUEST_TIMEOUT_MS = 12000;
@@ -41,6 +92,10 @@ window.onerror = function(msg, url, line) {
 
 init();
 setInterval(updateTime, 1000);
+if (window.location?.hostname) {
+  setInterval(fastRefresh, 5000);
+  window.addEventListener("focus", fastRefresh);
+}
 window.addEventListener?.('pagehide', () => {
   pageSuspended = true;
   if (refreshTimer) clearTimeout(refreshTimer);
@@ -65,6 +120,7 @@ function init() { updateAll({ scheduleNext: shouldAutoScheduleRefresh() }); }
 function validDashboardPayload(file, data) {
   if (!data || typeof data !== 'object' || Array.isArray(data)) return false;
   const required = {
+    'live-market.json': ['cards', 'boards'],
     'data/alert.json': ['alerts'], 'data/intraday.json': ['indices', 'index', 'main_trends', 'themes', 'summary'],
     'data/premarket.json': ['summary', 'strategy', 'market_context', 'us_overnight'],
     'data/midday.json': ['morning_snapshot', 'morning_review', 'summary'],
@@ -120,6 +176,7 @@ function updateAll(options = {}) {
       await Promise.all(FILES.map(async file => {
         try {
           const data = await fetchDashboardJson(file);
+          if (file === "data/alert.json" && parseTimestampMs(data.timestamp) < parseTimestampMs(cache[file]?.timestamp)) return;
           const dataKey = JSON.stringify(data);
           if (!cache[file] || cache[file]._cacheKey !== dataKey) {
             Object.defineProperty(data, '_cacheKey', { value: dataKey, enumerable: false });
@@ -134,6 +191,7 @@ function updateAll(options = {}) {
         }
       }));
       renderGlobalDecisionModules();
+      if (window.location?.hostname) fastRefresh();
     } finally {
       renderRefreshStatus();
       const lastUpdate = document.getElementById('lastUpdate');
@@ -2968,12 +3026,8 @@ function renderAlerts(data) {
     return;
   }
 
-  const monitorState = monitorNoTrigger
-    ? `<div class="alert-monitor-state">
-        <span class="badge watch">最近检查</span>
-        <div><b>上次检查未见短周期规则触发</b><span>下方“全景机会”来自最新盘面解释，不是3分钟异动直接触发。</span></div>
-      </div>`
-    : "";
+  const monitorState = monitorNoTrigger && !recentLive()?.cards?.length
+    ? '<div class="alert-monitor-state">以下是盘面回顾，不是刚发生的急涨急跌。</div>' : "";
   el.innerHTML = monitorState + displayAlerts.map((a, i) => {
     const age = now - (a._eventTime || a._received || now);
     const ageMin = Math.floor(age / 60000);
@@ -3241,7 +3295,7 @@ function extractIntradayRepresentativeLeaders(evidence) {
 }
 
 function renderOpportunityWatchQueue(activeAlerts = []) {
-  const watch = cached("data/opportunity-watch.json") || {};
+  const watch = recentLive()?.watch || cached("data/opportunity-watch.json") || {};
   const clock = shanghaiClock();
   if (watch.schema_version !== 2 || watch.current_signal_date !== clock.date ||
       !isMarketOpenDate() || clock.minute >= 900 || parseTimestampMs(watch.timestamp) > Date.now()) return "";
@@ -3452,19 +3506,8 @@ function renderAlertsSummary(alerts, timestamp, invalidatedState = null, sourceD
     return;
   }
   if (sourceData?.source_status === "monitor_live_no_trigger") {
-    el.innerHTML = `
-      <div class="decision-strip alerts-decision">
-        <div class="decision-card neutral">
-          <span class="decision-label">短周期监控</span>
-          <b>上次检查未见触发</b>
-          <span>${escapeHtml(formatUpdateTime(timestamp) || "检查时间待核对")} · 当时没有达到价格、成交和扩散门槛的新异动</span>
-        </div>
-        <div class="decision-card action">
-          <span class="decision-label">当前动作</span>
-          <b>等待规则触发</b>
-          <span>全景卡只作盘面解释，不冒充3分钟异动</span>
-        </div>
-      </div>`;
+    el.innerHTML = recentLive()?.cards?.length ? "" : '<p class="muted">' + escapeHtml(formatUpdateTime(timestamp)) +
+      ' · 跟踪范围内暂未发现新的急涨急跌。下方是持续观察的方向。</p>';
     return;
   }
   if (sourceData?.source_status === "monitor_session_closed") {

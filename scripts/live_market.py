@@ -1,5 +1,6 @@
 """Local-only fast path. Formal signals still go through the locked V1 importer."""
 import json
+import re
 import subprocess
 import sys
 import time
@@ -63,6 +64,19 @@ def movement(rows, history, now):
     return dict(type=label, risk=risk, leaders=leaders, count=len(pct), rising=rising, action=action)
 
 
+def members(code, order):
+    if not re.fullmatch(r"BK\d+", code):
+        return []
+    url = ("https://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=10&po="
+           f"{order}&np=1&fltt=2&fid=f3&fs=b:{code}&fields=f2,f3,f12,f14,f124")
+    with urlopen(Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=3) as response:
+        rows = json.load(response)["data"]["diff"]
+    return [dict(name=row["f14"], code=row["f12"], change_pct=row["f3"], price=row["f2"],
+                 quote_time=datetime.fromtimestamp(row["f124"], TZ).isoformat(), source="东方财富")
+            for row in rows if isinstance(row.get("f124"), int) and isinstance(row.get("f2"), (float,int))
+            and isinstance(row.get("f3"), (float,int)) and row["f3"]*(1 if order else -1) > 0][:3]
+
+
 def market_ranks(kind, order):
     url = ("https://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=20&po="
            f"{order}&np=1&fltt=2&fid=f3&fs=m:90+t:{kind}&fields=f2,f3,f6,f12,f14,f104,f105,f124,f128,f136,f140")
@@ -74,11 +88,16 @@ def market_ranks(kind, order):
             continue
         if not q.get("f14") or abs(q["f3"]) < .5 or (q["f3"] > 0) != bool(order):
             continue
-        result.append(dict(name=q["f14"], pct=q["f3"], up=q["f104"], down=q["f105"],
+        result.append(dict(name=q["f14"], code=q["f12"], pct=q["f3"], up=q["f104"], down=q["f105"],
                            at=datetime.fromtimestamp(q["f124"], TZ).isoformat(),
                            leader=q.get("f128") if isinstance(q.get("f136"), (int,float)) and order else None,
                            change=q.get("f136") if order else None,
                            group="行业" if kind == 2 else "概念"))
+    if result:
+        try:
+            result[0]["stocks"] = members(result[0]["code"], order)
+        except Exception as exc:
+            print("members", exc, file=sys.stderr)
     return result
 
 
@@ -134,6 +153,8 @@ class Scanner:
             watch = {}
         boards = [q for block in ranks.values() for q in block[:2]
                   if 0 <= (now-stamp(q["at"])).total_seconds() <= 120]
+        for q in boards:
+            q["peers"] = list(fresh(q.get("stocks", []), now, 120).values())
         live = dict(timestamp=now.isoformat(timespec="seconds"), count=len(rows), watch=watch,
                     as_of=max((q["quote_time"] for q in rows.values()), default=None),
                     boards=boards, cards=self.scan(rows, now))
