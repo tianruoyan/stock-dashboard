@@ -147,6 +147,13 @@ def refresh_brief(root, now, pre, *, history=False):
                  news_checked=at.isoformat() if at else None, previous=previous, prior=prior, historical=history)
     if brief == old:
         return False
+    # Record actual availability, not the earlier scheduler start time.
+    ready = datetime.now(TZ)
+    if not history and (ready.date()!=now.date() or ready.hour*60+ready.minute>=570):
+        return False
+    if {k:v for k,v in old.items() if k!="ready_at"} == brief:
+        return False
+    brief["ready_at"] = ready.isoformat(timespec="seconds")
     pre["opening_brief"] = brief
     return True
 

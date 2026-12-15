@@ -102,6 +102,16 @@ def build_report(premarket, evening, topics, quotes, now=None):
             rows.extend(items_from_premarket(premarket))
             for row in rows:
                 row["source_as_of"] = authored.isoformat()
+            brief = premarket.get("opening_brief") or {}
+            ready = stamp(brief.get("ready_at"))
+            if (not brief.get("historical") and ready and ready.date() == now.date()
+                    and ready <= now and ready.hour*60+ready.minute < 570):
+                for plan in brief.get("plans") or []:
+                    if plan.get("theme") in THEME_STOCKS:
+                        row = make_item(plan["theme"], "盘前", plan["why"], "medium")
+                        row.update(source_as_of=ready.isoformat(),confirm_rules=[plan["watch"]],
+                                   invalidate_rules=[plan["stop"]])
+                        rows.append(row)
         authored = research_stamp(evening)
         previous = previous_session(now)
         # An early-morning file stamped today cannot renew an older evening report.

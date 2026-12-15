@@ -1,5 +1,6 @@
 """Local-only fast path. Formal signals still go through the locked V1 importer."""
 import json
+import math
 import re
 import subprocess
 import sys
@@ -21,8 +22,10 @@ def fresh(rows, now, ttl=60):
     result = {}
     for q in rows:
         at = stamp(q.get("quote_time"))
-        if (at and 0 <= (now-at).total_seconds() <= ttl and q.get("source") and
-                isinstance(q.get("change_pct"), (float, int)) and (q.get("price") or 0) > 0):
+        if (at and 0 <= (now-at).total_seconds() <= ttl and q.get("source") and q.get("name")
+                and re.fullmatch(r"(?:(?:sh|sz|bj))?\d{6}", str(q.get("code") or ""))
+                and all(type(q.get(k)) in (float,int) and math.isfinite(q[k]) for k in ("change_pct","price"))
+                and q["price"] > 0):
             code = str(q["code"])[-6:]
             if code not in result or at > stamp(result[code]["quote_time"]):
                 result[code] = dict(q, quote_time=at.isoformat())
@@ -57,6 +60,9 @@ def movement(rows, history, now):
     else:
         return
     ranked = sorted(sample, key=lambda q: step[q["code"]], reverse=not risk)
+    if label == "持续走强":
+        ranked = [q for q in ranked if q["code"] in long and q["change_pct"] > 0
+                  and q["change_pct"]-long[q["code"]] >= .8 and step[q["code"]] > 0]
     leaders = [dict(q, delta=round(step[q["code"]], 2)) for q in ranked[:2]]
     first, second = (q["name"] for q in leaders)
     action = (f"先看{first}能否止跌；若{second}继续走低，别急着接。"
@@ -93,11 +99,6 @@ def market_ranks(kind, order):
                            leader=q.get("f128") if isinstance(q.get("f136"), (int,float)) and order else None,
                            change=q.get("f136") if order else None,
                            group="行业" if kind == 2 else "概念"))
-    if result:
-        try:
-            result[0]["stocks"] = members(result[0]["code"], order)
-        except Exception as exc:
-            print("members", exc, file=sys.stderr)
     return result
 
 
@@ -115,6 +116,40 @@ class Scanner:
         self.groups.update({k: v["stocks"] for k,v in config.get("old_deng", {}).items()})
         self.history = deque()
         self.active = {}
+        self.ranks = {}
+        self.last_board = {}
+
+    def board_moves(self, boards, now):
+        cards = []
+        for q in boards:
+            at = stamp(q["at"]).timestamp()
+            key = q["code"]
+            track = self.ranks.setdefault(key, deque(maxlen=20))
+            if not track or at > track[-1][0]:
+                track.append((at,q["pct"]))
+            if track[-1][0] != at or any(b[0]-a[0]>70 for a,b in zip(track,list(track)[1:]) if b[0]>=at-205):
+                continue
+            prev = next((p for t,p in reversed(track) if 160 <= at-t <= 205), None)
+            if prev is None or abs(q["pct"]-prev)<.45 or (now.timestamp()-at)>60:
+                continue
+            down = q["pct"] < prev
+            count = q["down"] if down else q["up"]
+            peers = [v for v in q["peers"] if (v["change_pct"] < 0) == down
+                     and 0 <= (now-stamp(v["quote_time"])).total_seconds() <= 60]
+            if count < 2 or count*2 <= q["up"]+q["down"] or len(peers)<2:
+                continue
+            event = dict(sector=q["name"], type="板块加速下跌" if down else "板块加速上涨", risk=down,
+                         time=now.isoformat(timespec="seconds"), leaders=peers[:2],
+                         delta=round(q["pct"]-prev,2), as_of=q["at"],
+                         action="若领跌股继续走低，先别急着接。" if down else "若跟涨股回落、只剩一只冲高，先不追。")
+            last = self.last_board.get(key)
+            if last and last["type"] == event["type"] and (now-stamp(last["time"])).total_seconds()<300:
+                event["time"] = last["time"]
+            else:
+                journal(now,event)
+                self.last_board[key] = event
+            cards.append(event)
+        return cards
 
     def scan(self, quotes, now):
         t = now.timestamp()
@@ -140,7 +175,7 @@ class Scanner:
             self.history.append((t, {q["code"]: q["change_pct"] for q in quotes.values()}))
         return sorted(cards, key=lambda e: e["time"], reverse=True)
 
-    def update(self, now, ranks):
+    def update(self, now, ranks, constituents=None):
         ticks = read_json(INVESTMENT_ROOT / "monitor.quotes.json").get("stocks", [])
         rows = fresh(ticks, now, 30)
         watch = read_json(ROOT / "data/opportunity-watch.json")
@@ -154,10 +189,12 @@ class Scanner:
         boards = [q for block in ranks.values() for q in block[:2]
                   if 0 <= (now-stamp(q["at"])).total_seconds() <= 120]
         for q in boards:
-            q["peers"] = list(fresh(q.get("stocks", []), now, 120).values())
+            q["peers"] = list(fresh((constituents or {}).get(q["code"], []), now, 120).values())
+        minute = now.hour*60 + now.minute
+        active = 570 <= minute < 690 or 780 <= minute < 900
         live = dict(timestamp=now.isoformat(timespec="seconds"), count=len(rows), watch=watch,
                     as_of=max((q["quote_time"] for q in rows.values()), default=None),
-                    boards=boards, cards=self.scan(rows, now))
+                    boards=boards, cards=(self.scan(rows, now)+self.board_moves(boards, now)) if active else [])
         write_json(LIVE, live)
 
 
@@ -166,7 +203,7 @@ def main():
     if market_mode(CALENDAR, datetime.now(TZ)) != "active":
         return subprocess.call(cmd)
     scanner = Scanner()
-    tasks, ranks = {}, {}
+    tasks, ranks, constituents = {}, {}, {}
     last, next_check, next_rank = None, 0, 0
     with ThreadPoolExecutor(max_workers=4) as pool:
         while market_mode(CALENDAR, datetime.now(TZ)) == "active":
@@ -182,7 +219,14 @@ def main():
                 if future.done():
                     del tasks[key]
                     try:
-                        ranks[key] = future.result()
+                        if isinstance(key, str):
+                            constituents[key] = future.result()
+                        else:
+                            ranks[key] = future.result()
+                            if ranks[key]:
+                                code = ranks[key][0]["code"]
+                                if code not in tasks:
+                                    tasks[code] = pool.submit(members, code, key[1])
                     except Exception as exc:
                         print("board", key, exc, file=sys.stderr)
             if t >= next_rank:
@@ -191,7 +235,7 @@ def main():
                         tasks[key] = pool.submit(market_ranks, *key)
                 next_rank = t+25
             try:
-                scanner.update(datetime.now(TZ), ranks)
+                scanner.update(datetime.now(TZ), ranks, constituents)
             except Exception as exc:
                 print("local scan", exc, file=sys.stderr)
             time.sleep(3)

@@ -1143,7 +1143,8 @@ function checkPremarketJapanKoreaGuard(document, issues) {
   if (!needsGuard) return;
   const html = document.getElementById("section-premarket")?.collectHtml() || "";
   const rendered = normalizeRenderedText(html);
-  if (!rendered.includes("日韩早盘：待复核") || !rendered.includes("复核清单")) {
+  const missingQuotes = premarket.opening_brief && rendered.includes("日经225、韩国综合指数暂无盘前报价");
+  if (!missingQuotes && (!rendered.includes("日韩早盘：待复核") || !rendered.includes("复核清单"))) {
     issues.push(issue("critical", "japan_korea_guard_not_rendered", "日韩早盘数据源降级时未显示固定待复核提示和复核清单", "section-premarket"));
   }
   if (RAW_SOURCE_ERROR_RE.test(rendered)) {
