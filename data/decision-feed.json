@@ -1,70 +1,68 @@
 {
-  "timestamp": "2026-12-07T15:06:16+08:00",
-  "current_signal_date": "2026-12-07",
+  "timestamp": "2026-12-15T10:44:08+08:00",
+  "current_signal_date": "2026-12-15",
   "quality_gate": {
     "status": "degraded",
-    "summary": "共 7 条检查提示，其中 6 条需处理、1 条背景记录（2 个价格/行情复核，3 个信号复核，2 个背景复核）。",
+    "summary": "共 5 条检查提示，其中 3 条需处理、2 条背景记录（2 个价格/行情复核，3 个背景复核）。",
     "decision_flags": [
-      "机会信号需降权转验证",
-      "盘中异动源降级，alert 类信号降权",
       "行情/涨跌幅需二次源复核"
     ],
     "blocking_count": 0,
     "price_review_count": 2,
-    "background_review_count": 2
+    "background_review_count": 3
   },
-  "summary": "09:24指数涨跌分化或方向不明：上证指数-0.00%、深证成指+0.00%、创业板指+0.00%、科创50+0.00%、沪深300+0.00%。行业表现居前：农林牧渔+0.00%、农产品加工+0.00%、饲料+0.00%；居后：农林牧渔+0.00%、农产品加工+0.00%、饲料+0.00%。涨停1只、跌停0只、炸板0只；全市场上涨与下跌家数暂未取得，不把…",
+  "summary": "10:40全市场1435只上涨、4002只下跌。10:41科创50涨0.72%，创业板指跌0.85%，指数表现分化。机器人代表股逆势上涨，光模块两只核心股仍在跌，不能把科创50上涨当成科技股普涨。 数据质量：共 5 条检查提示，其中 3 条需处理、2 条背景记录（2 个价格/行情复核，3 个背景复核）。",
   "observation_coverage": {
-    "summary": "独立盘面/盘后扫描 5 条，但缺少纯主动新线。",
-    "independent_count": 5,
-    "inherited_count": 12,
-    "active_market_count": 0,
+    "summary": "主动扫描捕捉 2 条：机器人/工业自动化 / 光模块",
+    "independent_count": 7,
+    "inherited_count": 6,
+    "active_market_count": 2,
     "postmarket_scan_count": 0,
-    "topic_inherited_count": 12,
-    "verification_count": 2,
-    "active_titles": [],
-    "status": "independent"
+    "topic_inherited_count": 2,
+    "verification_count": 3,
+    "active_titles": [
+      "机器人/工业自动化",
+      "光模块"
+    ],
+    "status": "active"
   },
   "decision_brief": {
     "stance": "风险优先，只做验证",
     "action": "不把候选方向当交易机会；先看风险收敛、数据恢复和核心承接。",
     "reasons": [
-      "共 7 条检查提示，其中 6 条需处理、1 条背景记录（2 个价格/行情复核，3 个信号复核，2 个背景复核）。",
-      "A/B级风险 8 条",
-      "风险优先冲突 4 条",
-      "可用机会 0 条，降权候选 7 条"
+      "共 5 条检查提示，其中 3 条需处理、2 条背景记录（2 个价格/行情复核，3 个背景复核）。",
+      "A/B级风险 5 条",
+      "风险优先冲突 2 条",
+      "可用机会 0 条，降权候选 1 条"
     ],
     "risk_focus": [
       "数据质量降级",
-      "AI数据中心硬件",
-      "光模块/高速互联"
+      "光模块",
+      "机器人/工业自动化"
     ],
     "upgrade_watch": [
-      "#1 主线变化：智能驾驶：整车、域控、激光雷达同步放量才观察。 数据质量恢复或二次行情源确认前，不升级为可用机会。",
-      "#2 主线变化：AI应用/物理AI：平台股相对恒科保持强度且A股软件放量才观察；无量不追。 数据质量恢复或二次行情源确认前，不升级为可用机会。",
-      "#3 AI模型/AI应用：平台股相对恒科保持强度且A股软件放量才观察；无量不追。 至少2-3只核心股强于板块ETF或指数。 数据质量恢复或二次行情源确认前，不升级为可用机会。"
+      "#1 机器人/工业自动化：先看绿的谐波回落时能否守住开盘价286.82元，再看埃斯顿和步科股份能否继续跟涨。 数据质量恢复或二次行情源确认前，不升级为可用机会。"
     ],
     "verification_focus": [
-      "等待指数、市场涨跌家数与代表股方向一致。",
-      "服务器、PCB、液冷需从低开承接转为同步放量才观察。"
+      "先看代表股能否持续走强，再看同板块是否有更多股票跟涨。"
     ],
     "quality_actions": [
-      {
-        "label": "二次行情复核",
-        "file": "cross-file",
-        "next_step": "用第二行情源复核涨跌幅、quote_time 和代表股方向；未确认前只做验证。",
-        "unblock_condition": "price_review=0 或相关来源标记 trusted/cross verified。"
-      },
       {
         "label": "二次行情复核",
         "file": "source-health.json",
         "next_step": "用第二行情源复核涨跌幅、quote_time 和代表股方向；未确认前只做验证。",
         "unblock_condition": "price_review=0 或相关来源标记 trusted/cross verified。"
+      },
+      {
+        "label": "背景来源复核",
+        "file": "midday.json",
+        "next_step": "补官方/交易所/公司公告来源；未补齐前不升级为核心依据。",
+        "unblock_condition": "官方来源补齐或确认不影响交易触发。"
       }
     ]
   },
   "signal_queue": {
-    "summary": "无可用机会，4 条风险优先，5 条只做验证，4 条禁用直用。",
+    "summary": "无可用机会，4 条风险优先，5 条只做验证，1 条禁用直用。",
     "active_opportunities": [],
     "trackable_risks": [
       {
@@ -74,54 +72,54 @@
         "reason": "污染 alert 修复前，盘中异动信号必须降权；观察池个股涨跌幅以已审计源为准。"
       },
       {
-        "title": "AI数据中心硬件",
-        "grade": "B",
-        "use_action": "等待确认",
-        "reason": "服务器、PCB、液冷需从低开承接转为同步放量才观察。"
+        "title": "光模块",
+        "grade": "A",
+        "use_action": "可跟踪",
+        "reason": "先看两只股票能否一起收复昨收。"
       },
       {
-        "title": "光模块/高速互联",
-        "grade": "B",
-        "use_action": "等待确认",
-        "reason": "中际旭创、新易盛、天孚通信需与交换机/PCB同步转强。"
+        "title": "机器人/工业自动化",
+        "grade": "A",
+        "use_action": "可跟踪",
+        "reason": "先看绿的谐波回落时能否守住开盘价286.82元，再看埃斯顿和步科股份能否继续跟涨。"
       },
       {
-        "title": "AI内存与存储",
-        "grade": "B",
-        "use_action": "等待确认",
-        "reason": "仅在存储代表股低开承接、放量修复时观察。"
+        "title": "创新药/CRO",
+        "grade": "A",
+        "use_action": "可跟踪",
+        "reason": "先看恒瑞医药能否回到昨收48.90元以上，再看科伦药业或普洛药业能否跟着翻红。"
       }
     ],
     "verification_queue": [
       {
-        "title": "主线变化：智能驾驶",
-        "grade": "D",
-        "use_action": "仅复核",
-        "reason": "整车、域控、激光雷达同步放量才观察。"
+        "title": "机器人/工业自动化",
+        "grade": "C",
+        "use_action": "降权观察",
+        "reason": "先看绿的谐波回落时能否守住开盘价286.82元，再看埃斯顿和步科股份能否继续跟涨。"
       },
       {
-        "title": "主线变化：AI应用/物理AI",
+        "title": "盘中追踪：机器人/工业自动化",
         "grade": "D",
         "use_action": "仅复核",
-        "reason": "平台股相对恒科保持强度且A股软件放量才观察；无量不追。"
+        "reason": "先看代表股能否持续走强，再看同板块是否有更多股票跟涨。"
       },
       {
-        "title": "AI模型/AI应用",
+        "title": "盘中追踪：创新药/CRO",
         "grade": "D",
         "use_action": "仅复核",
-        "reason": "平台股相对恒科保持强度且A股软件放量才观察；无量不追。"
+        "reason": "先看代表股能否持续走强，再看同板块是否有更多股票跟涨。"
       },
       {
-        "title": "半导体设备材料",
-        "grade": "D",
-        "use_action": "仅复核",
-        "reason": "中芯、华虹强度须由A股设备材料代表股放量确认。"
+        "title": "盘中追踪：存储/HBM",
+        "grade": "B",
+        "use_action": "等待确认",
+        "reason": "先看代表股能否持续走强，再看同板块是否有更多股票跟涨。"
       },
       {
-        "title": "消费电子/端侧AI",
+        "title": "盘中追踪：AI算力",
         "grade": "D",
         "use_action": "仅复核",
-        "reason": "仅看低位放量修复，不将小米平稳外推为端侧主线。"
+        "reason": "先看代表股能否持续走强，再看同板块是否有更多股票跟涨。"
       }
     ],
     "disabled_signals": [
@@ -129,64 +127,48 @@
         "title": "冲突主线机会",
         "use_action": "禁用追高",
         "reason": "同一主线存在风险优先冲突，只保留验证条件，不作为交易触发。"
-      },
-      {
-        "title": "主线变化：智能驾驶",
-        "grade": "D",
-        "use_action": "仅复核",
-        "reason": "整车、域控、激光雷达同步放量才观察。"
-      },
-      {
-        "title": "主线变化：AI应用/物理AI",
-        "grade": "D",
-        "use_action": "仅复核",
-        "reason": "平台股相对恒科保持强度且A股软件放量才观察；无量不追。"
-      },
-      {
-        "title": "AI模型/AI应用",
-        "grade": "D",
-        "use_action": "仅复核",
-        "reason": "平台股相对恒科保持强度且A股软件放量才观察；无量不追。"
       }
     ]
   },
   "opportunities": [
     {
-      "title": "主线变化：智能驾驶",
-      "type": "theme_shift",
-      "trigger_reason": "主线变化扫描触发：升温/降温/抱团/风险状态出现边际变化。",
-      "conclusion": "智能驾驶 有升温迹象，但仍需量价和后排扩散验证。",
+      "title": "机器人/工业自动化",
+      "type": "theme",
+      "trigger_reason": "主动盘面扫描触发：涨跌停、炸板、尾盘承接或板块扩散出现可验证变化。",
+      "conclusion": "埃斯顿 +1.27%、步科股份 +2.51%、绿的谐波 +3.98%",
       "confidence": "low",
       "evidence": [
-        "TSLA -3.32%（12月5日 Longbridge）。",
-        "海外科技压力和整车冲高回落。"
+        "埃斯顿",
+        "步科股份",
+        "绿的谐波",
+        "埃斯顿 +1.27%、步科股份 +2.51%、绿的谐波 +3.98%"
       ],
       "source_files": [
-        "topics.json"
+        "intraday.json"
       ],
       "watch_next": [
-        "整车、域控、激光雷达同步放量才观察。"
+        "先看绿的谐波回落时能否守住开盘价286.82元，再看埃斯顿和步科股份能否继续跟涨。"
       ],
-      "invalidation": "智能驾驶 需要次日竞价、量能和后排扩散共同确认。",
-      "tags": [],
+      "invalidation": "机器人/工业自动化核心股冲高回落、ETF转弱或后排不扩散，则机会降级为观察。",
+      "tags": [
+        "科技硬件链",
+        "机器人/工业自动化"
+      ],
       "quality_flags": [
-        "机会信号需降权转验证",
-        "盘中异动源降级，alert 类信号降权",
-        "行情/涨跌幅需二次源复核",
-        "全局数据降级，主线变化需二次确认"
+        "行情/涨跌幅需二次源复核"
       ],
       "tone": "good",
-      "discovery_type": "theme_shift_scan",
-      "evidence_score": 74,
+      "discovery_type": "active_market_scan",
+      "evidence_score": 98,
       "missing_evidence": [
         "数据源降级需二次确认"
       ],
-      "next_action": "整车、域控、激光雷达同步放量才观察。",
-      "observation_source": "主线变化扫描",
+      "next_action": "先看绿的谐波回落时能否守住开盘价286.82元，再看埃斯顿和步科股份能否继续跟涨。",
+      "observation_source": "主动盘面扫描",
       "independent_observation": true,
-      "signal_score": 43,
-      "signal_grade": "D",
-      "use_action": "仅复核",
+      "signal_score": 72,
+      "signal_grade": "C",
+      "use_action": "降权观察",
       "use_reasons": [
         "有可核验证据",
         "有下一步验证",
@@ -195,293 +177,8 @@
         "数据质量降权"
       ],
       "upgrade_rank": 1,
-      "upgrade_priority": "仅复核",
-      "upgrade_condition": "整车、域控、激光雷达同步放量才观察。 数据质量恢复或二次行情源确认前，不升级为可用机会。"
-    },
-    {
-      "title": "主线变化：AI应用/物理AI",
-      "type": "theme_shift",
-      "trigger_reason": "主线变化扫描触发：升温/降温/抱团/风险状态出现边际变化。",
-      "conclusion": "AI应用/物理AI 有升温迹象，但仍需量价和后排扩散验证。",
-      "confidence": "low",
-      "evidence": [
-        "港股腾讯+2.15%、阿里+0.30%、百度+2.10%（11:03 Longbridge盘中查询）。",
-        "外盘硬件下跌未解除，应用端修复失败。"
-      ],
-      "source_files": [
-        "topics.json"
-      ],
-      "watch_next": [
-        "平台股相对恒科保持强度且A股软件放量才观察；无量不追。"
-      ],
-      "invalidation": "AI应用/物理AI 需要次日竞价、量能和后排扩散共同确认。",
-      "tags": [],
-      "quality_flags": [
-        "机会信号需降权转验证",
-        "盘中异动源降级，alert 类信号降权",
-        "行情/涨跌幅需二次源复核",
-        "全局数据降级，主线变化需二次确认"
-      ],
-      "tone": "good",
-      "discovery_type": "theme_shift_scan",
-      "evidence_score": 74,
-      "missing_evidence": [
-        "数据源降级需二次确认"
-      ],
-      "next_action": "平台股相对恒科保持强度且A股软件放量才观察；无量不追。",
-      "observation_source": "主线变化扫描",
-      "independent_observation": true,
-      "signal_score": 43,
-      "signal_grade": "D",
-      "use_action": "仅复核",
-      "use_reasons": [
-        "有可核验证据",
-        "有下一步验证",
-        "有证伪条件",
-        "有来源文件",
-        "数据质量降权"
-      ],
-      "upgrade_rank": 2,
-      "upgrade_priority": "仅复核",
-      "upgrade_condition": "平台股相对恒科保持强度且A股软件放量才观察；无量不追。 数据质量恢复或二次行情源确认前，不升级为可用机会。"
-    },
-    {
-      "title": "AI模型/AI应用",
-      "type": "theme",
-      "trigger_reason": "专题观察触发：既有专题出现新的量价证据或代表股变化。",
-      "conclusion": "港股腾讯+2.15%、阿里+0.30%、百度+2.10%（11:03 Longbridge盘中查询）。",
-      "confidence": "low",
-      "evidence": [
-        "港股腾讯+2.15%、阿里+0.30%、百度+2.10%（11:03 Longbridge盘中查询）。"
-      ],
-      "source_files": [
-        "topics.json"
-      ],
-      "watch_next": [
-        "平台股相对恒科保持强度且A股软件放量才观察；无量不追。"
-      ],
-      "invalidation": "AI模型/AI应用核心股冲高回落、ETF转弱或后排不扩散，则机会降级为观察。",
-      "tags": [],
-      "quality_flags": [
-        "机会信号需降权转验证",
-        "盘中异动源降级，alert 类信号降权",
-        "行情/涨跌幅需二次源复核"
-      ],
-      "tone": "good",
-      "discovery_type": "topic_watch_scan",
-      "evidence_score": 60,
-      "missing_evidence": [
-        "缺少代表股验证",
-        "数据源降级需二次确认"
-      ],
-      "next_action": "平台股相对恒科保持强度且A股软件放量才观察；无量不追。",
-      "observation_source": "专题继承",
-      "independent_observation": false,
-      "signal_score": 36,
-      "signal_grade": "D",
-      "use_action": "仅复核",
-      "use_reasons": [
-        "有可核验证据",
-        "有下一步验证",
-        "有证伪条件",
-        "有来源文件",
-        "数据质量降权"
-      ],
-      "upgrade_rank": 3,
-      "upgrade_priority": "仅复核",
-      "upgrade_condition": "平台股相对恒科保持强度且A股软件放量才观察；无量不追。 至少2-3只核心股强于板块ETF或指数。 数据质量恢复或二次行情源确认前，不升级为可用机会。"
-    },
-    {
-      "title": "半导体设备材料",
-      "type": "theme",
-      "trigger_reason": "专题观察触发：既有专题出现新的量价证据或代表股变化。",
-      "conclusion": "中芯+2.85%、华虹+3.55%（12月7日11:03 Longbridge盘中）。",
-      "confidence": "low",
-      "evidence": [
-        "中芯+2.85%、华虹+3.55%（12月7日11:03 Longbridge盘中）。"
-      ],
-      "source_files": [
-        "topics.json"
-      ],
-      "watch_next": [
-        "中芯、华虹强度须由A股设备材料代表股放量确认。"
-      ],
-      "invalidation": "半导体设备材料核心股冲高回落、ETF转弱或后排不扩散，则机会降级为观察。",
-      "tags": [
-        "科技硬件链"
-      ],
-      "quality_flags": [
-        "机会信号需降权转验证",
-        "盘中异动源降级，alert 类信号降权",
-        "行情/涨跌幅需二次源复核"
-      ],
-      "tone": "good",
-      "discovery_type": "topic_watch_scan",
-      "evidence_score": 60,
-      "missing_evidence": [
-        "缺少代表股验证",
-        "数据源降级需二次确认"
-      ],
-      "next_action": "中芯、华虹强度须由A股设备材料代表股放量确认。",
-      "observation_source": "专题继承",
-      "independent_observation": false,
-      "signal_score": 36,
-      "signal_grade": "D",
-      "use_action": "仅复核",
-      "use_reasons": [
-        "有可核验证据",
-        "有下一步验证",
-        "有证伪条件",
-        "有来源文件",
-        "数据质量降权"
-      ],
-      "upgrade_rank": 4,
-      "upgrade_priority": "仅复核",
-      "upgrade_condition": "中芯、华虹强度须由A股设备材料代表股放量确认。 至少2-3只核心股强于板块ETF或指数。 数据质量恢复或二次行情源确认前，不升级为可用机会。"
-    },
-    {
-      "title": "消费电子/端侧AI",
-      "type": "theme",
-      "trigger_reason": "专题观察触发：既有专题出现新的量价证据或代表股变化。",
-      "conclusion": "小米+0.58%（12月7日11:03 Longbridge盘中）。",
-      "confidence": "low",
-      "evidence": [
-        "小米+0.58%（12月7日11:03 Longbridge盘中）。"
-      ],
-      "source_files": [
-        "topics.json"
-      ],
-      "watch_next": [
-        "仅看低位放量修复，不将小米平稳外推为端侧主线。"
-      ],
-      "invalidation": "消费电子/端侧AI核心股冲高回落、ETF转弱或后排不扩散，则机会降级为观察。",
-      "tags": [
-        "风控"
-      ],
-      "quality_flags": [
-        "机会信号需降权转验证",
-        "盘中异动源降级，alert 类信号降权",
-        "行情/涨跌幅需二次源复核"
-      ],
-      "tone": "good",
-      "discovery_type": "topic_watch_scan",
-      "evidence_score": 60,
-      "missing_evidence": [
-        "缺少代表股验证",
-        "数据源降级需二次确认"
-      ],
-      "next_action": "仅看低位放量修复，不将小米平稳外推为端侧主线。",
-      "observation_source": "专题继承",
-      "independent_observation": false,
-      "signal_score": 36,
-      "signal_grade": "D",
-      "use_action": "仅复核",
-      "use_reasons": [
-        "有可核验证据",
-        "有下一步验证",
-        "有证伪条件",
-        "有来源文件",
-        "数据质量降权"
-      ],
-      "upgrade_rank": 5,
-      "upgrade_priority": "仅复核",
-      "upgrade_condition": "仅看低位放量修复，不将小米平稳外推为端侧主线。 至少2-3只核心股强于板块ETF或指数。 数据质量恢复或二次行情源确认前，不升级为可用机会。"
-    },
-    {
-      "title": "智能驾驶",
-      "type": "theme",
-      "trigger_reason": "专题观察触发：既有专题出现新的量价证据或代表股变化。",
-      "conclusion": "TSLA -3.32%（12月5日 Longbridge）。",
-      "confidence": "low",
-      "evidence": [
-        "TSLA -3.32%（12月5日 Longbridge）。"
-      ],
-      "source_files": [
-        "topics.json"
-      ],
-      "watch_next": [
-        "整车、域控、激光雷达同步放量才观察。"
-      ],
-      "invalidation": "智能驾驶核心股冲高回落、ETF转弱或后排不扩散，则机会降级为观察。",
-      "tags": [],
-      "quality_flags": [
-        "机会信号需降权转验证",
-        "盘中异动源降级，alert 类信号降权",
-        "行情/涨跌幅需二次源复核"
-      ],
-      "tone": "good",
-      "discovery_type": "topic_watch_scan",
-      "evidence_score": 60,
-      "missing_evidence": [
-        "缺少代表股验证",
-        "数据源降级需二次确认"
-      ],
-      "next_action": "整车、域控、激光雷达同步放量才观察。",
-      "observation_source": "专题继承",
-      "independent_observation": false,
-      "signal_score": 36,
-      "signal_grade": "D",
-      "use_action": "仅复核",
-      "use_reasons": [
-        "有可核验证据",
-        "有下一步验证",
-        "有证伪条件",
-        "有来源文件",
-        "数据质量降权"
-      ],
-      "upgrade_rank": 6,
-      "upgrade_priority": "仅复核",
-      "upgrade_condition": "整车、域控、激光雷达同步放量才观察。 至少2-3只核心股强于板块ETF或指数。 数据质量恢复或二次行情源确认前，不升级为可用机会。"
-    },
-    {
-      "title": "机器人/工业自动化",
-      "type": "theme",
-      "trigger_reason": "专题观察触发：既有重点方向出现状态更新，需等待盘口量化验证。",
-      "conclusion": "本轮无新增可核验订单或产品公告。",
-      "confidence": "low",
-      "evidence": [
-        "本轮无新增可核验订单或产品公告。"
-      ],
-      "source_files": [
-        "topics.json"
-      ],
-      "watch_next": [
-        "等待机械设备与代表股独立放量，不以AI修复替代验证。"
-      ],
-      "invalidation": "机器人/工业自动化核心股冲高回落、ETF转弱或后排不扩散，则机会降级为观察。",
-      "tags": [
-        "科技硬件链",
-        "机器人/工业自动化"
-      ],
-      "quality_flags": [
-        "机会信号需降权转验证",
-        "盘中异动源降级，alert 类信号降权",
-        "行情/涨跌幅需二次源复核"
-      ],
-      "tone": "good",
-      "discovery_type": "topic_watch_scan",
-      "evidence_score": 33,
-      "missing_evidence": [
-        "缺少量化盘口证据",
-        "缺少代表股验证",
-        "数据源降级需二次确认"
-      ],
-      "next_action": "等待机械设备与代表股独立放量，不以AI修复替代验证。",
-      "observation_source": "专题继承",
-      "independent_observation": false,
-      "signal_score": 31,
-      "signal_grade": "D",
-      "use_action": "仅复核",
-      "use_reasons": [
-        "有可核验证据",
-        "有下一步验证",
-        "有证伪条件",
-        "有来源文件",
-        "数据质量降权"
-      ],
-      "upgrade_rank": 7,
-      "upgrade_priority": "仅复核",
-      "upgrade_condition": "等待机械设备与代表股独立放量，不以AI修复替代验证。 补齐涨停/封板数量、成交放大和尾盘承接证据。 至少2-3只核心股强于板块ETF或指数。 数据质量恢复或二次行情源确认前，不升级为可用机会。"
+      "upgrade_priority": "优先验证",
+      "upgrade_condition": "先看绿的谐波回落时能否守住开盘价286.82元，再看埃斯顿和步科股份能否继续跟涨。 数据质量恢复或二次行情源确认前，不升级为可用机会。"
     }
   ],
   "risks": [
@@ -489,13 +186,12 @@
       "title": "数据质量降级",
       "type": "data_quality",
       "trigger_reason": "风控兜底触发：市场宽度、数据质量或回撤条件触发风险优先。",
-      "conclusion": "共 7 条检查提示，其中 6 条需处理、1 条背景记录（2 个价格/行情复核，3 个信号复核，2 个背景复核）。",
+      "conclusion": "共 5 条检查提示，其中 3 条需处理、2 条背景记录（2 个价格/行情复核，3 个背景复核）。",
       "confidence": "high",
       "evidence": [
         "资料适用日期不是当前交易日：2026-11-30",
-        "资料适用日期不是当前交易日：2026-12-04",
-        "alerts[0] 候选异动未达到最低短周期价格、方向占比和成交门槛，不得作为当前候选展示",
-        "alerts[1] 候选异动未达到最低短周期价格、方向占比和成交门槛，不得作为当前候选展示"
+        "资料适用日期不是当前交易日：2026-12-14",
+        "资料适用日期不是当前交易日：2026-12-11"
       ],
       "source_files": [
         "quality-report.json",
@@ -512,7 +208,7 @@
       "quality_flags": [],
       "tone": "risk",
       "discovery_type": "risk_guardrail",
-      "evidence_score": 90,
+      "evidence_score": 88,
       "missing_evidence": [],
       "next_action": "污染 alert 修复前，盘中异动信号必须降权；观察池个股涨跌幅以已审计源为准。",
       "observation_source": "系统风控扫描",
@@ -529,200 +225,39 @@
       ]
     },
     {
-      "title": "AI数据中心硬件",
+      "title": "光模块",
       "type": "theme",
-      "trigger_reason": "专题观察触发：既有专题出现新的量价证据或代表股变化。",
-      "conclusion": "高开缩量或盘中冲高回落。",
+      "trigger_reason": "主动盘面扫描触发：涨跌停、炸板、尾盘承接或板块扩散出现可验证变化。",
+      "conclusion": "若只有一只反弹，跟涨力度仍不足。",
       "confidence": "high",
       "evidence": [
-        "12月5日 NVDA -7.81%、AMD -8.01%、AVGO -7.82%（Longbridge）。"
+        "新易盛",
+        "中际旭创",
+        "新易盛 -0.91%、中际旭创 -2.13%"
       ],
       "source_files": [
-        "topics.json"
+        "intraday.json"
       ],
       "watch_next": [
-        "服务器、PCB、液冷需从低开承接转为同步放量才观察。"
+        "先看两只股票能否一起收复昨收。"
       ],
-      "invalidation": "AI数据中心硬件风险信号收敛、核心股重新放量承接，则风险降级。",
-      "tags": [
-        "科技硬件链",
-        "风控"
-      ],
-      "quality_flags": [],
-      "tone": "risk",
-      "discovery_type": "topic_watch_scan",
-      "evidence_score": 67,
-      "missing_evidence": [
-        "缺少代表股验证"
-      ],
-      "next_action": "服务器、PCB、液冷需从低开承接转为同步放量才观察。",
-      "observation_source": "专题继承",
-      "independent_observation": false,
-      "signal_score": 79,
-      "signal_grade": "B",
-      "use_action": "等待确认",
-      "use_reasons": [
-        "有可核验证据",
-        "有下一步验证",
-        "有证伪条件",
-        "有来源文件",
-        "有证据缺口"
-      ]
-    },
-    {
-      "title": "光模块/高速互联",
-      "type": "theme",
-      "trigger_reason": "专题观察触发：既有专题出现新的量价证据或代表股变化。",
-      "conclusion": "高位拥挤与单点拉升。",
-      "confidence": "high",
-      "evidence": [
-        "MRVL -5.91%（12月5日 Longbridge）。"
-      ],
-      "source_files": [
-        "topics.json"
-      ],
-      "watch_next": [
-        "中际旭创、新易盛、天孚通信需与交换机/PCB同步转强。"
-      ],
-      "invalidation": "光模块/高速互联风险信号收敛、核心股重新放量承接，则风险降级。",
-      "tags": [
-        "科技硬件链",
-        "风控"
-      ],
-      "quality_flags": [],
-      "tone": "risk",
-      "discovery_type": "topic_watch_scan",
-      "evidence_score": 67,
-      "missing_evidence": [
-        "缺少代表股验证"
-      ],
-      "next_action": "中际旭创、新易盛、天孚通信需与交换机/PCB同步转强。",
-      "observation_source": "专题继承",
-      "independent_observation": false,
-      "signal_score": 79,
-      "signal_grade": "B",
-      "use_action": "等待确认",
-      "use_reasons": [
-        "有可核验证据",
-        "有下一步验证",
-        "有证伪条件",
-        "有来源文件",
-        "有证据缺口"
-      ]
-    },
-    {
-      "title": "AI内存与存储",
-      "type": "theme",
-      "trigger_reason": "专题观察触发：既有专题出现新的量价证据或代表股变化。",
-      "conclusion": "海外存储继续走弱时的补跌。",
-      "confidence": "high",
-      "evidence": [
-        "MU -4.47%；三星电子早盘-2.22%、SK海力士-3.03%。"
-      ],
-      "source_files": [
-        "topics.json"
-      ],
-      "watch_next": [
-        "仅在存储代表股低开承接、放量修复时观察。"
-      ],
-      "invalidation": "AI内存与存储风险信号收敛、核心股重新放量承接，则风险降级。",
-      "tags": [
-        "科技硬件链",
-        "风控"
-      ],
-      "quality_flags": [],
-      "tone": "risk",
-      "discovery_type": "topic_watch_scan",
-      "evidence_score": 67,
-      "missing_evidence": [
-        "缺少代表股验证"
-      ],
-      "next_action": "仅在存储代表股低开承接、放量修复时观察。",
-      "observation_source": "专题继承",
-      "independent_observation": false,
-      "signal_score": 79,
-      "signal_grade": "B",
-      "use_action": "等待确认",
-      "use_reasons": [
-        "有可核验证据",
-        "有下一步验证",
-        "有证伪条件",
-        "有来源文件",
-        "有证据缺口"
-      ]
-    },
-    {
-      "title": "半导体设备材料",
-      "type": "theme",
-      "trigger_reason": "专题观察触发：既有专题出现新的量价证据或代表股变化。",
-      "conclusion": "港股冲高回落或A股无量。",
-      "confidence": "high",
-      "evidence": [
-        "中芯+2.85%、华虹+3.55%（12月7日11:03 Longbridge盘中）。"
-      ],
-      "source_files": [
-        "topics.json"
-      ],
-      "watch_next": [
-        "中芯、华虹强度须由A股设备材料代表股放量确认。"
-      ],
-      "invalidation": "半导体设备材料风险信号收敛、核心股重新放量承接，则风险降级。",
+      "invalidation": "光模块风险信号收敛、核心股重新放量承接，则风险降级。",
       "tags": [
         "科技硬件链"
       ],
       "quality_flags": [],
       "tone": "risk",
-      "discovery_type": "topic_watch_scan",
-      "evidence_score": 67,
+      "discovery_type": "active_market_scan",
+      "evidence_score": 81,
       "missing_evidence": [
         "缺少代表股验证"
       ],
-      "next_action": "中芯、华虹强度须由A股设备材料代表股放量确认。",
-      "observation_source": "专题继承",
-      "independent_observation": false,
-      "signal_score": 79,
-      "signal_grade": "B",
-      "use_action": "等待确认",
-      "use_reasons": [
-        "有可核验证据",
-        "有下一步验证",
-        "有证伪条件",
-        "有来源文件",
-        "有证据缺口"
-      ]
-    },
-    {
-      "title": "消费电子/端侧AI",
-      "type": "theme",
-      "trigger_reason": "专题观察触发：既有专题出现新的量价证据或代表股变化。",
-      "conclusion": "AI硬件风险传导。",
-      "confidence": "high",
-      "evidence": [
-        "小米+0.58%（12月7日11:03 Longbridge盘中）。"
-      ],
-      "source_files": [
-        "topics.json"
-      ],
-      "watch_next": [
-        "仅看低位放量修复，不将小米平稳外推为端侧主线。"
-      ],
-      "invalidation": "消费电子/端侧AI风险信号收敛、核心股重新放量承接，则风险降级。",
-      "tags": [
-        "风控"
-      ],
-      "quality_flags": [],
-      "tone": "risk",
-      "discovery_type": "topic_watch_scan",
-      "evidence_score": 67,
-      "missing_evidence": [
-        "缺少代表股验证"
-      ],
-      "next_action": "仅看低位放量修复，不将小米平稳外推为端侧主线。",
-      "observation_source": "专题继承",
-      "independent_observation": false,
-      "signal_score": 79,
-      "signal_grade": "B",
-      "use_action": "等待确认",
+      "next_action": "先看两只股票能否一起收复昨收。",
+      "observation_source": "主动盘面扫描",
+      "independent_observation": true,
+      "signal_score": 98,
+      "signal_grade": "A",
+      "use_action": "可跟踪",
       "use_reasons": [
         "有可核验证据",
         "有下一步验证",
@@ -734,17 +269,21 @@
     {
       "title": "机器人/工业自动化",
       "type": "theme",
-      "trigger_reason": "专题观察触发：既有重点方向出现状态更新，需等待盘口量化验证。",
-      "conclusion": "科技主线分流和高位波动。",
+      "trigger_reason": "专题观察触发：既有专题出现新的量价证据或代表股变化。",
+      "conclusion": "减速器和自动化设备股一起反弹，不等于下游订单已经增加。",
       "confidence": "high",
       "evidence": [
-        "本轮无新增可核验订单或产品公告。"
+        "12月14日收盘，步科股份跌1.08%、绿的谐波跌2.48%，弱于当日多数股票。绿的谐波官网列有机器人用谐波减速器；要判断需求是否好转，还要看后续订单和交付。",
+        "2026-12-15T10:42:30+08:00 腾讯财经 埃斯顿 +1.27%",
+        "2026-12-15T10:42:28+08:00 腾讯财经 步科股份 +2.51%",
+        "2026-12-15T10:42:31+08:00 腾讯财经 绿的谐波 +3.98%",
+        "https://www.leaderdrive.com/"
       ],
       "source_files": [
         "topics.json"
       ],
       "watch_next": [
-        "等待机械设备与代表股独立放量，不以AI修复替代验证。"
+        "先看绿的谐波回落时能否守住开盘价286.82元，再看埃斯顿和步科股份能否继续跟涨。"
       ],
       "invalidation": "机器人/工业自动化风险信号收敛、核心股重新放量承接，则风险降级。",
       "tags": [
@@ -754,19 +293,142 @@
       "quality_flags": [],
       "tone": "risk",
       "discovery_type": "topic_watch_scan",
-      "evidence_score": 40,
-      "missing_evidence": [
-        "缺少量化盘口证据",
-        "缺少代表股验证"
-      ],
-      "next_action": "等待机械设备与代表股独立放量，不以AI修复替代验证。",
+      "evidence_score": 100,
+      "missing_evidence": [],
+      "next_action": "先看绿的谐波回落时能否守住开盘价286.82元，再看埃斯顿和步科股份能否继续跟涨。",
       "observation_source": "专题继承",
       "independent_observation": false,
-      "signal_score": 74,
-      "signal_grade": "B",
-      "use_action": "等待确认",
+      "signal_score": 100,
+      "signal_grade": "A",
+      "use_action": "可跟踪",
       "use_reasons": [
         "有可核验证据",
+        "有下一步验证",
+        "有证伪条件",
+        "有来源文件",
+        "证据链较完整"
+      ]
+    },
+    {
+      "title": "创新药/CRO",
+      "type": "theme",
+      "trigger_reason": "专题观察触发：既有专题出现新的量价证据或代表股变化。",
+      "conclusion": "市场整体偏弱，不能仅凭股价下跌判断药品销售或研发出了问题。",
+      "confidence": "high",
+      "evidence": [
+        "12月14日收盘，科伦药业涨0.18%、普洛药业涨1.97%、恒瑞医药涨0.51%，当时全市场有3743只股票上涨。恒瑞官网披露创新药研发进展，但单个品种进展不能证明整个医药板块盈利改善。",
+        "2026-12-15T10:42:30+08:00 腾讯财经 科伦药业 -1.92%",
+        "2026-12-15T10:42:30+08:00 腾讯财经 普洛药业 -0.20%",
+        "2026-12-15T10:42:29+08:00 腾讯财经 恒瑞医药 -0.63%",
+        "2026-12-15T10:42:30+08:00 腾讯财经 创新药ETF广发 -0.84%"
+      ],
+      "source_files": [
+        "topics.json"
+      ],
+      "watch_next": [
+        "先看恒瑞医药能否回到昨收48.90元以上，再看科伦药业或普洛药业能否跟着翻红。"
+      ],
+      "invalidation": "创新药/CRO风险信号收敛、核心股重新放量承接，则风险降级。",
+      "tags": [
+        "创新药/CRO"
+      ],
+      "quality_flags": [],
+      "tone": "risk",
+      "discovery_type": "topic_watch_scan",
+      "evidence_score": 100,
+      "missing_evidence": [],
+      "next_action": "先看恒瑞医药能否回到昨收48.90元以上，再看科伦药业或普洛药业能否跟着翻红。",
+      "observation_source": "专题继承",
+      "independent_observation": false,
+      "signal_score": 100,
+      "signal_grade": "A",
+      "use_action": "可跟踪",
+      "use_reasons": [
+        "有可核验证据",
+        "有下一步验证",
+        "有证伪条件",
+        "有来源文件",
+        "证据链较完整"
+      ]
+    },
+    {
+      "title": "主线变化：科技硬件链",
+      "type": "theme_shift",
+      "trigger_reason": "主线变化扫描触发：升温/降温/抱团/风险状态出现边际变化。",
+      "conclusion": "科技硬件链 边际降温，反抽先按观察处理。",
+      "confidence": "medium",
+      "evidence": [
+        "埃斯顿 +1.27%",
+        "步科股份 +2.51%",
+        "绿的谐波 +3.98%",
+        "埃斯顿 +1.27%、步科股份 +2.51%、绿的谐波 +3.98%",
+        "减速器和自动化设备股一起反弹，不等于下游订单已经增加。"
+      ],
+      "source_files": [
+        "intraday.json",
+        "topics.json"
+      ],
+      "watch_next": [
+        "先看绿的谐波回落时能否守住开盘价286.82元，再看埃斯顿和步科股份能否继续跟涨。",
+        "先看两只股票能否一起收复昨收。"
+      ],
+      "invalidation": "风险信号收敛、后排扩散恢复且核心股放量承接。",
+      "tags": [],
+      "quality_flags": [],
+      "tone": "risk",
+      "discovery_type": "theme_shift_scan",
+      "evidence_score": 100,
+      "missing_evidence": [],
+      "next_action": "先看绿的谐波回落时能否守住开盘价286.82元，再看埃斯顿和步科股份能否继续跟涨。",
+      "observation_source": "主线变化扫描",
+      "independent_observation": true,
+      "signal_score": 98,
+      "signal_grade": "A",
+      "use_action": "可跟踪",
+      "use_reasons": [
+        "有可核验证据",
+        "有下一步验证",
+        "有证伪条件",
+        "有来源文件",
+        "证据链较完整"
+      ]
+    }
+  ],
+  "verifications": [
+    {
+      "title": "盘中追踪：机器人/工业自动化",
+      "type": "opportunity_watch",
+      "trigger_reason": "盘前/晚间注意点已转为盘中追踪清单，等待实时行情触发。",
+      "conclusion": "等待代表股最新行情，暂不列为优先机会。",
+      "confidence": "low",
+      "evidence": [],
+      "source_files": [
+        "opportunity-watch.json"
+      ],
+      "watch_next": [
+        "先看代表股能否持续走强，再看同板块是否有更多股票跟涨。",
+        "成交同步增加、板块涨势持续后，再看正式异动提示；短线急拉不算确认。"
+      ],
+      "invalidation": "核心股高开低走或冲高回落",
+      "tags": [
+        "机器人/工业自动化",
+        "风控"
+      ],
+      "quality_flags": [],
+      "tone": "neutral",
+      "discovery_type": "premarket_watch_queue",
+      "evidence_score": 28,
+      "missing_evidence": [
+        "缺少可核验证据"
+      ],
+      "next_action": "先看代表股能否持续走强，再看同板块是否有更多股票跟涨。",
+      "observation_source": "数据派生",
+      "independent_observation": false,
+      "signal_score": 47,
+      "signal_grade": "D",
+      "use_action": "仅复核",
+      "use_reasons": [
+        "缺少证据",
         "有下一步验证",
         "有证伪条件",
         "有来源文件",
@@ -774,66 +436,147 @@
       ]
     },
     {
-      "title": "智能驾驶",
-      "type": "theme",
-      "trigger_reason": "专题观察触发：既有专题出现新的量价证据或代表股变化。",
-      "conclusion": "海外科技压力和整车冲高回落。",
-      "confidence": "high",
-      "evidence": [
-        "TSLA -3.32%（12月5日 Longbridge）。"
-      ],
+      "title": "盘中追踪：创新药/CRO",
+      "type": "opportunity_watch",
+      "trigger_reason": "盘前/晚间注意点已转为盘中追踪清单，等待实时行情触发。",
+      "conclusion": "等待代表股最新行情，暂不列为优先机会。",
+      "confidence": "low",
+      "evidence": [],
       "source_files": [
-        "topics.json"
+        "opportunity-watch.json"
       ],
       "watch_next": [
-        "整车、域控、激光雷达同步放量才观察。"
+        "先看代表股能否持续走强，再看同板块是否有更多股票跟涨。",
+        "成交同步增加、板块涨势持续后，再看正式异动提示；短线急拉不算确认。"
       ],
-      "invalidation": "智能驾驶风险信号收敛、核心股重新放量承接，则风险降级。",
-      "tags": [],
+      "invalidation": "核心股高开低走或冲高回落",
+      "tags": [
+        "创新药/CRO",
+        "风控"
+      ],
       "quality_flags": [],
-      "tone": "risk",
-      "discovery_type": "topic_watch_scan",
-      "evidence_score": 67,
+      "tone": "neutral",
+      "discovery_type": "premarket_watch_queue",
+      "evidence_score": 28,
       "missing_evidence": [
-        "缺少代表股验证"
+        "缺少可核验证据"
       ],
-      "next_action": "整车、域控、激光雷达同步放量才观察。",
-      "observation_source": "专题继承",
+      "next_action": "先看代表股能否持续走强，再看同板块是否有更多股票跟涨。",
+      "observation_source": "数据派生",
       "independent_observation": false,
-      "signal_score": 79,
+      "signal_score": 47,
+      "signal_grade": "D",
+      "use_action": "仅复核",
+      "use_reasons": [
+        "缺少证据",
+        "有下一步验证",
+        "有证伪条件",
+        "有来源文件",
+        "有证据缺口"
+      ]
+    },
+    {
+      "title": "盘中追踪：存储/HBM",
+      "type": "opportunity_watch",
+      "trigger_reason": "盘前/晚间注意点已转为盘中追踪清单，等待实时行情触发。",
+      "conclusion": "等待代表股最新行情，暂不列为优先机会。",
+      "confidence": "low",
+      "evidence": [
+        "澜起科技（688008）+0.24%，10:41:19，腾讯财经HTTP"
+      ],
+      "source_files": [
+        "opportunity-watch.json"
+      ],
+      "watch_next": [
+        "先看代表股能否持续走强，再看同板块是否有更多股票跟涨。",
+        "成交同步增加、板块涨势持续后，再看正式异动提示；短线急拉不算确认。"
+      ],
+      "invalidation": "核心股高开低走或冲高回落",
+      "tags": [
+        "科技硬件链",
+        "风控"
+      ],
+      "quality_flags": [],
+      "tone": "neutral",
+      "discovery_type": "premarket_watch_queue",
+      "evidence_score": 74,
+      "missing_evidence": [],
+      "next_action": "先看代表股能否持续走强，再看同板块是否有更多股票跟涨。",
+      "observation_source": "数据派生",
+      "independent_observation": false,
+      "signal_score": 71,
       "signal_grade": "B",
       "use_action": "等待确认",
       "use_reasons": [
         "有可核验证据",
         "有下一步验证",
         "有证伪条件",
+        "有来源文件"
+      ]
+    },
+    {
+      "title": "盘中追踪：AI算力",
+      "type": "opportunity_watch",
+      "trigger_reason": "盘前/晚间注意点已转为盘中追踪清单，等待实时行情触发。",
+      "conclusion": "等待代表股最新行情，暂不列为优先机会。",
+      "confidence": "low",
+      "evidence": [],
+      "source_files": [
+        "opportunity-watch.json"
+      ],
+      "watch_next": [
+        "先看代表股能否持续走强，再看同板块是否有更多股票跟涨。",
+        "成交同步增加、板块涨势持续后，再看正式异动提示；短线急拉不算确认。"
+      ],
+      "invalidation": "核心股高开低走或冲高回落",
+      "tags": [
+        "科技硬件链",
+        "风控"
+      ],
+      "quality_flags": [],
+      "tone": "neutral",
+      "discovery_type": "premarket_watch_queue",
+      "evidence_score": 28,
+      "missing_evidence": [
+        "缺少可核验证据"
+      ],
+      "next_action": "先看代表股能否持续走强，再看同板块是否有更多股票跟涨。",
+      "observation_source": "数据派生",
+      "independent_observation": false,
+      "signal_score": 47,
+      "signal_grade": "D",
+      "use_action": "仅复核",
+      "use_reasons": [
+        "缺少证据",
+        "有下一步验证",
+        "有证伪条件",
         "有来源文件",
         "有证据缺口"
       ]
-    }
-  ],
-  "verifications": [
+    },
     {
-      "title": "验证条件",
+      "title": "机器人/工业自动化验证",
       "type": "verification",
       "trigger_reason": "验证队列触发：前序结论需要用下一交易窗口确认或证伪。",
-      "conclusion": "等待指数、市场涨跌家数与代表股方向一致。",
+      "conclusion": "先看下跌家数能否减少，再看机器人代表股回落后能否继续走强。",
       "confidence": "actionable",
       "evidence": [],
       "source_files": [
         "intraday.json"
       ],
       "watch_next": [
-        "等待指数、市场涨跌家数与代表股方向一致。"
+        "先看下跌家数能否减少，再看机器人代表股回落后能否继续走强。"
       ],
       "invalidation": "条件不出现或反向出现，即撤销对应方向判断。",
-      "tags": [],
+      "tags": [
+        "机器人/工业自动化"
+      ],
       "quality_flags": [],
-      "tone": "neutral",
+      "tone": "risk",
       "discovery_type": "verification_queue",
       "evidence_score": 35,
       "missing_evidence": [],
-      "next_action": "等待指数、市场涨跌家数与代表股方向一致。",
+      "next_action": "先看下跌家数能否减少，再看机器人代表股回落后能否继续走强。",
       "observation_source": "验证队列",
       "independent_observation": true,
       "signal_score": 60,
@@ -850,25 +593,58 @@
       "title": "科技硬件链验证",
       "type": "verification",
       "trigger_reason": "验证队列触发：前序结论需要用下一交易窗口确认或证伪。",
-      "conclusion": "服务器、PCB、液冷需从低开承接转为同步放量才观察。",
+      "conclusion": "中际旭创和新易盛未同步翻红前，不把光模块当作领涨方向。",
       "confidence": "actionable",
       "evidence": [],
       "source_files": [
-        "theme-shifts.json"
+        "intraday.json"
       ],
       "watch_next": [
-        "服务器、PCB、液冷需从低开承接转为同步放量才观察。"
+        "中际旭创和新易盛未同步翻红前，不把光模块当作领涨方向。"
       ],
       "invalidation": "条件不出现或反向出现，即撤销对应方向判断。",
       "tags": [
         "科技硬件链"
       ],
       "quality_flags": [],
-      "tone": "risk",
+      "tone": "neutral",
       "discovery_type": "verification_queue",
       "evidence_score": 35,
       "missing_evidence": [],
-      "next_action": "服务器、PCB、液冷需从低开承接转为同步放量才观察。",
+      "next_action": "中际旭创和新易盛未同步翻红前，不把光模块当作领涨方向。",
+      "observation_source": "验证队列",
+      "independent_observation": true,
+      "signal_score": 60,
+      "signal_grade": "B",
+      "use_action": "等待确认",
+      "use_reasons": [
+        "缺少证据",
+        "有下一步验证",
+        "有证伪条件",
+        "有来源文件"
+      ]
+    },
+    {
+      "title": "验证条件",
+      "type": "verification",
+      "trigger_reason": "验证队列触发：前序结论需要用下一交易窗口确认或证伪。",
+      "conclusion": "先看两只股票能否一起收复昨收。",
+      "confidence": "actionable",
+      "evidence": [],
+      "source_files": [
+        "theme-shifts.json"
+      ],
+      "watch_next": [
+        "先看两只股票能否一起收复昨收。"
+      ],
+      "invalidation": "条件不出现或反向出现，即撤销对应方向判断。",
+      "tags": [],
+      "quality_flags": [],
+      "tone": "neutral",
+      "discovery_type": "verification_queue",
+      "evidence_score": 35,
+      "missing_evidence": [],
+      "next_action": "先看两只股票能否一起收复昨收。",
       "observation_source": "验证队列",
       "independent_observation": true,
       "signal_score": 60,
@@ -884,59 +660,33 @@
   ],
   "conflicts": [
     {
-      "theme": "智能驾驶",
-      "sections": [
-        "opportunities",
-        "risks"
-      ],
-      "verdict": "风险优先，只做验证",
-      "severity": "risk_first",
-      "action": "先按风险栏处理；只有风险收敛、核心股承接和数据质量恢复后，才允许从验证栏升级。",
-      "evidence": [
-        "机会：D级/仅复核，智能驾驶 有升温迹象，但仍需量价和后排扩散验证。",
-        "风险：B级/等待确认，海外科技压力和整车冲高回落。"
-      ]
-    },
-    {
-      "theme": "半导体设备材料",
-      "sections": [
-        "opportunities",
-        "risks"
-      ],
-      "verdict": "风险优先，只做验证",
-      "severity": "risk_first",
-      "action": "先按风险栏处理；只有风险收敛、核心股承接和数据质量恢复后，才允许从验证栏升级。",
-      "evidence": [
-        "机会：D级/仅复核，中芯+2.85%、华虹+3.55%（12月7日11:03 Longbridge盘中）。",
-        "风险：B级/等待确认，港股冲高回落或A股无量。"
-      ]
-    },
-    {
-      "theme": "消费电子/端侧AI",
-      "sections": [
-        "opportunities",
-        "risks"
-      ],
-      "verdict": "风险优先，只做验证",
-      "severity": "risk_first",
-      "action": "先按风险栏处理；只有风险收敛、核心股承接和数据质量恢复后，才允许从验证栏升级。",
-      "evidence": [
-        "机会：D级/仅复核，小米+0.58%（12月7日11:03 Longbridge盘中）。",
-        "风险：B级/等待确认，AI硬件风险传导。"
-      ]
-    },
-    {
       "theme": "机器人/工业自动化",
       "sections": [
         "opportunities",
-        "risks"
+        "risks",
+        "verifications"
       ],
       "verdict": "风险优先，只做验证",
       "severity": "risk_first",
       "action": "先按风险栏处理；只有风险收敛、核心股承接和数据质量恢复后，才允许从验证栏升级。",
       "evidence": [
-        "机会：D级/仅复核，本轮无新增可核验订单或产品公告。",
-        "风险：B级/等待确认，科技主线分流和高位波动。"
+        "机会：C级/降权观察，埃斯顿 +1.27%、步科股份 +2.51%、绿的谐波 +3.98%",
+        "风险：A级/可跟踪，减速器和自动化设备股一起反弹，不等于下游订单已经增加。",
+        "验证：B级/等待确认，先看下跌家数能否减少，再看机器人代表股回落后能否继续走强。"
+      ]
+    },
+    {
+      "theme": "科技硬件链",
+      "sections": [
+        "risks",
+        "verifications"
+      ],
+      "verdict": "风险优先，只做验证",
+      "severity": "risk_first",
+      "action": "先按风险栏处理；只有风险收敛、核心股承接和数据质量恢复后，才允许从验证栏升级。",
+      "evidence": [
+        "风险：A级/可跟踪，科技硬件链 边际降温，反抽先按观察处理。",
+        "验证：B级/等待确认，中际旭创和新易盛未同步翻红前，不把光模块当作领涨方向。"
       ]
     }
   ],

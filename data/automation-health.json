@@ -1,12 +1,12 @@
 {
-  "timestamp": "2026-12-07T15:06:16+08:00",
-  "current_signal_date": "2026-12-07",
-  "target_trade_date": "2026-12-07",
-  "overall_status": "degraded",
-  "summary": "2 个自动化产出异常：盘中全景、午盘分析。",
+  "timestamp": "2026-12-15T10:44:08+08:00",
+  "current_signal_date": "2026-12-15",
+  "target_trade_date": "2026-12-15",
+  "overall_status": "waiting",
+  "summary": "4 个自动化尚未到产出窗口：午盘分析、盘后复盘、晚间舆情、专题跟踪。",
   "counts": {
-    "ok": 1,
-    "late": 2,
+    "ok": 3,
+    "late": 0,
     "missing": 0,
     "invalidated": 0,
     "waiting": 4
@@ -17,8 +17,8 @@
       "label": "盘前简报",
       "file": "data/premarket.json",
       "due": "08:30",
-      "deadline": "2026-12-07T08:35:00+08:00",
-      "timestamp": "2026-12-07T11:06:44+08:00",
+      "deadline": "2026-12-15T08:35:00+08:00",
+      "timestamp": "2026-12-15T09:07:19+08:00",
       "status": "ok",
       "data_status": "check_source_quality",
       "blocking": false,
@@ -32,8 +32,8 @@
       "related_sources": [],
       "analysis_coverage": {
         "status": "ready",
-        "timestamp": "2026-12-07T11:06:44+08:00",
-        "required_at": "2026-12-07T08:30:00+08:00",
+        "timestamp": "2026-12-15T09:07:19+08:00",
+        "required_at": "2026-12-15T08:30:00+08:00",
         "reason": ""
       }
     },
@@ -42,33 +42,31 @@
       "label": "盘中全景",
       "file": "data/intraday.json",
       "due": "15:05",
-      "deadline": "2026-12-07T15:05:00+08:00",
-      "timestamp": "2026-12-07T09:25:02+08:00",
-      "status": "late",
-      "data_status": "unavailable",
+      "deadline": "2026-12-15T10:35:00+08:00",
+      "timestamp": "2026-12-15T10:43:41+08:00",
+      "status": "ok",
+      "data_status": "check_source_quality",
       "blocking": false,
-      "action": "等待当前检查点数据",
-      "reason": "仅有行情事实快照，尚无本检查点分析",
-      "failure_type": "missing_intraday_checkpoint",
-      "diagnosis": "仅有行情事实快照，尚无本检查点分析",
+      "action": "正常使用",
+      "reason": "当日产出已到位",
+      "failure_type": "none",
+      "diagnosis": "产出正常，未发现自动化层异常。",
       "next_actions": [
-        "分别检查行情与分析覆盖；收盘行情必须来自当日15:00及之后的真实报价。",
-        "行情恢复只补事实，保留原分析时间，不补造错过的15:00分析。",
-        "缺失分析需在Mac核验仓库外的研究任务与Codex调度；不能由补采成功视为恢复。"
+        "正常读取；仍需结合数据质量卡判断是否降权。"
       ],
       "related_sources": [],
       "analysis_coverage": {
-        "status": "missing",
-        "timestamp": "2026-12-07T09:25:02+08:00",
-        "required_at": "2026-12-07T15:00:00+08:00",
-        "reason": "仅有行情事实快照，尚无本检查点分析"
+        "status": "ready",
+        "timestamp": "2026-12-15T10:43:41+08:00",
+        "required_at": "2026-12-15T10:30:00+08:00",
+        "reason": ""
       },
       "recovery_scope": "quotes_only",
       "analysis_producer": "external_codex_schedule_requires_mac_verification",
       "quote_coverage": {
         "status": "ready",
-        "timestamp": "2026-12-07T15:00:03+08:00",
-        "required_at": "2026-12-07T15:00:00+08:00",
+        "timestamp": "2026-12-15T10:41:15+08:00",
+        "required_at": "2026-12-15T10:25:00+08:00",
         "reason": ""
       }
     },
@@ -77,15 +75,15 @@
       "label": "盘中异动",
       "file": "data/alert.json",
       "due": "交易时段持续检查",
-      "timestamp": "2026-12-07T15:06:05+08:00",
-      "deadline": "2026-12-07T15:06:16+08:00",
-      "status": "waiting",
-      "data_status": "unavailable",
+      "timestamp": "2026-12-15T10:43:31+08:00",
+      "deadline": "2026-12-15T10:44:08+08:00",
+      "status": "ok",
+      "data_status": "check_source_quality",
       "blocking": false,
-      "action": "查看监控状态",
-      "reason": "当前不在连续交易时段，保留最近触发供回看",
-      "failure_type": "not_due",
-      "diagnosis": "当前不在连续交易时段，保留最近触发供回看",
+      "action": "查看最新触发",
+      "reason": "监控和行情检查正常；没有新异动不等于没有运行",
+      "failure_type": "none",
+      "diagnosis": "监控和行情检查正常；没有新异动不等于没有运行",
       "next_actions": [
         "继续检查最新行情与监控心跳；保留历史触发，不补造错过的信号。"
       ],
@@ -96,24 +94,23 @@
       "label": "午盘分析",
       "file": "data/midday.json",
       "due": "11:30",
-      "deadline": "2026-12-07T12:00:00+08:00",
+      "deadline": "2026-12-15T12:00:00+08:00",
       "timestamp": "2026-11-30T11:43:08+08:00",
-      "status": "late",
-      "data_status": "unavailable",
+      "status": "waiting",
+      "data_status": "check_source_quality",
       "blocking": false,
-      "action": "重跑该自动化",
-      "reason": "时间戳不是当前交易日：2026-11-30T11:43:08+08:00",
-      "failure_type": "stale_or_time_anomaly",
-      "diagnosis": "时间戳不是当前交易日：2026-11-30T11:43:08+08:00",
+      "action": "等待产出",
+      "reason": "计划 11:30 后产出",
+      "failure_type": "not_due",
+      "diagnosis": "计划 11:30 后产出",
       "next_actions": [
-        "核对文件 timestamp 是否由自动化真实写入。",
-        "重跑自动化，避免使用上一交易日或异常超前数据。"
+        "计划 11:30 产出；宽限内继续检查实际证据。"
       ],
       "related_sources": [],
       "analysis_coverage": {
         "status": "stale",
         "timestamp": "2026-11-30T11:43:08+08:00",
-        "required_at": "2026-12-07T11:30:00+08:00",
+        "required_at": "2026-12-15T11:30:00+08:00",
         "reason": "分析未覆盖应有检查点 11:30"
       }
     },
@@ -122,8 +119,8 @@
       "label": "盘后复盘",
       "file": "data/postmarket.json",
       "due": "15:10",
-      "deadline": "2026-12-07T15:20:00+08:00",
-      "timestamp": "2026-12-04T15:10:41+08:00",
+      "deadline": "2026-12-15T15:20:00+08:00",
+      "timestamp": "2026-12-14T15:10:25+08:00",
       "status": "waiting",
       "data_status": "check_source_quality",
       "blocking": false,
@@ -137,8 +134,8 @@
       "related_sources": [],
       "analysis_coverage": {
         "status": "stale",
-        "timestamp": "2026-12-04T15:10:41+08:00",
-        "required_at": "2026-12-07T15:10:00+08:00",
+        "timestamp": "2026-12-14T15:10:25+08:00",
+        "required_at": "2026-12-15T15:10:00+08:00",
         "reason": "分析未覆盖应有检查点 15:10"
       }
     },
@@ -147,8 +144,8 @@
       "label": "晚间舆情",
       "file": "data/evening-sentiment.json",
       "due": "20:00",
-      "deadline": "2026-12-07T21:30:00+08:00",
-      "timestamp": "2026-12-07T08:17:51+08:00",
+      "deadline": "2026-12-15T21:30:00+08:00",
+      "timestamp": "2026-12-14T21:33:22+08:00",
       "status": "waiting",
       "data_status": "check_source_quality",
       "blocking": false,
@@ -162,8 +159,8 @@
       "related_sources": [],
       "analysis_coverage": {
         "status": "stale",
-        "timestamp": "2026-12-07T08:17:51+08:00",
-        "required_at": "2026-12-07T20:00:00+08:00",
+        "timestamp": "2026-12-14T21:33:22+08:00",
+        "required_at": "2026-12-15T20:00:00+08:00",
         "reason": "分析未覆盖应有检查点 20:00"
       }
     },
@@ -172,8 +169,8 @@
       "label": "专题跟踪",
       "file": "data/topics.json",
       "due": "15:30",
-      "deadline": "2026-12-07T18:30:00+08:00",
-      "timestamp": "2026-12-07T11:03:43+08:00",
+      "deadline": "2026-12-15T18:30:00+08:00",
+      "timestamp": "2026-12-15T10:43:41+08:00",
       "status": "waiting",
       "data_status": "check_source_quality",
       "blocking": false,
@@ -191,69 +188,69 @@
         "status": "missing",
         "ready_count": 0,
         "total_count": 9,
-        "required_at": "2026-12-07T15:30:00+08:00",
+        "required_at": "2026-12-15T15:30:00+08:00",
         "reason": "专题研究未覆盖15:30检查点（0/9项）；代表股事实更新不替代研究",
         "items": [
           {
             "status": "stale",
             "timestamp": "2026-12-07T11:03:43+08:00",
-            "required_at": "2026-12-07T15:30:00+08:00",
+            "required_at": "2026-12-15T15:30:00+08:00",
             "reason": "专题研究未覆盖应有检查点 15:30",
             "name": "AI模型/AI应用"
           },
           {
             "status": "stale",
             "timestamp": "2026-12-07T11:03:43+08:00",
-            "required_at": "2026-12-07T15:30:00+08:00",
+            "required_at": "2026-12-15T15:30:00+08:00",
             "reason": "专题研究未覆盖应有检查点 15:30",
             "name": "AI数据中心硬件"
           },
           {
             "status": "stale",
             "timestamp": "2026-12-07T11:03:43+08:00",
-            "required_at": "2026-12-07T15:30:00+08:00",
+            "required_at": "2026-12-15T15:30:00+08:00",
             "reason": "专题研究未覆盖应有检查点 15:30",
             "name": "光模块/高速互联"
           },
           {
             "status": "stale",
             "timestamp": "2026-12-07T11:03:43+08:00",
-            "required_at": "2026-12-07T15:30:00+08:00",
+            "required_at": "2026-12-15T15:30:00+08:00",
             "reason": "专题研究未覆盖应有检查点 15:30",
             "name": "AI内存与存储"
           },
           {
             "status": "stale",
             "timestamp": "2026-12-07T11:03:43+08:00",
-            "required_at": "2026-12-07T15:30:00+08:00",
+            "required_at": "2026-12-15T15:30:00+08:00",
             "reason": "专题研究未覆盖应有检查点 15:30",
             "name": "半导体设备材料"
           },
           {
             "status": "stale",
             "timestamp": "2026-12-07T11:03:43+08:00",
-            "required_at": "2026-12-07T15:30:00+08:00",
+            "required_at": "2026-12-15T15:30:00+08:00",
             "reason": "专题研究未覆盖应有检查点 15:30",
             "name": "消费电子/端侧AI"
           },
           {
             "status": "stale",
-            "timestamp": "2026-12-07T11:03:43+08:00",
-            "required_at": "2026-12-07T15:30:00+08:00",
+            "timestamp": "2026-12-15T10:43:41+08:00",
+            "required_at": "2026-12-15T15:30:00+08:00",
             "reason": "专题研究未覆盖应有检查点 15:30",
             "name": "机器人/工业自动化"
           },
           {
             "status": "stale",
             "timestamp": "2026-12-07T11:03:43+08:00",
-            "required_at": "2026-12-07T15:30:00+08:00",
+            "required_at": "2026-12-15T15:30:00+08:00",
             "reason": "专题研究未覆盖应有检查点 15:30",
             "name": "智能驾驶"
           },
           {
             "status": "stale",
-            "timestamp": "2026-12-07T11:03:43+08:00",
-            "required_at": "2026-12-07T15:30:00+08:00",
+            "timestamp": "2026-12-15T10:43:41+08:00",
+            "required_at": "2026-12-15T15:30:00+08:00",
             "reason": "专题研究未覆盖应有检查点 15:30",
             "name": "医药修复链"
           }
@@ -267,15 +264,15 @@
         "items": [
           {
             "status": "missing",
-            "timestamp": "2026-12-04T15:10:40+08:00",
-            "required_at": "2026-12-07T15:00:00+08:00",
+            "timestamp": "2026-12-14T15:10:15+08:00",
+            "required_at": "2026-12-15T15:00:00+08:00",
             "reason": "尚无完整当日可验证收盘行情",
             "name": "机器人/工业自动化"
           },
           {
             "status": "missing",
-            "timestamp": "2026-12-04T15:10:35+08:00",
-            "required_at": "2026-12-07T15:00:00+08:00",
+            "timestamp": "2026-12-14T15:10:24+08:00",
+            "required_at": "2026-12-15T15:00:00+08:00",
             "reason": "尚无完整当日可验证收盘行情",
             "name": "医药修复链"
           }
@@ -289,28 +286,28 @@
     }
   ],
   "next_session_readiness": {
-    "target_trade_date": "2026-12-07",
-    "status": "overdue",
-    "summary": "2026-12-07 有 2 个产出已过窗口未更新。",
+    "target_trade_date": "2026-12-15",
+    "status": "pending",
+    "summary": "2026-12-15 开盘链路待产出：午盘分析 11:30。",
     "pending_count": 4,
-    "ready_count": 1,
-    "overdue_count": 2,
+    "ready_count": 3,
+    "overdue_count": 0,
     "items": [
       {
         "id": "premarket",
         "label": "盘前简报",
         "file": "data/premarket.json",
         "due": "08:30",
-        "deadline": "2026-12-07T08:35:00+08:00",
-        "timestamp": "2026-12-07T11:06:44+08:00",
-        "file_date": "2026-12-07",
+        "deadline": "2026-12-15T08:35:00+08:00",
+        "timestamp": "2026-12-15T09:07:19+08:00",
+        "file_date": "2026-12-15",
         "status": "ready",
         "action": "已产出",
         "reason": "目标交易日文件已更新",
         "analysis_coverage": {
           "status": "ready",
-          "timestamp": "2026-12-07T11:06:44+08:00",
-          "required_at": "2026-12-07T08:30:00+08:00",
+          "timestamp": "2026-12-15T09:07:19+08:00",
+          "required_at": "2026-12-15T08:30:00+08:00",
           "reason": ""
         }
       },
@@ -319,24 +316,24 @@
         "label": "盘中全景",
         "file": "data/intraday.json",
         "due": "15:05",
-        "deadline": "2026-12-07T15:05:00+08:00",
-        "timestamp": "2026-12-07T09:25:02+08:00",
-        "file_date": "2026-12-07",
-        "status": "overdue",
-        "action": "需要重跑",
-        "reason": "仅有行情事实快照，尚无本检查点分析",
+        "deadline": "2026-12-15T10:35:00+08:00",
+        "timestamp": "2026-12-15T10:43:41+08:00",
+        "file_date": "2026-12-15",
+        "status": "ready",
+        "action": "已产出",
+        "reason": "目标交易日文件已更新",
         "analysis_coverage": {
-          "status": "missing",
-          "timestamp": "2026-12-07T09:25:02+08:00",
-          "required_at": "2026-12-07T15:00:00+08:00",
-          "reason": "仅有行情事实快照，尚无本检查点分析"
+          "status": "ready",
+          "timestamp": "2026-12-15T10:43:41+08:00",
+          "required_at": "2026-12-15T10:30:00+08:00",
+          "reason": ""
         },
         "recovery_scope": "quotes_only",
         "analysis_producer": "external_codex_schedule_requires_mac_verification",
         "quote_coverage": {
           "status": "ready",
-          "timestamp": "2026-12-07T15:00:03+08:00",
-          "required_at": "2026-12-07T15:00:00+08:00",
+          "timestamp": "2026-12-15T10:41:15+08:00",
+          "required_at": "2026-12-15T10:25:00+08:00",
           "reason": ""
         }
       },
@@ -345,36 +342,36 @@
         "label": "盘中异动",
         "file": "data/alert.json",
         "due": "交易时段持续检查",
-        "timestamp": "2026-12-07T15:06:05+08:00",
-        "deadline": "2026-12-07T15:06:16+08:00",
-        "status": "pending",
-        "data_status": "unavailable",
+        "timestamp": "2026-12-15T10:43:31+08:00",
+        "deadline": "2026-12-15T10:44:08+08:00",
+        "status": "ready",
+        "data_status": "check_source_quality",
         "blocking": false,
-        "action": "查看监控状态",
-        "reason": "当前不在连续交易时段，保留最近触发供回看",
-        "failure_type": "not_due",
-        "diagnosis": "当前不在连续交易时段，保留最近触发供回看",
+        "action": "查看最新触发",
+        "reason": "监控和行情检查正常；没有新异动不等于没有运行",
+        "failure_type": "none",
+        "diagnosis": "监控和行情检查正常；没有新异动不等于没有运行",
         "next_actions": [
           "继续检查最新行情与监控心跳；保留历史触发，不补造错过的信号。"
         ],
         "related_sources": [],
-        "file_date": "2026-12-07"
+        "file_date": "2026-12-15"
       },
       {
         "id": "midday",
         "label": "午盘分析",
         "file": "data/midday.json",
         "due": "11:30",
-        "deadline": "2026-12-07T12:00:00+08:00",
+        "deadline": "2026-12-15T12:00:00+08:00",
         "timestamp": "2026-11-30T11:43:08+08:00",
         "file_date": "2026-11-30",
-        "status": "overdue",
-        "action": "需要重跑",
-        "reason": "分析未覆盖应有检查点 11:30",
+        "status": "pending",
+        "action": "等待产出",
+        "reason": "计划 11:30 后产出",
         "analysis_coverage": {
           "status": "stale",
           "timestamp": "2026-11-30T11:43:08+08:00",
-          "required_at": "2026-12-07T11:30:00+08:00",
+          "required_at": "2026-12-15T11:30:00+08:00",
           "reason": "分析未覆盖应有检查点 11:30"
         }
       },
@@ -383,16 +380,16 @@
         "label": "盘后复盘",
         "file": "data/postmarket.json",
         "due": "15:10",
-        "deadline": "2026-12-07T15:20:00+08:00",
-        "timestamp": "2026-12-04T15:10:41+08:00",
-        "file_date": "2026-12-04",
+        "deadline": "2026-12-15T15:20:00+08:00",
+        "timestamp": "2026-12-14T15:10:25+08:00",
+        "file_date": "2026-12-14",
         "status": "pending",
         "action": "等待产出",
         "reason": "计划 15:10 后产出",
         "analysis_coverage": {
           "status": "stale",
-          "timestamp": "2026-12-04T15:10:41+08:00",
-          "required_at": "2026-12-07T15:10:00+08:00",
+          "timestamp": "2026-12-14T15:10:25+08:00",
+          "required_at": "2026-12-15T15:10:00+08:00",
           "reason": "分析未覆盖应有检查点 15:10"
         }
       },
@@ -401,16 +398,16 @@
         "label": "晚间舆情",
         "file": "data/evening-sentiment.json",
         "due": "20:00",
-        "deadline": "2026-12-07T21:30:00+08:00",
-        "timestamp": "2026-12-07T08:17:51+08:00",
-        "file_date": "2026-12-07",
+        "deadline": "2026-12-15T21:30:00+08:00",
+        "timestamp": "2026-12-14T21:33:22+08:00",
+        "file_date": "2026-12-14",
         "status": "pending",
         "action": "等待产出",
         "reason": "计划 20:00 后产出",
         "analysis_coverage": {
           "status": "stale",
-          "timestamp": "2026-12-07T08:17:51+08:00",
-          "required_at": "2026-12-07T20:00:00+08:00",
+          "timestamp": "2026-12-14T21:33:22+08:00",
+          "required_at": "2026-12-15T20:00:00+08:00",
           "reason": "分析未覆盖应有检查点 20:00"
         }
       },
@@ -419,9 +416,9 @@
         "label": "专题跟踪",
         "file": "data/topics.json",
         "due": "15:30",
-        "deadline": "2026-12-07T18:30:00+08:00",
-        "timestamp": "2026-12-07T11:03:43+08:00",
-        "file_date": "2026-12-07",
+        "deadline": "2026-12-15T18:30:00+08:00",
+        "timestamp": "2026-12-15T10:43:41+08:00",
+        "file_date": "2026-12-15",
         "status": "pending",
         "action": "等待产出",
         "reason": "计划 15:30 后产出",
@@ -429,69 +426,69 @@
           "status": "missing",
           "ready_count": 0,
           "total_count": 9,
-          "required_at": "2026-12-07T15:30:00+08:00",
+          "required_at": "2026-12-15T15:30:00+08:00",
           "reason": "专题研究未覆盖15:30检查点（0/9项）；代表股事实更新不替代研究",
           "items": [
             {
               "status": "stale",
               "timestamp": "2026-12-07T11:03:43+08:00",
-              "required_at": "2026-12-07T15:30:00+08:00",
+              "required_at": "2026-12-15T15:30:00+08:00",
               "reason": "专题研究未覆盖应有检查点 15:30",
               "name": "AI模型/AI应用"
             },
             {
               "status": "stale",
               "timestamp": "2026-12-07T11:03:43+08:00",
-              "required_at": "2026-12-07T15:30:00+08:00",
+              "required_at": "2026-12-15T15:30:00+08:00",
               "reason": "专题研究未覆盖应有检查点 15:30",
               "name": "AI数据中心硬件"
             },
             {
               "status": "stale",
               "timestamp": "2026-12-07T11:03:43+08:00",
-              "required_at": "2026-12-07T15:30:00+08:00",
+              "required_at": "2026-12-15T15:30:00+08:00",
               "reason": "专题研究未覆盖应有检查点 15:30",
               "name": "光模块/高速互联"
             },
             {
               "status": "stale",
               "timestamp": "2026-12-07T11:03:43+08:00",
-              "required_at": "2026-12-07T15:30:00+08:00",
+              "required_at": "2026-12-15T15:30:00+08:00",
               "reason": "专题研究未覆盖应有检查点 15:30",
               "name": "AI内存与存储"
             },
             {
               "status": "stale",
               "timestamp": "2026-12-07T11:03:43+08:00",
-              "required_at": "2026-12-07T15:30:00+08:00",
+              "required_at": "2026-12-15T15:30:00+08:00",
               "reason": "专题研究未覆盖应有检查点 15:30",
               "name": "半导体设备材料"
             },
             {
               "status": "stale",
               "timestamp": "2026-12-07T11:03:43+08:00",
-              "required_at": "2026-12-07T15:30:00+08:00",
+              "required_at": "2026-12-15T15:30:00+08:00",
               "reason": "专题研究未覆盖应有检查点 15:30",
               "name": "消费电子/端侧AI"
             },
             {
               "status": "stale",
-              "timestamp": "2026-12-07T11:03:43+08:00",
-              "required_at": "2026-12-07T15:30:00+08:00",
+              "timestamp": "2026-12-15T10:43:41+08:00",
+              "required_at": "2026-12-15T15:30:00+08:00",
               "reason": "专题研究未覆盖应有检查点 15:30",
               "name": "机器人/工业自动化"
             },
             {
               "status": "stale",
               "timestamp": "2026-12-07T11:03:43+08:00",
-              "required_at": "2026-12-07T15:30:00+08:00",
+              "required_at": "2026-12-15T15:30:00+08:00",
               "reason": "专题研究未覆盖应有检查点 15:30",
               "name": "智能驾驶"
             },
             {
               "status": "stale",
-              "timestamp": "2026-12-07T11:03:43+08:00",
-              "required_at": "2026-12-07T15:30:00+08:00",
+              "timestamp": "2026-12-15T10:43:41+08:00",
+              "required_at": "2026-12-15T15:30:00+08:00",
               "reason": "专题研究未覆盖应有检查点 15:30",
               "name": "医药修复链"
             }
@@ -505,15 +502,15 @@
           "items": [
             {
               "status": "missing",
-              "timestamp": "2026-12-04T15:10:40+08:00",
-              "required_at": "2026-12-07T15:00:00+08:00",
+              "timestamp": "2026-12-14T15:10:15+08:00",
+              "required_at": "2026-12-15T15:00:00+08:00",
               "reason": "尚无完整当日可验证收盘行情",
               "name": "机器人/工业自动化"
             },
             {
               "status": "missing",
-              "timestamp": "2026-12-04T15:10:35+08:00",
-              "required_at": "2026-12-07T15:00:00+08:00",
+              "timestamp": "2026-12-14T15:10:24+08:00",
+              "required_at": "2026-12-15T15:00:00+08:00",
               "reason": "尚无完整当日可验证收盘行情",
               "name": "医药修复链"
             }
