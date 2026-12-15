@@ -118,10 +118,17 @@ def run_bridge(args: argparse.Namespace, now: datetime) -> dict[str, Any]:
     alerts = dedupe_alerts(alerts)[-MAX_ALERTS:]
     alerts = preserve_quote_verifications(alerts, previous)
     payload = live_payload(alerts, now)
+    progress = read_json(args.monitor_status.with_name("monitor.samples.json"))
+    notice = sample_notice(progress, now)
+    if notice:
+        payload["sample_notice"] = notice
+        if not alerts:
+            payload.update(source_status="monitor_warming", note=notice)
+    health["samples"] = progress
 
     if not should_refresh(previous, payload, now):
         result = {
-            "state": "监控正常" if alerts else "监控正常，暂无触发",
+            "state": notice or ("监控正常" if alerts else "监控正常，暂无触发"),
             "changed": False,
             "alert_count": len(alerts),
             "detail": "监控信号与页面数据一致",
@@ -134,14 +141,27 @@ def run_bridge(args: argparse.Namespace, now: datetime) -> dict[str, Any]:
     if changed:
         PENDING_PATH.touch()
     result = {
-        "state": "已接入盘中异动" if alerts else "监控正常，暂无触发",
+        "state": notice or ("已接入盘中异动" if alerts else "监控正常，暂无触发"),
         "changed": changed,
         "alert_count": len(alerts),
-        "detail": "短周期信号已转换为V1异动卡" if alerts else "监控有有效行情，但当前没有达到规则门槛的异动",
+        "detail": notice or ("短周期信号已转换为V1异动卡" if alerts else "监控有有效行情，但当前没有达到规则门槛的异动"),
         "recovery_attempted": recovery_attempted,
     }
     write_json(args.status_output, status_payload(now, result, health))
     return result
+
+
+def sample_notice(progress, now):
+    stamp = parse_datetime(progress.get("quote_at"))
+    if not stamp or not 0 <= (now - stamp.astimezone(TZ)).total_seconds() <= 180:
+        return "行情暂未更新，短线异动可能漏报。"
+    if not progress.get("speed_ready"):
+        return "正在收集最近3分钟的行情，暂时还看不出急涨急跌。"
+    if not progress.get("amount_ready"):
+        return "已能看到3分钟涨跌，是否放量还要再等几分钟。"
+    if progress["amount_ready"] < progress.get("themes", 0):
+        return "部分题材成交暂不可比，其他题材继续监测。"
+    return ""
 
 
 def should_run(calendar_path: Path, now: datetime) -> bool:
@@ -308,6 +328,9 @@ def convert_record(record: dict[str, Any]) -> Optional[dict[str, Any]]:
     rules = details.get("trigger_rules") if isinstance(details.get("trigger_rules"), list) else []
     reason = normalize_reason(record.get("body") or record.get("title") or "")
     audit = item_quote_audit(timestamp, leaders, board, alert_class)
+    sector_tick = (details.get("theme") or {}).get("board") if isinstance(details.get("theme"), dict) else None
+    if isinstance(sector_tick, dict):
+        audit["board_quote"] = {k: sector_tick.get(k) for k in ("board_code", "board_name", "timestamp", "source")}
     if kind.startswith("industry_strength"):
         # 这里是行业与个股的日内强弱核验，不得把日内涨跌幅伪装成 3 分钟急拉。
         audit["pct_field"] = "日内涨跌幅"
@@ -445,6 +468,8 @@ def representative_leaders(kind: str, details: dict[str, Any], side: str) -> lis
         speed = as_float(metrics.get("speed_pct"))
         amount_ratio = as_float(metrics.get("amount_ratio"))
         day_change = as_float(tick.get("change_pct"))
+        if speed is None and day_change is None:
+            continue
         score = as_float(row.get("score"))
         factors = []
         if speed is not None:
@@ -456,7 +481,8 @@ def representative_leaders(kind: str, details: dict[str, Any], side: str) -> lis
         leaders.append({
             "name": name,
             "code": str(tick.get("symbol") or ""),
-            "change_pct": round(speed or 0.0, 4),
+            "change_pct": round(speed if speed is not None else day_change, 4),
+            **({"metric_label": "日内"} if speed is None else {}),
             "quote_time": tick.get("timestamp"),
             "source": tick.get("source") or "本地盘中监控",
             "score": round(score, 2) if score is not None else None,
@@ -645,6 +671,8 @@ def unavailable_payload(now: datetime, reason: str, previous: Optional[dict[str,
 
 
 def should_refresh(previous: dict[str, Any], current: dict[str, Any], now: datetime) -> bool:
+    if previous.get("sample_notice") != current.get("sample_notice"):
+        return True
     if previous.get("source_status") != current.get("source_status"):
         return True
     previous_ids = [item.get("id") for item in previous.get("alerts") or [] if isinstance(item, dict)]

@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
+import urllib.request
 import re
 import subprocess
 import sys
@@ -10,7 +12,7 @@ from datetime import datetime, time, timedelta, timezone
 from pathlib import Path
 from typing import Any, Sequence
 
-from update_intraday_market import fetch_indices, fetch_industries, fetch_watchlist_quotes, latest_quote_time
+from update_intraday_market import INDEX_CODES, fetch_indices, fetch_industries, fetch_watchlist_quotes, latest_quote_time
 from premarket_external import refresh as refresh_external, HK, fetch_quotes, tencent_row
 from market_sentiment import sentiment_payload
 from intraday_structure import collect as collect_structure, apply_facts as apply_structure_facts, BREADTH_FIELDS, SHARED_BREADTH
@@ -694,6 +696,57 @@ def refresh_hk_close(root: Path, now: datetime) -> bool:
     return True
 
 
+def midday_index(code: str, day: str, payload: dict[str, Any]) -> dict[str, Any]:
+    raw = payload["data"][code]
+    series, quote = raw["data"], raw["qt"][code]
+    date_key = day.replace("-", "")
+    if (series["date"] != date_key or quote[2] != code[2:] or
+            not re.fullmatch(date_key + r"\d{6}", quote[30]) or quote[30][8:] < "113000"):
+        raise ValueError(f"{code} 不是当日午间行情")
+    rows = [line.split() for line in series["data"] if line.startswith("1130 ")]
+    if len(rows) != 1 or len(rows[0]) < 2:
+        raise ValueError(f"{code} 缺少唯一的11:30记录")
+    price, previous = float(rows[0][1]), float(quote[4])
+    if not all(math.isfinite(v) and v > 0 for v in (price, previous)):
+        raise ValueError(f"{code} 指数点位无效")
+    return {"code": code, "name": INDEX_CODES[code], "value": price, "prev_close": previous,
+            "change_pct": round((price / previous - 1) * 100, 2),
+            "quote_time": date_key + "113000", "source": "腾讯财经分时"}
+
+
+def ensure_midday(root: Path, now: datetime) -> bool:
+    # Only the 11:30 point, never the latest (possibly afternoon) price.
+    if not time(11, 31) <= now.time() < time(15, 10):
+        return False
+    path = root / "data/midday.json"
+    day = now.date().isoformat()
+    existing = read_json(path)
+    if current_payload(existing, day) or signal_date(existing.get("timestamp")) > day:
+        return False
+    indices = []
+    for code in INDEX_CODES:
+        url = "https://web.ifzq.gtimg.cn/appstock/app/minute/query?code=" + code
+        with urllib.request.urlopen(url, timeout=5) as response:
+            indices.append(midday_index(code, day, json.load(response)))
+    collected = datetime.now(TZ)
+    if collected.date() != now.date() or read_json(path) != existing:
+        return False
+    stamp = now_iso(collected)
+    strongest = max(indices, key=lambda x: x["change_pct"])
+    weakest = min(indices, key=lambda x: x["change_pct"])
+    summary = (f"11:30 收盘，五个指数中有 {sum(i['change_pct'] > 0 for i in indices)} 个上涨。"
+               f"{strongest['name']}（{strongest['change_pct']:+.2f}%）相对最强，"
+               f"{weakest['name']}（{weakest['change_pct']:+.2f}%）相对最弱。")
+    write_json_atomic(path, {
+        "trade_date": day, "timestamp": stamp, "status": "midday_facts_only",
+        "historical_backfill": collected.time() >= time(13), "evaluation_eligible": False,
+        "morning_snapshot": {"timestamp": day + "T11:30:00+08:00", "source_collected_at": stamp,
+                             "indices": indices},
+        "morning_review": {"one_sentence": summary}, "afternoon_watch": [], "risk": [],
+    })
+    return True
+
+
 def due_stage(now: datetime) -> str | None:
     current = now.astimezone(TZ).time()
     if current < time(8, 30):
@@ -776,6 +829,25 @@ def execute(
     selected = stage or due_stage(now)
     if selected is None:
         return {"state": "not_due", "date": day, "written": False, "published": False}
+
+    if stage is None and selected == "premarket-0900" and time(11, 31) <= now.time():
+        previous = read_json(root / "logs/stage-fallback-status.json")
+        retry_at = parse_datetime(previous.get("next_midday_retry"))
+        if not retry_at or now >= retry_at:
+            try:
+                if ensure_midday(root, now):
+                    if publish:
+                        result = run_command([str(root / "scripts/publish_dashboard.sh")], root)
+                        if result.returncode:
+                            raise RuntimeError(result.stderr or "午盘事实发布失败")
+                    return {"state": "updated", "stage": "midday", "date": day,
+                            "written": True, "published": publish}
+            except (OSError, ValueError, KeyError, IndexError, TypeError) as exc:
+                return {"state": "midday_retry", "date": day, "error": str(exc),
+                        "next_midday_retry": now_iso(now + timedelta(minutes=2)),
+                        "written": False, "published": False}
+        else:
+            return previous
 
     if selected == "premarket-0830":
         written = ensure_premarket(root, now, "08:30")

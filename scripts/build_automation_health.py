@@ -164,6 +164,8 @@ def evidence_coverage(spec: dict[str, Any], data: dict[str, Any], now: datetime,
     if spec["id"] == "topics":
         return topic_coverage(data, now, required)
     analysis = timestamp_coverage(data.get("analysis_time") or data.get("timestamp"), required, now, "分析")
+    if spec["id"] == "midday" and data.get("status") == "midday_facts_only":
+        analysis.update(status="missing", timestamp="", reason="已补齐11:30指数，未取得当时的午盘判断")
     if "intraday_factual_snapshot" in str(data.get("status") or ""):
         analysis.update(status="missing", reason="仅有行情事实快照，尚无本检查点分析")
     result = {"analysis_coverage": analysis}

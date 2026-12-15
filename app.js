@@ -2957,10 +2957,14 @@ function renderAlerts(data) {
   const monitorNoTrigger = data.source_status === "monitor_live_no_trigger";
 
   renderAlertsSummary(displayAlerts, data.timestamp, null, data);
+  if (data.sample_notice && data.source_status !== "monitor_session_closed") {
+    const summary = document.getElementById("alerts-summary");
+    if (summary) summary.innerHTML = '<div class="alert-summary-empty">' + escapeHtml(data.sample_notice) + '</div>' + (displayAlerts.length ? summary.innerHTML : "");
+  }
 
   const watchQueue = renderOpportunityWatchQueue(displayAlerts);
   if (!displayAlerts.length) {
-    el.innerHTML = watchQueue || '<div class="empty">暂无盘中异动，等待盘前线索触发</div>';
+    el.innerHTML = watchQueue || (data.sample_notice ? "" : '<div class="empty">暂无盘中异动，等待盘前线索触发</div>');
     return;
   }
 
@@ -4826,7 +4830,7 @@ function renderMidday(data) {
   }
 
   // 下午信号
-  if (data.afternoon_watch) {
+  if (data.afternoon_watch?.length) {
     const watchItems = arrayTextItems(data.afternoon_watch);
     html += '<div class="subsection"><h3>🔮 下午信号</h3><ul class="news-list">';
     html += watchItems.map(w => `<li>${escapeHtml(w)}</li>`).join('');
@@ -4835,7 +4839,7 @@ function renderMidday(data) {
 
   // 风险提示
   const risks = data.risk || data.risks;
-  if (risks) {
+  if (risks?.length) {
     const riskItems = arrayTextItems(risks);
     html += '<div class="subsection"><h3>⚠️ 下午风险</h3><ul class="news-list risk">';
     html += riskItems.map(r => `<li>${escapeHtml(r)}</li>`).join('');
@@ -4853,6 +4857,11 @@ function renderMidday(data) {
 }
 
 function renderMiddayDecision(data) {
+  if (data.status === "midday_facts_only") {
+    const label = data.historical_backfill ? "午间收盘回看" : "午间收盘";
+    return '<div class="plan-notice"><b>' + label + '</b><span>以下为11:30的指数表现，' +
+      escapeHtml(formatUpdateTime(data.timestamp)) + '补录。午后走势请看盘中全景。</span></div>';
+  }
   if (data.historical_backfill && data.evaluation_eligible === false) {
     return `<div class="plan-notice"><b>历史记录 · 当时数据不完整</b><span>这是事后补充的事实摘要，不补造当时的午后判断或操作建议。${escapeHtml(userFacingText(data.summary || data.morning_review?.one_sentence || ''))}</span></div>`;
   }
