@@ -6,7 +6,7 @@ from pathlib import Path
 from live_market import Scanner, TZ, movement, fresh
 from opening_brief import opening_rows, select_news, plans, refresh_brief
 from stage_fallback import next_open, noon_snapshot
-from trader_review import follow, first_events, turning_point, series, check_pair, archived_series
+from trader_review import follow, first_events, turning_point, series, check_pair, archived_series, scan_coverage
 from tempfile import TemporaryDirectory
 from build_topics import CORE, representatives_current
 from build_opportunity_watch import assess_item, build_report
@@ -53,6 +53,7 @@ class SessionTests(unittest.TestCase):
                       at=NOW.isoformat()) for i in range(1,21)]
         items.append(dict(items[-1],code="BK9999",at=(NOW-timedelta(seconds=70)).isoformat()))
         s.last_audit = NOW.hour*60+NOW.minute
+        s.audit_stocks = s.audit_boards = True
         s.last_ticks = {q["code"]:q["at"] for q in items}
         s.update(NOW,{(2,1):items})
         self.assertEqual(len(write.call_args.args[1]["boards"]),20)
@@ -66,6 +67,14 @@ class SessionTests(unittest.TestCase):
         self.assertIsNone(turning_point("甲",100,values,[e])["alert"])
         e["risk"]=False
         self.assertEqual(turning_point("甲",100,values,[e])["alert"],"13:04:00")
+
+    def test_scan_gaps_dont_include_lunch_or_count_stale_ticks(self):
+        from unittest.mock import mock_open
+        log = '{"time":"2026-12-15T09:30:00+08:00","as_of":"2026-12-15T09:29:00+08:00","stocks":8,"boards":12}\n'
+        with patch.object(Path,"exists",return_value=True), patch.object(Path,"open",mock_open(read_data=log+log)):
+            coverage = scan_coverage(Path("."),NOW.replace(hour=16))
+            self.assertEqual(coverage,dict(scanned=1,total=240,stocks=0,boards=1,stock_gap=120,board_gap=120))
+            self.assertIsNone(scan_coverage(Path("."),NOW))
 
     @patch("trader_review.series",return_value=(100,{"1500":101}))
     def test_local_minutes_are_session_and_symbol_specific(self, get):

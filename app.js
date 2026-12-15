@@ -3026,6 +3026,13 @@ function renderSignalReview(data) {
         " · 最后30分钟 " + signed(q.tail)) + '</div>').join("");
   }
   html += '</details><h3>短线提醒后来怎样了？</h3>';
+  const c = data.coverage;
+  if (c && c.total===240) {
+    const gap = c.stock_gap || c.board_gap;
+    html += '<p>'+escapeHtml("全天240分钟，"+c.stocks+"分钟有跟踪股报价，"+c.boards+"分钟有板块报价。"+
+      (gap ? "个股最长缺"+c.stock_gap+"分钟，板块最长缺"+c.board_gap+"分钟；这些时段可能漏掉异动。" :
+        "每分钟都有报价记录，不代表覆盖每只股票。"))+'</p>';
+  }
   if (!data.events) html += '<p>没有可回看的提醒记录，不能据此判断全天没有异动。</p>';
   else html += '<p>' + escapeHtml(String(data.events)) + ' 次提醒 · 按当时的代表股价格看后续涨跌，午休不计时。</p>';
   const cards = data.signals.map(r => {

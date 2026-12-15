@@ -122,6 +122,8 @@ class Scanner:
         self.requested = {}
         self.pending = []
         self.last_audit = None
+        self.audit_stocks = self.audit_boards = False
+        self.last_ticks = {}
 
     def board_moves(self, boards, now):
         cards = []
@@ -234,7 +236,10 @@ class Scanner:
                     as_of=max((q["quote_time"] for q in rows.values()), default=None),
                     boards=boards, cards=sorted(cards, key=lambda c:c["time"], reverse=True))
         write_json(LIVE, live)
-        if active and minute != self.last_audit:
+        if active and (minute != self.last_audit or
+                       (bool(rows) and not self.audit_stocks) or (bool(boards) and not self.audit_boards)):
+            if minute != self.last_audit:
+                self.audit_stocks = self.audit_boards = False
             path = ROOT/"logs"/f"scan-{now.date()}.jsonl"
             path.parent.mkdir(exist_ok=True)
             with path.open("a") as out:
@@ -242,8 +247,10 @@ class Scanner:
                     boards=len(boards), moving=sum("move" in q for q in boards),
                     matched=sum(bool(q.get("confirmed")) for q in boards), cards=len(cards)))+"\n")
             self.last_audit = minute
+            self.audit_stocks |= bool(rows)
+            self.audit_boards |= bool(boards)
         if active and boards:
-            seen = getattr(self,"last_ticks",{})
+            seen = self.last_ticks
             changed = [q for q in boards if seen.get(q["code"]) != q["at"]]
             if changed:
                 path = ROOT/"logs"/f"board-quotes-{now.date()}.jsonl"
@@ -252,7 +259,6 @@ class Scanner:
                         {k:v for k,v in q.items() if k in ("code","name","at","pct","source","up","down","rank","order")}
                         for q in changed]),ensure_ascii=False)+"\n")
                 seen.update({q["code"]:q["at"] for q in changed})
-                self.last_ticks = seen
 
     def requests(self, t, busy, slots):
         def age(q):

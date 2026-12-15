@@ -206,6 +206,46 @@ def turning_point(name, prev, points, entries):
     return dict(name=name,mark=mark,delta=round(delta,2), alert=min(matches,default=None))
 
 
+def scan_coverage(root, now):
+    path = root/"logs"/f"scan-{now.date()}.jsonl"
+    if not path.exists() or now.hour<15:
+        return None
+    expected = [m for m in range(570,900) if m<690 or m>=780]
+    scans, stocks, boards = set(),set(),set()
+    with path.open() as lines:
+        for line in lines:
+            try:
+                row = json.loads(line)
+                at = parse_datetime(row["time"])
+                if not at or at.date()!=now.date() or at>now:
+                    continue
+                minute = at.hour*60+at.minute
+                if minute not in expected:
+                    continue
+                scans.add(minute)
+                quote = parse_datetime(row.get("as_of"))
+                if row["stocks"]>0 and quote and 0 <= (at-quote).total_seconds()<=30:
+                    stocks.add(minute)
+                if row["boards"]>0:
+                    boards.add(minute)
+            except (KeyError, TypeError,ValueError):
+                continue
+    def longest_gap(valid):
+        start = prev = None
+        longest = 0
+        for m in expected:
+            if m in valid:
+                start = None
+                continue
+            if start is None or prev != m-1:
+                start = m
+            prev = m
+            longest = max(longest,m-start+1)
+        return longest
+    return dict(total=len(expected), scanned=len(scans), stocks=len(stocks), boards=len(boards),
+                stock_gap=longest_gap(stocks),board_gap=longest_gap(boards))
+
+
 def collect(root, now, post):
     day = str(now.date())
     entries = list(first_events(root, now))
@@ -250,6 +290,7 @@ def collect(root, now, post):
     swings = [turning_point(name,*paths[k],entries) for k,name in ranked.items() if k in paths]
     return dict(version=2,date=day, source="腾讯财经分时", timestamp=now.isoformat(timespec="seconds"),
                 timeline=lines, industries=industries, signals=signals, events=len(entries), pairs=pairs,
+                coverage=scan_coverage(root, now),
                 swings=sorted(filter(None,swings),key=lambda q:abs(q["delta"]),reverse=True),
                 missing=len(codes.union(INDEX_CODES)-paths.keys()))
 
