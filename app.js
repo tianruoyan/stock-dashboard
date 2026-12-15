@@ -2909,6 +2909,12 @@ function renderSignalReview(data) {
       escapeHtml("开盘 " + signed(q.points["0930"]) + " → 午收 " + signed(q.points["1130"]) + " → 收盘 " + signed(q.points["1500"])) +
       '</p>' + escapeHtml("午后 " + signed(q.afternoon) + " · 最后30分钟 " + signed(q.tail)) + '</div>').join("") + '</div>';
   } else html += '<p>暂时缺少当日分时走势。</p>';
+  if (data.industries?.length) {
+    html += '<h3>收盘排名靠前和靠后的行业</h3>' + data.industries.map(q =>
+      '<div class="evidence-line"><b>' + escapeHtml(q.name) + '</b> ' +
+      escapeHtml("午收 " + signed(q.points["1130"]) + " → 收盘 " + signed(q.points["1500"]) +
+        " · 最后30分钟 " + signed(q.tail)) + '</div>').join("");
+  }
   html += '<h3>短线提醒后来怎样了？</h3>';
   if (!data.events) html += '<p>没有可回看的提醒记录，不能据此判断全天没有异动。</p>';
   else html += '<p>' + escapeHtml(String(data.events)) + ' 次提醒 · 按当时的代表股价格看后续涨跌，午休不计时。</p>';

@@ -8,6 +8,7 @@ from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from typing import Any
 from data_validity import risk_line
+from build_topics import representatives_current
 from audit_dashboard_data import alert_requires_trade_gate as data_alert_requires_trade_gate
 
 
@@ -169,13 +170,14 @@ def check_topic_refresh(issues: list[dict[str, Any]]) -> None:
         if not item:
             issues.append(issue("critical", "data/topics.json", "missing_core_topic", f"专题缺失：{name}"))
             continue
-        updated_at = parse_timestamp(item.get("updated_at"))
-        if not updated_at or updated_at < postmarket_time:
+        # An authored research timestamp is not the time of the latest quote.
+        # Require all named, dated close prices even if the research was edited later.
+        if not representatives_current(item, postmarket_time, datetime.now(TZ)):
             issues.append(issue(
                 "critical",
                 "data/topics.json",
                 "stale_core_topic",
-                f"{name}未使用当天盘后数据刷新。",
+                f"{name}缺少当天完整代表股收盘行情。",
             ))
 
 

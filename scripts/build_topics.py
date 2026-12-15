@@ -88,6 +88,9 @@ def representatives_current(item, close_at, now):
         stamp = parse_timestamp(row.get("quote_time"))
         if row.get("name") != expected[row["code"]] or not stamp or stamp.date() != close_at.date() or stamp.time() < time(15) or stamp > now:
             return False
+        if (not row.get("source") or not all(type(row.get(k)) in (int,float) and math.isfinite(row[k])
+                                            for k in ("price", "change_pct")) or row["price"] <= 0):
+            return False
     return True
 
 def main(now=None):

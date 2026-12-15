@@ -616,7 +616,8 @@ def refresh_close_structure(root: Path, now: datetime, *, force: bool = False, t
     if not postmarket_complete(original, (trade_date or now.date()).isoformat()):
         return False
     checked = parse_datetime((original.get("market_structure_facts") or {}).get("collected_at"))
-    if not force and checked and timedelta(0) <= now - checked < timedelta(minutes=15):
+    missing_close = not (original.get("market_breadth") or {}).get("breadth_as_of")
+    if not force and checked and timedelta(0) <= now - checked < timedelta(minutes=2 if missing_close else 15):
         return False
     # V1's existing minute guard retries this at most every 15 minutes; a failed
     # V2 model pipeline must not prevent the independent public close statistics.
@@ -661,7 +662,7 @@ def refresh_close_structure(root: Path, now: datetime, *, force: bool = False, t
                        if breadth.get("missing_quote_count") else "各项按已取得的收盘统计展示。")
     breadth["source"] = "各项统计按各自来源及时间记录"
     if payload.get("source_mode") == "automatic_1630_close_fallback" and trade_date is None:
-        payload["risk"] = ["如果多数股票仍在下跌，少数个股上涨不能视为全市场回暖。", "缺少完整尾盘走势时，不能仅凭收盘价格判断是否有资金抢筹。"]
+        payload["risk"] = ["若领涨股高开后跌破开盘价，同行也转弱，不追早盘冲高。"]
         payload["closing_auction_patch"]["impact"] = next_open(breadth)
         payload["review"]["action"] = next_open(breadth)
     write_json_atomic(path, payload)

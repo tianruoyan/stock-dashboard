@@ -36,9 +36,9 @@ def pct(last, first):
     return round(100*(last/first-1), 2)
 
 
-def timeline(code, prev, values):
+def timeline(code, prev, values, name=None):
     marks = {t:pct(values[t], prev) for t in ("0930","1130","1430","1500") if t in values}
-    return dict(code=code, name=INDEX_CODES[code], points=marks,
+    return dict(code=code, name=name or INDEX_CODES[code], points=marks,
                 afternoon=pct(values["1500"], values["1130"]) if "1130" in values else None,
                 tail=pct(values["1500"], values["1430"]) if "1430" in values else None)
 
@@ -112,6 +112,11 @@ def collect(root, now, post):
     entries = list(first_events(root, now))
     codes = {stock_code(q.get("code")) for e in entries for q in e.get("leaders", [])[:2]}
     codes.discard("")
+    index = post.get("index") or {}
+    sectors = index.get("industry_top5") or []
+    ranked = {q["code"]:q["name"] for q in sectors[:3]+(index.get("industry_bottom5") or [])[:3]
+              if re.fullmatch(r"pt\d+", str(q.get("code") or ""))}
+    codes.update(ranked)
     paths = {}
     def get(code):
         try:
@@ -138,11 +143,11 @@ def collect(root, now, post):
             signals.append(dict(title=f"{at:%H:%M:%S} {e['sector']} · {e['type']} · {q['name']}",
                                 time=e["time"], code=code, price=q.get("price") if valid else None,
                                 quote_time=q.get("quote_time"), source=q.get("source"), status=status, outcome=outcome))
-    sectors = post.get("index",{}).get("industry_top5") or []
+    industries = [timeline(k,*paths[k],name) for k,name in ranked.items() if k in paths]
     unchecked = [q["name"] for q in sectors if q.get("change_pct",0)>0 and not any(
         q["name"] in e["sector"] or e["sector"] in q["name"] for e in entries)]
     return dict(date=day, source="腾讯财经分时", timestamp=now.isoformat(timespec="seconds"),
-                timeline=lines, signals=signals, events=len(entries), unchecked=unchecked,
+                timeline=lines, industries=industries, signals=signals, events=len(entries), unchecked=unchecked,
                 missing=len(codes.union(INDEX_CODES)-paths.keys()))
 
 
@@ -160,4 +165,14 @@ def refresh_review(root, now, post):
         return False
     write_json(root/"logs"/f"signal-review-{now.date()}.json", review)
     write_json(path, review)
+    tails = [row for row in review["timeline"] if row["tail"] is not None]
+    if tails and post.get("source_mode") == "automatic_1630_close_fallback" and post == read_json(root/"data/postmarket.json"):
+        patch = post["closing_auction_patch"]
+        gains = sum(q["tail"]>0 for q in tails)
+        falls = sum(q["tail"]<0 for q in tails)
+        patch["summary"] = f"14:30至收盘，{len(tails)}个指数中{gains}个上涨、{falls}个下跌。"
+        patch["signals"] = ["、".join(f"{q['name']}{q['tail']:+.2f}%" for q in tails)+"（腾讯财经分时）。"]
+        patch["snapshot_1430"] = {q["name"]:q["points"]["1430"] for q in tails}
+        post["risk"] = ["若领涨股高开后跌破开盘价，同行也转弱，不追早盘冲高。"]
+        write_json(root/"data/postmarket.json", post)
     return True

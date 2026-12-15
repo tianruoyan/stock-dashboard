@@ -1,25 +1,25 @@
 {
-  "timestamp": "2026-12-15T15:00:11+08:00",
+  "timestamp": "2026-12-15T15:02:22+08:00",
   "current_signal_date": "2026-12-15",
   "quality_gate": {
     "status": "degraded",
-    "summary": "共 4 条检查提示，其中 2 条需处理、2 条背景记录（2 个价格/行情复核，2 个背景复核）。",
+    "summary": "共 3 条检查提示，其中 1 条需处理、2 条背景记录（2 个价格/行情复核，1 个背景复核）。",
     "decision_flags": [
       "行情/涨跌幅需二次源复核"
     ],
     "blocking_count": 0,
     "price_review_count": 2,
-    "background_review_count": 2
+    "background_review_count": 1
   },
-  "summary": "指数截至2026-12-15T14:31:30+08:00：上证指数+0.04%、深证成指+0.45%、创业板指+0.53%、科创50+1.21%、沪深300+0.04%。宽度截至2026-12-15T14:29:54+08:00，上涨2328、下跌3060、平盘191。 数据质量：共 4 条检查提示，其中 2 条需处理、2 条背景记录（2 个价格/行情复…",
+  "summary": "指数截至2026-12-15T15:00:06+08:00：上证指数-0.14%、深证成指+0.21%、创业板指+0.28%、科创50+0.80%、沪深300-0.17%。宽度截至2026-12-15T14:59:36+08:00，上涨2155、下跌3238、平盘186。 数据质量：共 3 条检查提示，其中 1 条需处理、2 条背景记录（2 个价格/行情复…",
   "observation_coverage": {
-    "summary": "独立盘面/盘后扫描 4 条，但缺少纯主动新线。",
-    "independent_count": 4,
+    "summary": "独立盘面/盘后扫描 9 条，但缺少纯主动新线。",
+    "independent_count": 9,
     "inherited_count": 2,
     "active_market_count": 0,
-    "postmarket_scan_count": 0,
+    "postmarket_scan_count": 2,
     "topic_inherited_count": 2,
-    "verification_count": 2,
+    "verification_count": 4,
     "active_titles": [],
     "status": "independent"
   },
@@ -27,20 +27,25 @@
     "stance": "风险优先，只做验证",
     "action": "不把候选方向当交易机会；先看风险收敛、数据恢复和核心承接。",
     "reasons": [
-      "共 4 条检查提示，其中 2 条需处理、2 条背景记录（2 个价格/行情复核，2 个背景复核）。",
+      "共 3 条检查提示，其中 1 条需处理、2 条背景记录（2 个价格/行情复核，1 个背景复核）。",
       "A/B级风险 4 条",
       "风险优先冲突 1 条",
-      "可用机会 0 条，降权候选 0 条"
+      "可用机会 0 条，降权候选 3 条"
     ],
     "risk_focus": [
       "数据质量降级",
-      "机器人/工业自动化",
-      "创新药/CRO"
+      "行业相对弱势：渔业、保险Ⅱ、IT服务Ⅱ",
+      "机器人/工业自动化"
     ],
-    "upgrade_watch": [],
+    "upgrade_watch": [
+      "#1 主线变化：科技硬件链：明早看今天领涨的股票回落时能否守住开盘价。 数据质量恢复或二次行情源确认前，不升级为可用机会。",
+      "#2 主线变化：金融/消费防御：次日等待行业和代表股同步止跌。 数据质量恢复或二次行情源确认前，不升级为可用机会。",
+      "#3 行业相对强势：燃气Ⅱ、半导体、电子化学品Ⅱ：明早看今天领涨的股票回落时能否守住开盘价。 补齐涨停/封板数量、成交放大和尾盘承接证据。 至少2-3只核心股强于板块ETF或指数。 数据质量恢复或二次行情源确认前，不升级为可用机会。"
+    ],
     "verification_focus": [
-      "观察指数与宽度是否同步，确认前不追涨。",
-      "先看绿的谐波回落时能否守住开盘价286.82元，再看埃斯顿和步科股份能否继续跟涨。"
+      "盘后核验指数与宽度方向及代表股表现。",
+      "排名靠前：燃气Ⅱ、半导体、电子化学品Ⅱ。看明早是否仍有多只股票跟涨。",
+      "排名靠后：渔业、保险Ⅱ、IT服务Ⅱ。看跌幅能否收窄。"
     ],
     "quality_actions": [
       {
@@ -51,14 +56,14 @@
       },
       {
         "label": "背景来源复核",
-        "file": "postmarket.json",
+        "file": "evening-sentiment.json",
         "next_step": "补官方/交易所/公司公告来源；未补齐前不升级为核心依据。",
         "unblock_condition": "官方来源补齐或确认不影响交易触发。"
       }
     ]
   },
   "signal_queue": {
-    "summary": "无可用机会，4 条风险优先，2 条只做验证，1 条禁用直用。",
+    "summary": "无可用机会，4 条风险优先，5 条只做验证，2 条禁用直用。",
     "active_opportunities": [],
     "trackable_risks": [
       {
@@ -66,6 +71,12 @@
         "grade": "A",
         "use_action": "可跟踪",
         "reason": "污染 alert 修复前，盘中异动信号必须降权；观察池个股涨跌幅以已审计源为准。"
+      },
+      {
+        "title": "行业相对弱势：渔业、保险Ⅱ、IT服务Ⅱ",
+        "grade": "B",
+        "use_action": "等待确认",
+        "reason": "次日等待行业和代表股同步止跌。"
       },
       {
         "title": "机器人/工业自动化",
@@ -78,26 +89,38 @@
         "grade": "A",
         "use_action": "可跟踪",
         "reason": "先看恒瑞医药能否回到昨收48.90元以上，再看科伦药业或普洛药业能否跟着翻红。"
-      },
-      {
-        "title": "主线变化：科技硬件链",
-        "grade": "A",
-        "use_action": "可跟踪",
-        "reason": "先看绿的谐波回落时能否守住开盘价286.82元，再看埃斯顿和步科股份能否继续跟涨。"
       }
     ],
     "verification_queue": [
       {
+        "title": "主线变化：科技硬件链",
+        "grade": "C",
+        "use_action": "降权观察",
+        "reason": "明早看今天领涨的股票回落时能否守住开盘价。"
+      },
+      {
+        "title": "主线变化：金融/消费防御",
+        "grade": "C",
+        "use_action": "降权观察",
+        "reason": "次日等待行业和代表股同步止跌。"
+      },
+      {
+        "title": "行业相对强势：燃气Ⅱ、半导体、电子化学品Ⅱ",
+        "grade": "D",
+        "use_action": "仅复核",
+        "reason": "明早看今天领涨的股票回落时能否守住开盘价。"
+      },
+      {
         "title": "验证条件",
         "grade": "B",
         "use_action": "等待确认",
-        "reason": "观察指数与宽度是否同步，确认前不追涨。"
+        "reason": "盘后核验指数与宽度方向及代表股表现。"
       },
       {
-        "title": "机器人/工业自动化验证",
+        "title": "科技硬件链验证",
         "grade": "B",
         "use_action": "等待确认",
-        "reason": "先看绿的谐波回落时能否守住开盘价286.82元，再看埃斯顿和步科股份能否继续跟涨。"
+        "reason": "排名靠前：燃气Ⅱ、半导体、电子化学品Ⅱ。看明早是否仍有多只股票跟涨。"
       }
     ],
     "disabled_signals": [
@@ -105,19 +128,171 @@
         "title": "冲突主线机会",
         "use_action": "禁用追高",
         "reason": "同一主线存在风险优先冲突，只保留验证条件，不作为交易触发。"
+      },
+      {
+        "title": "行业相对强势：燃气Ⅱ、半导体、电子化学品Ⅱ",
+        "grade": "D",
+        "use_action": "仅复核",
+        "reason": "明早看今天领涨的股票回落时能否守住开盘价。"
       }
     ]
   },
-  "opportunities": [],
+  "opportunities": [
+    {
+      "title": "主线变化：科技硬件链",
+      "type": "theme_shift",
+      "trigger_reason": "主线变化扫描触发：升温/降温/抱团/风险状态出现边际变化。",
+      "conclusion": "科技硬件链 有升温迹象，但仍需量价和后排扩散验证。",
+      "confidence": "low",
+      "evidence": [
+        "行业燃气Ⅱ +1.97%。",
+        "行业半导体 +1.77%。",
+        "行业电子化学品Ⅱ +1.61%。",
+        "行业自动化设备 +1.49%。",
+        "行业汽车零部件 +1.47%。"
+      ],
+      "source_files": [
+        "postmarket.json",
+        "topics.json"
+      ],
+      "watch_next": [
+        "明早看今天领涨的股票回落时能否守住开盘价。",
+        "先看绿的谐波回落时能否守住开盘价286.82元，再看埃斯顿和步科股份能否继续跟涨。"
+      ],
+      "invalidation": "科技硬件链 需要次日竞价、量能和后排扩散共同确认。",
+      "tags": [],
+      "quality_flags": [
+        "行情/涨跌幅需二次源复核",
+        "全局数据降级，主线变化需二次确认"
+      ],
+      "tone": "good",
+      "discovery_type": "theme_shift_scan",
+      "evidence_score": 83,
+      "missing_evidence": [
+        "数据源降级需二次确认"
+      ],
+      "next_action": "明早看今天领涨的股票回落时能否守住开盘价。",
+      "observation_source": "主线变化扫描",
+      "independent_observation": true,
+      "signal_score": 67,
+      "signal_grade": "C",
+      "use_action": "降权观察",
+      "use_reasons": [
+        "有可核验证据",
+        "有下一步验证",
+        "有证伪条件",
+        "有来源文件",
+        "数据质量降权"
+      ],
+      "upgrade_rank": 1,
+      "upgrade_priority": "优先验证",
+      "upgrade_condition": "明早看今天领涨的股票回落时能否守住开盘价。 数据质量恢复或二次行情源确认前，不升级为可用机会。"
+    },
+    {
+      "title": "主线变化：金融/消费防御",
+      "type": "theme_shift",
+      "trigger_reason": "主线变化扫描触发：升温/降温/抱团/风险状态出现边际变化。",
+      "conclusion": "金融/消费防御 有新出现或轮动增强迹象，需看次日扩散确认。",
+      "confidence": "low",
+      "evidence": [
+        "行业渔业 -4.56%。",
+        "行业保险Ⅱ -2.82%。",
+        "行业IT服务Ⅱ -2.19%。",
+        "行业非白酒 -1.87%。",
+        "行业黑色家电 -1.86%。"
+      ],
+      "source_files": [
+        "postmarket.json"
+      ],
+      "watch_next": [
+        "次日等待行业和代表股同步止跌。"
+      ],
+      "invalidation": "金融/消费防御 需要次日竞价、量能和后排扩散共同确认。",
+      "tags": [],
+      "quality_flags": [
+        "行情/涨跌幅需二次源复核",
+        "全局数据降级，主线变化需二次确认"
+      ],
+      "tone": "good",
+      "discovery_type": "theme_shift_scan",
+      "evidence_score": 83,
+      "missing_evidence": [
+        "数据源降级需二次确认"
+      ],
+      "next_action": "次日等待行业和代表股同步止跌。",
+      "observation_source": "主线变化扫描",
+      "independent_observation": true,
+      "signal_score": 67,
+      "signal_grade": "C",
+      "use_action": "降权观察",
+      "use_reasons": [
+        "有可核验证据",
+        "有下一步验证",
+        "有证伪条件",
+        "有来源文件",
+        "数据质量降权"
+      ],
+      "upgrade_rank": 2,
+      "upgrade_priority": "优先验证",
+      "upgrade_condition": "次日等待行业和代表股同步止跌。 数据质量恢复或二次行情源确认前，不升级为可用机会。"
+    },
+    {
+      "title": "行业相对强势：燃气Ⅱ、半导体、电子化学品Ⅱ",
+      "type": "theme",
+      "trigger_reason": "盘后主线扫描触发：热点持续性、代表股和尾盘校验进入次日观察。",
+      "conclusion": "只有当日收盘行业排名，不用单日排名替代连续性证据。",
+      "confidence": "low",
+      "evidence": [
+        "只有当日收盘行业排名，不用单日排名替代连续性证据。"
+      ],
+      "source_files": [
+        "postmarket.json"
+      ],
+      "watch_next": [
+        "明早看今天领涨的股票回落时能否守住开盘价。"
+      ],
+      "invalidation": "行业相对强势：燃气Ⅱ、半导体、电子化学品Ⅱ核心股冲高回落、ETF转弱或后排不扩散，则机会降级为观察。",
+      "tags": [
+        "科技硬件链",
+        "机器人/工业自动化"
+      ],
+      "quality_flags": [
+        "行情/涨跌幅需二次源复核"
+      ],
+      "tone": "good",
+      "discovery_type": "postmarket_theme_scan",
+      "evidence_score": 33,
+      "missing_evidence": [
+        "缺少量化盘口证据",
+        "缺少代表股验证",
+        "数据源降级需二次确认"
+      ],
+      "next_action": "明早看今天领涨的股票回落时能否守住开盘价。",
+      "observation_source": "盘后结构扫描",
+      "independent_observation": true,
+      "signal_score": 41,
+      "signal_grade": "D",
+      "use_action": "仅复核",
+      "use_reasons": [
+        "有可核验证据",
+        "有下一步验证",
+        "有证伪条件",
+        "有来源文件",
+        "数据质量降权"
+      ],
+      "upgrade_rank": 3,
+      "upgrade_priority": "仅复核",
+      "upgrade_condition": "明早看今天领涨的股票回落时能否守住开盘价。 补齐涨停/封板数量、成交放大和尾盘承接证据。 至少2-3只核心股强于板块ETF或指数。 数据质量恢复或二次行情源确认前，不升级为可用机会。"
+    }
+  ],
   "risks": [
     {
       "title": "数据质量降级",
       "type": "data_quality",
       "trigger_reason": "风控兜底触发：市场宽度、数据质量或回撤条件触发风险优先。",
-      "conclusion": "共 4 条检查提示，其中 2 条需处理、2 条背景记录（2 个价格/行情复核，2 个背景复核）。",
+      "conclusion": "共 3 条检查提示，其中 1 条需处理、2 条背景记录（2 个价格/行情复核，1 个背景复核）。",
       "confidence": "high",
       "evidence": [
-        "资料适用日期不是当前交易日：2026-12-14",
         "资料适用日期不是当前交易日：2026-12-11"
       ],
       "source_files": [
@@ -135,20 +310,61 @@
       "quality_flags": [],
       "tone": "risk",
       "discovery_type": "risk_guardrail",
-      "evidence_score": 81,
+      "evidence_score": 74,
       "missing_evidence": [],
       "next_action": "污染 alert 修复前，盘中异动信号必须降权；观察池个股涨跌幅以已审计源为准。",
       "observation_source": "系统风控扫描",
       "independent_observation": true,
-      "signal_score": 96,
+      "signal_score": 84,
       "signal_grade": "A",
       "use_action": "可跟踪",
       "use_reasons": [
         "有可核验证据",
         "有下一步验证",
         "有证伪条件",
+        "有来源文件"
+      ]
+    },
+    {
+      "title": "行业相对弱势：渔业、保险Ⅱ、IT服务Ⅱ",
+      "type": "theme",
+      "trigger_reason": "盘后风险扫描触发：收盘复盘出现持续性、尾盘或次日风险线。",
+      "conclusion": "弱势行业若继续低开且无核心修复，风险可能扩散。",
+      "confidence": "high",
+      "evidence": [
+        "只有当日收盘行业排名，次日需重新确认是否延续。"
+      ],
+      "source_files": [
+        "postmarket.json"
+      ],
+      "watch_next": [
+        "次日等待行业和代表股同步止跌。"
+      ],
+      "invalidation": "行业相对弱势：渔业、保险Ⅱ、IT服务Ⅱ风险信号收敛、核心股重新放量承接，则风险降级。",
+      "tags": [
+        "金融/消费防御",
+        "风控"
+      ],
+      "quality_flags": [],
+      "tone": "risk",
+      "discovery_type": "postmarket_risk_scan",
+      "evidence_score": 40,
+      "missing_evidence": [
+        "缺少量化盘口证据",
+        "缺少代表股验证"
+      ],
+      "next_action": "次日等待行业和代表股同步止跌。",
+      "observation_source": "盘后结构扫描",
+      "independent_observation": true,
+      "signal_score": 74,
+      "signal_grade": "B",
+      "use_action": "等待确认",
+      "use_reasons": [
+        "有可核验证据",
+        "有下一步验证",
+        "有证伪条件",
         "有来源文件",
-        "证据链较完整"
+        "有证据缺口"
       ]
     },
     {
@@ -235,46 +451,6 @@
         "有来源文件",
         "证据链较完整"
       ]
-    },
-    {
-      "title": "主线变化：科技硬件链",
-      "type": "theme_shift",
-      "trigger_reason": "主线变化扫描触发：升温/降温/抱团/风险状态出现边际变化。",
-      "conclusion": "科技硬件链 边际降温，反抽先按观察处理。",
-      "confidence": "medium",
-      "evidence": [
-        "12月14日收盘，步科股份跌1.08%、绿的谐波跌2.48%，弱于当日多数股票。绿的谐波官网列有机器人用谐波减速器；要判断需求是否好转，还要看后续订单和交付。",
-        "2026-12-15T10:42:30+08:00 腾讯财经 埃斯顿 +1.27%",
-        "2026-12-15T10:42:28+08:00 腾讯财经 步科股份 +2.51%",
-        "2026-12-15T10:42:31+08:00 腾讯财经 绿的谐波 +3.98%",
-        "https://www.leaderdrive.com/"
-      ],
-      "source_files": [
-        "topics.json"
-      ],
-      "watch_next": [
-        "先看绿的谐波回落时能否守住开盘价286.82元，再看埃斯顿和步科股份能否继续跟涨。"
-      ],
-      "invalidation": "风险信号收敛、后排扩散恢复且核心股放量承接。",
-      "tags": [],
-      "quality_flags": [],
-      "tone": "risk",
-      "discovery_type": "theme_shift_scan",
-      "evidence_score": 100,
-      "missing_evidence": [],
-      "next_action": "先看绿的谐波回落时能否守住开盘价286.82元，再看埃斯顿和步科股份能否继续跟涨。",
-      "observation_source": "主线变化扫描",
-      "independent_observation": true,
-      "signal_score": 98,
-      "signal_grade": "A",
-      "use_action": "可跟踪",
-      "use_reasons": [
-        "有可核验证据",
-        "有下一步验证",
-        "有证伪条件",
-        "有来源文件",
-        "证据链较完整"
-      ]
     }
   ],
   "verifications": [
@@ -282,14 +458,14 @@
       "title": "验证条件",
       "type": "verification",
       "trigger_reason": "验证队列触发：前序结论需要用下一交易窗口确认或证伪。",
-      "conclusion": "观察指数与宽度是否同步，确认前不追涨。",
+      "conclusion": "盘后核验指数与宽度方向及代表股表现。",
       "confidence": "actionable",
       "evidence": [],
       "source_files": [
         "intraday.json"
       ],
       "watch_next": [
-        "观察指数与宽度是否同步，确认前不追涨。"
+        "盘后核验指数与宽度方向及代表股表现。"
       ],
       "invalidation": "条件不出现或反向出现，即撤销对应方向判断。",
       "tags": [],
@@ -298,7 +474,77 @@
       "discovery_type": "verification_queue",
       "evidence_score": 35,
       "missing_evidence": [],
-      "next_action": "观察指数与宽度是否同步，确认前不追涨。",
+      "next_action": "盘后核验指数与宽度方向及代表股表现。",
+      "observation_source": "验证队列",
+      "independent_observation": true,
+      "signal_score": 60,
+      "signal_grade": "B",
+      "use_action": "等待确认",
+      "use_reasons": [
+        "缺少证据",
+        "有下一步验证",
+        "有证伪条件",
+        "有来源文件"
+      ]
+    },
+    {
+      "title": "科技硬件链验证",
+      "type": "verification",
+      "trigger_reason": "验证队列触发：前序结论需要用下一交易窗口确认或证伪。",
+      "conclusion": "排名靠前：燃气Ⅱ、半导体、电子化学品Ⅱ。看明早是否仍有多只股票跟涨。",
+      "confidence": "actionable",
+      "evidence": [],
+      "source_files": [
+        "postmarket.json"
+      ],
+      "watch_next": [
+        "排名靠前：燃气Ⅱ、半导体、电子化学品Ⅱ。看明早是否仍有多只股票跟涨。"
+      ],
+      "invalidation": "条件不出现或反向出现，即撤销对应方向判断。",
+      "tags": [
+        "科技硬件链"
+      ],
+      "quality_flags": [],
+      "tone": "neutral",
+      "discovery_type": "verification_queue",
+      "evidence_score": 35,
+      "missing_evidence": [],
+      "next_action": "排名靠前：燃气Ⅱ、半导体、电子化学品Ⅱ。看明早是否仍有多只股票跟涨。",
+      "observation_source": "验证队列",
+      "independent_observation": true,
+      "signal_score": 60,
+      "signal_grade": "B",
+      "use_action": "等待确认",
+      "use_reasons": [
+        "缺少证据",
+        "有下一步验证",
+        "有证伪条件",
+        "有来源文件"
+      ]
+    },
+    {
+      "title": "金融/消费防御验证",
+      "type": "verification",
+      "trigger_reason": "验证队列触发：前序结论需要用下一交易窗口确认或证伪。",
+      "conclusion": "排名靠后：渔业、保险Ⅱ、IT服务Ⅱ。看跌幅能否收窄。",
+      "confidence": "actionable",
+      "evidence": [],
+      "source_files": [
+        "postmarket.json"
+      ],
+      "watch_next": [
+        "排名靠后：渔业、保险Ⅱ、IT服务Ⅱ。看跌幅能否收窄。"
+      ],
+      "invalidation": "条件不出现或反向出现，即撤销对应方向判断。",
+      "tags": [
+        "金融/消费防御"
+      ],
+      "quality_flags": [],
+      "tone": "neutral",
+      "discovery_type": "verification_queue",
+      "evidence_score": 35,
+      "missing_evidence": [],
+      "next_action": "排名靠后：渔业、保险Ⅱ、IT服务Ⅱ。看跌幅能否收窄。",
       "observation_source": "验证队列",
       "independent_observation": true,
       "signal_score": 60,
@@ -348,6 +594,34 @@
     }
   ],
   "conflicts": [
+    {
+      "theme": "科技硬件链",
+      "sections": [
+        "opportunities",
+        "verifications"
+      ],
+      "verdict": "候选分歧，观察验证",
+      "severity": "watch",
+      "action": "保留验证，不升级为交易机会。",
+      "evidence": [
+        "机会：C级/降权观察，科技硬件链 有升温迹象，但仍需量价和后排扩散验证。",
+        "验证：B级/等待确认，排名靠前：燃气Ⅱ、半导体、电子化学品Ⅱ。看明早是否仍有多只股票跟涨。"
+      ]
+    },
+    {
+      "theme": "金融/消费防御",
+      "sections": [
+        "opportunities",
+        "verifications"
+      ],
+      "verdict": "候选分歧，观察验证",
+      "severity": "watch",
+      "action": "保留验证，不升级为交易机会。",
+      "evidence": [
+        "机会：C级/降权观察，金融/消费防御 有新出现或轮动增强迹象，需看次日扩散确认。",
+        "验证：B级/等待确认，排名靠后：渔业、保险Ⅱ、IT服务Ⅱ。看跌幅能否收窄。"
+      ]
+    },
     {
       "theme": "机器人/工业自动化",
       "sections": [
