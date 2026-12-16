@@ -28,6 +28,23 @@ read('FILES.splice(0,FILES.length,"data/alert.json")');
 const normalized=extra=>context.normalizeAlertTime({...row,...extra},payload.timestamp,now);
 let checks=0;const check=(value,label)=>{assert.ok(value,label);checks++;};
 (async()=>{
+  const leaders=['000001','000002'].map((code,i)=>({code,name:'代表'+i,price:10,source:'测试行情',
+    change_pct:2+i,day_change_pct:2+i,delta:.8-i*.1,quote_time:payload.timestamp}));
+  const card={leaders,sector:row.sector,started:payload.timestamp,updated:payload.timestamp,
+    count:5,rising:4,level:'focus',phase:'集体走强'};
+  const formal=normalized({time:'10:04:00',leaders,quote_audit:{provider:'测试行情',
+    quote_time:payload.timestamp,secondary_verification:{state:'mismatch'}}});
+  const result=context.shortlineCards({cards:[card]},[formal],now);
+  check(result.cards.length===1 && result.used.has(formal),'formal and fast same pair shown only once');
+  const view=context.shortlineCard(result.cards[0]);
+  check(view.includes('重点关注') && view.includes('报价有差异'),'secondary does not block live observation');
+  check(view.includes('4只上涨') && view.includes('近3分钟') && view.includes('接下来关注') && view.includes('风险：'),'card has evidence and next step');
+  check(context.shortlineCards({cards:[card]},[],now+31000).cards.length===0,'stale primary removed');
+  const box=document.getElementById('live-moves');
+  const others=['乙','丙','丁'].map(sector=>({...card,sector}));
+  context.renderWaves(box,[card,...others,{...card,level:'risk',phase:'走弱'}],{count:5,boards:[]});
+  const top=box.innerHTML.split('wave-more')[0];
+  check((top.match(/<article/g)||[]).length===3 && top.includes('注意风险'),'risk slot reserved');
   await context.updateAll({scheduleNext:true});
   check(document.getElementById('alerts').innerHTML.includes('确认机会'),'current verified alert is shown');
   now=Date.parse('2026-10-12T10:05:00+08:00');

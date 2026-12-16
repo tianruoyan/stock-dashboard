@@ -6,7 +6,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from live_market import TZ, market_ranks
+from live_market import TZ, Scanner, market_ranks
 from shortline import WaveBook, prioritize
 from trader_review import wave_summary
 
@@ -73,3 +73,11 @@ class WaveTests(unittest.TestCase):
         with patch("live_market.urlopen",return_value=io.StringIO(json.dumps({"data":{"diff":[{},row]}}))):
             self.assertEqual(market_ranks(2,1)[0]["rank"],2)
 
+    def test_related_quotes_are_not_constituent_confirmation(self):
+        scanner = Scanner()
+        scanner.groups = {"通信设备":[], "光模块/CPO":[{"symbol":"1"},{"symbol":"2"}]}
+        board = {"name":"通信设备","up":0,"down":0,"peers":[]}
+        pair = scanner.reference_pair(board,{"1":{"change_pct":1},"2":{"change_pct":-1}})
+        self.assertEqual([q["change_pct"] for q in pair],[1,-1])
+        self.assertFalse(board["peers"])
+        self.assertNotIn("confirmed",board)

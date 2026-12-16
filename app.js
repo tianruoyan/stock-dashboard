@@ -55,7 +55,8 @@ function shortlineCards(live, alerts, now = Date.now()) {
     if (leaders.length<2) continue;
     const conflict = a.quote_audit?.secondary_verification?.state==="mismatch";
     const risk = alertPurpose(a)==="risk";
-    const same = cards.find(c=>c.sector===a.sector || leaders.every(q=>key(q) && c.leaders.some(v=>key(v)===key(q))));
+    const sector = displayAlertSector(a);
+    const same = cards.find(c=>c.sector===sector || leaders.every(q=>key(q) && c.leaders.some(v=>key(v)===key(q))));
     if (same) {
       same.conflict ||= conflict;
       if (risk && !same.risk) {
@@ -69,7 +70,7 @@ function shortlineCards(live, alerts, now = Date.now()) {
       ? q.quote_time+"+08:00":q.quote_time,change_pct:q.metric_label==="日内"?q.change_pct:q.day_change_pct}));
     if (!rows.every(q=>valid(q,60000)&&Math.abs(parseTimestampMs(q.quote_time)-a._eventTime)<=60000)) continue;
     const time = new Date(a._eventTime+8*3600000).toISOString().slice(0,19)+"+08:00";
-    cards.push({sector:a.sector,started:time,time,level:risk?"risk":"watch",risk,
+    cards.push({sector,started:time,time,level:risk?"risk":"watch",risk,
       phase:risk?"多股走低":"留意后续走势",conflict,leaders:rows,formal:true});
     used.add(a);
   }
@@ -117,7 +118,7 @@ function shortlineCard(e) {
 function renderWaves(el, cards, live) {
   const open = new Set(Array.from(el.querySelectorAll?.("details[open]")||[], d=>d.dataset.id));
   const focus = cards.filter(c=>c.level==="focus");
-  const warnings = cards.filter(c=>["risk","late","pullback"].includes(c.level));
+  const warnings = ["risk","pullback","late"].flatMap(level=>cards.filter(c=>c.level===level));
   const main = [...focus.slice(0,2),...warnings.slice(0,1)];
   for (const c of [...focus,...warnings,...cards]) if (main.length<3 && !main.includes(c)) main.push(c);
   const extra = cards.filter(c=>!main.includes(c));
@@ -128,7 +129,11 @@ function renderWaves(el, cards, live) {
   const names = new Set(cards.map(c=>c.sector));
   const early = boards.filter(q=>q.move && !q.confirmed && !names.has(q.name))
     .sort((a,b)=>Math.abs(b.delta)-Math.abs(a.delta)).filter(q=>!names.has(q.name)&&names.add(q.name))
-    .slice(0,3).map(q=>escapeHtml(q.name+" · "+q.move+"　"+formatPct(q.pct)+" · "+formatUpdateTime(q.at))).join("<br>");
+    .slice(0,3).map(q=>{
+      const pair = (q.related||[]).filter(v=>Date.now()-parseTimestampMs(v.quote_time)<=30000);
+      const note = pair.length ? "　相关跟踪股："+pair.map(v=>v.name+" "+formatPct(v.change_pct)).join("、") : "";
+      return escapeHtml(q.name+" · "+q.move+"　今日 "+formatPct(q.pct)+" · "+formatUpdateTime(q.at)+note);
+    }).join("<br>");
   el.innerHTML = (warning?'<p class="wave-risk">'+escapeHtml(warning)+'</p>':"")+
     (main.length?'<div class="waves">'+main.map(shortlineCard).join("")+'</div>':"")+
     (extra.length?'<details class="wave-more"><summary>其他变化 · '+extra.length+' 个方向</summary><div class="waves">'+extra.map(shortlineCard).join("")+'</div></details>':"")+
@@ -151,6 +156,7 @@ async function fastRefresh() {
   if (!liveSession()) { showMovements(); return; }
   fastBusy = true;
   try {
+    let rendered = false;
     const files = ["data/alert.json"];
     if (["localhost", "127.0.0.1"].includes(window.location?.hostname)) files.push("live-market.json");
     await Promise.allSettled(files.map(async file => {
@@ -159,9 +165,12 @@ async function fastRefresh() {
       else if (!(parseTimestampMs(data.timestamp) < parseTimestampMs(cache[file]?.timestamp))) cache[file] = data;
       if (cached("data/alert.json")) rerenderAlertsIfLoaded();
       else showMovements();
+      rendered = true;
     }));
-    if (cached("data/alert.json")) rerenderAlertsIfLoaded();
-    else showMovements();
+    if (!rendered) {
+      if (cached("data/alert.json")) rerenderAlertsIfLoaded();
+      else showMovements();
+    }
   } finally { fastBusy = false; }
 }
 let pageSuspended = false;

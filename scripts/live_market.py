@@ -18,6 +18,13 @@ from import_monitor_signals import (ROOT, INVESTMENT_ROOT, DEFAULT_SIGNAL_LOG, T
 CALENDAR = ROOT / "config/cn-market-calendar.json"
 LIVE = ROOT / "live-market.json"
 
+# A reference pair is not a breadth count and cannot confirm a board signal.
+RELATED = {"通信设备": ("光模块/CPO","交换机/高速以太网"),
+           "自动化设备": ("机器人/工业自动化",),
+           "半导体": ("半导体设备平台","半导体零部件弹性","存储芯片","封装","硅片"),
+           "医疗服务": ("创新药/CRO研发服务",), "化学制药": ("化学制药",),
+           "电子化学品Ⅱ": ("CMP/靶材/材料耗材","光刻胶/光刻机催化")}
+
 
 def fresh(rows, now, ttl=60):
     result = {}
@@ -184,6 +191,12 @@ class Scanner:
             cards.append(event)
         return cards
 
+    def reference_pair(self, board, rows):
+        codes = dict.fromkeys(s["symbol"] for theme in RELATED.get(board["name"],())
+                              for s in self.groups.get(theme,()) if s["symbol"] in rows)
+        # Preserve group order rather than picking only favorable moves.
+        return [rows[k] for k in list(codes)[:2]]
+
     def scan(self, quotes, now):
         t = now.timestamp()
         while self.history and self.history[0][0] < t-630:
@@ -244,8 +257,14 @@ class Scanner:
                 self.ranks.clear()
                 self.last_board.clear()
                 self.resume_at = now
+            if rows and self.history and now.timestamp()-self.history[-1][0]>60:
+                self.waves = WaveBook()
+                self.resume_at = now
             self.last_cycle = now
             events = self.scan(rows, now)+self.board_moves(boards, now)
+            for board in boards:
+                if board.get("move") and not board.get("confirmed"):
+                    board["related"] = self.reference_pair(board, rows)
             grouped = {}
             for event in events:
                 key = ALIASES.get(event["sector"], event["sector"])

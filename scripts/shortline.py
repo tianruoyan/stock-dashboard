@@ -109,4 +109,3 @@ def prioritize(cards):
         seen.add(pair)
         result.append(c)
     return result
-
