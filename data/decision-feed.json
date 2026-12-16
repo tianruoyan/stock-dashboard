@@ -1,20 +1,21 @@
 {
-  "timestamp": "2026-12-16T09:30:02+08:00",
+  "timestamp": "2026-12-16T09:39:28+08:00",
   "current_signal_date": "2026-12-16",
   "quality_gate": {
     "status": "degraded",
-    "summary": "共 5 条检查提示，其中 4 条需处理、1 条背景记录（2 个价格/行情复核，3 个背景复核）。",
+    "summary": "共 5 条检查提示，其中 4 条需处理、1 条背景记录（1 个价格/行情复核，1 个信号复核，3 个背景复核）。",
     "decision_flags": [
-      "行情/涨跌幅需二次源复核"
+      "机会信号需降权转验证",
+      "盘中异动源降级，alert 类信号降权"
     ],
     "blocking_count": 0,
-    "price_review_count": 2,
+    "price_review_count": 1,
     "background_review_count": 3
   },
   "summary": "09:19已取得的指数下跌居多：上证指数-0.01%、深证成指+0.00%、创业板指+0.00%、科创50+0.00%、沪深300-0.01%。行业表现居前：农林牧渔+0.00%、农产品加工+0.00%、饲料+0.00%；居后：农林牧渔+0.00%、农产品加工+0.00%、饲料+0.00%。涨停0只、跌停0只、炸板0只；全市场上涨与下跌家数暂未取得，不把旧…",
   "observation_coverage": {
     "summary": "主动扫描捕捉 1 条：盘中市场状态",
-    "independent_count": 4,
+    "independent_count": 5,
     "inherited_count": 4,
     "active_market_count": 1,
     "postmarket_scan_count": 0,
@@ -29,21 +30,21 @@
     "stance": "无明确机会，控制回撤",
     "action": "优先处理风险项，等待新线或主线重新确认。",
     "reasons": [
-      "共 5 条检查提示，其中 4 条需处理、1 条背景记录（2 个价格/行情复核，3 个背景复核）。",
-      "A/B级风险 3 条",
+      "共 5 条检查提示，其中 4 条需处理、1 条背景记录（1 个价格/行情复核，1 个信号复核，3 个背景复核）。",
+      "A/B级风险 4 条",
       "可用机会 0 条，降权候选 0 条",
       "先处理：二次行情复核（source-health.json）"
     ],
     "risk_focus": [
+      "全市场亏钱效应",
       "数据质量降级",
-      "盘中市场状态",
-      "主线变化：盘中市场状态"
+      "盘中市场状态"
     ],
     "upgrade_watch": [],
     "verification_focus": [
-      "看澜起科技能否守住开盘价138.00元，佰维存储能否同步走强。",
-      "看沪电股份能否守住开盘价76.82元，生益科技能否同步走强。",
-      "看绿的谐波和埃斯顿开盘后能否同步上涨。"
+      "看长电科技能否守住开盘价55.01元，兆易创新能否同步走强。",
+      "看中国巨石能否守住开盘价28.02元，沪电股份能否同步走强。",
+      "看步科股份能否守住开盘价99.00元，绿的谐波能否同步走强。"
     ],
     "quality_actions": [
       {
@@ -53,17 +54,23 @@
         "unblock_condition": "price_review=0 或相关来源标记 trusted/cross verified。"
       },
       {
-        "label": "背景来源复核",
-        "file": "midday.json",
-        "next_step": "补官方/交易所/公司公告来源；未补齐前不升级为核心依据。",
-        "unblock_condition": "官方来源补齐或确认不影响交易触发。"
+        "label": "信号结构复核",
+        "file": "alert.json",
+        "next_step": "修正字段结构、证据、触发原因和升级条件；未通过前降权展示。",
+        "unblock_condition": "signal_review=0，decision-feed/核心 JSON 契约通过。"
       }
     ]
   },
   "signal_queue": {
-    "summary": "无可用机会，3 条风险优先，5 条只做验证，0 条禁用直用。",
+    "summary": "无可用机会，4 条风险优先，5 条只做验证，0 条禁用直用。",
     "active_opportunities": [],
     "trackable_risks": [
+      {
+        "title": "全市场亏钱效应",
+        "grade": "A",
+        "use_action": "可跟踪",
+        "reason": "次日先看跌停/炸板是否收敛，再判断强线能否从抱团转扩散。"
+      },
       {
         "title": "数据质量降级",
         "grade": "A",
@@ -88,25 +95,25 @@
         "title": "盘中追踪：存储/HBM",
         "grade": "A",
         "use_action": "可跟踪",
-        "reason": "看澜起科技能否守住开盘价138.00元，佰维存储能否同步走强。"
+        "reason": "看长电科技能否守住开盘价55.01元，兆易创新能否同步走强。"
       },
       {
         "title": "盘中追踪：PCB/电子布",
         "grade": "A",
         "use_action": "可跟踪",
-        "reason": "看沪电股份能否守住开盘价76.82元，生益科技能否同步走强。"
+        "reason": "看中国巨石能否守住开盘价28.02元，沪电股份能否同步走强。"
       },
       {
         "title": "盘中追踪：机器人/工业自动化",
-        "grade": "B",
-        "use_action": "等待确认",
-        "reason": "看绿的谐波和埃斯顿开盘后能否同步上涨。"
+        "grade": "A",
+        "use_action": "可跟踪",
+        "reason": "看步科股份能否守住开盘价99.00元，绿的谐波能否同步走强。"
       },
       {
         "title": "盘中追踪：AI算力",
-        "grade": "B",
-        "use_action": "等待确认",
-        "reason": "若低开，先看浪潮信息和工业富联能否一起收复昨收。"
+        "grade": "A",
+        "use_action": "可跟踪",
+        "reason": "看中科曙光能否守住开盘价82.00元，工业富联能否同步走强。"
       },
       {
         "title": "验证条件",
@@ -120,14 +127,55 @@
   "opportunities": [],
   "risks": [
     {
+      "title": "全市场亏钱效应",
+      "type": "market_breadth",
+      "trigger_reason": "风控兜底触发：市场宽度、数据质量或回撤条件触发风险优先。",
+      "conclusion": "跌停、炸板或大跌家数偏高，强线不能外推成全面进攻。",
+      "confidence": "high",
+      "evidence": [
+        "跌停约140.0只",
+        "炸板约140.0只"
+      ],
+      "source_files": [
+        "postmarket.json",
+        "intraday.json"
+      ],
+      "watch_next": [
+        "次日先看跌停/炸板是否收敛，再判断强线能否从抱团转扩散。"
+      ],
+      "invalidation": "跌停和炸板显著回落，同时涨停扩散到多个新方向。",
+      "tags": [
+        "仓位",
+        "风控"
+      ],
+      "quality_flags": [],
+      "tone": "risk",
+      "discovery_type": "risk_guardrail",
+      "evidence_score": 81,
+      "missing_evidence": [],
+      "next_action": "次日先看跌停/炸板是否收敛，再判断强线能否从抱团转扩散。",
+      "observation_source": "系统风控扫描",
+      "independent_observation": true,
+      "signal_score": 96,
+      "signal_grade": "A",
+      "use_action": "可跟踪",
+      "use_reasons": [
+        "有可核验证据",
+        "有下一步验证",
+        "有证伪条件",
+        "有来源文件",
+        "证据链较完整"
+      ]
+    },
+    {
       "title": "数据质量降级",
       "type": "data_quality",
       "trigger_reason": "风控兜底触发：市场宽度、数据质量或回撤条件触发风险优先。",
-      "conclusion": "共 5 条检查提示，其中 4 条需处理、1 条背景记录（2 个价格/行情复核，3 个背景复核）。",
+      "conclusion": "共 5 条检查提示，其中 4 条需处理、1 条背景记录（1 个价格/行情复核，1 个信号复核，3 个背景复核）。",
       "confidence": "high",
       "evidence": [
         "资料适用日期不是当前交易日：2026-12-15",
-        "资料适用日期不是当前交易日：2026-12-11"
+        "alerts[1] 候选异动未达到最低短周期价格、方向占比和成交门槛，不得作为当前候选展示"
       ],
       "source_files": [
         "quality-report.json",
@@ -250,31 +298,34 @@
       "title": "盘中追踪：存储/HBM",
       "type": "opportunity_watch",
       "trigger_reason": "盘前/晚间注意点已转为盘中追踪清单，等待实时行情触发。",
-      "conclusion": "2只中有1只不低于开盘价。还没有股票翻红，先看能否止跌。",
+      "conclusion": "5只中有3只不低于开盘价。还没有股票翻红，先看能否止跌。",
       "confidence": "low",
       "evidence": [
-        "澜起科技（688008）-0.66%，09:30:00，腾讯财经HTTP",
-        "佰维存储（688525）-1.53%，09:30:00，腾讯财经HTTP"
+        "澜起科技（688008）-1.08%，09:39:24，腾讯财经HTTP",
+        "兆易创新（603986）-1.53%，09:39:22，腾讯财经HTTP",
+        "江波龙（301308）-1.18%，09:39:21，腾讯财经HTTP",
+        "佰维存储（688525）-1.50%，09:39:21，腾讯财经HTTP",
+        "长电科技（600584）-0.57%，09:39:22，腾讯财经HTTP"
       ],
       "source_files": [
         "opportunity-watch.json"
       ],
       "watch_next": [
-        "看澜起科技能否守住开盘价138.00元，佰维存储能否同步走强。"
+        "看长电科技能否守住开盘价55.01元，兆易创新能否同步走强。"
       ],
-      "invalidation": "若澜起科技和佰维存储都跌到开盘价下方，先放弃这次走强预期。",
+      "invalidation": "若长电科技和兆易创新都跌到开盘价下方，先放弃这次走强预期。",
       "tags": [
         "科技硬件链"
       ],
       "quality_flags": [],
       "tone": "neutral",
       "discovery_type": "premarket_watch_queue",
-      "evidence_score": 81,
+      "evidence_score": 90,
       "missing_evidence": [],
-      "next_action": "看澜起科技能否守住开盘价138.00元，佰维存储能否同步走强。",
+      "next_action": "看长电科技能否守住开盘价55.01元，兆易创新能否同步走强。",
       "observation_source": "数据派生",
       "independent_observation": false,
-      "signal_score": 83,
+      "signal_score": 92,
       "signal_grade": "A",
       "use_action": "可跟踪",
       "use_reasons": [
@@ -289,31 +340,33 @@
       "title": "盘中追踪：PCB/电子布",
       "type": "opportunity_watch",
       "trigger_reason": "盘前/晚间注意点已转为盘中追踪清单，等待实时行情触发。",
-      "conclusion": "2只中有1只不低于开盘价。还没有股票翻红，先看能否止跌。",
+      "conclusion": "4只中有2只不低于开盘价。还没有股票翻红，先看能否止跌。",
       "confidence": "low",
       "evidence": [
-        "沪电股份（002463）-1.31%，09:30:00，腾讯财经HTTP",
-        "生益科技（600183）-1.39%，09:30:00，腾讯财经HTTP"
+        "沪电股份（002463）-2.30%，09:39:21，腾讯财经HTTP",
+        "中国巨石（600176）-0.70%，09:39:22，腾讯财经HTTP",
+        "国际复材（301526）-1.27%，09:39:21，腾讯财经HTTP",
+        "生益科技（600183）-1.74%，09:39:21，腾讯财经HTTP"
       ],
       "source_files": [
         "opportunity-watch.json"
       ],
       "watch_next": [
-        "看沪电股份能否守住开盘价76.82元，生益科技能否同步走强。"
+        "看中国巨石能否守住开盘价28.02元，沪电股份能否同步走强。"
       ],
-      "invalidation": "若沪电股份和生益科技都跌到开盘价下方，先放弃这次走强预期。",
+      "invalidation": "若中国巨石和沪电股份都跌到开盘价下方，先放弃这次走强预期。",
       "tags": [
         "科技硬件链"
       ],
       "quality_flags": [],
       "tone": "neutral",
       "discovery_type": "premarket_watch_queue",
-      "evidence_score": 81,
+      "evidence_score": 90,
       "missing_evidence": [],
-      "next_action": "看沪电股份能否守住开盘价76.82元，生益科技能否同步走强。",
+      "next_action": "看中国巨石能否守住开盘价28.02元，沪电股份能否同步走强。",
       "observation_source": "数据派生",
       "independent_observation": false,
-      "signal_score": 83,
+      "signal_score": 92,
       "signal_grade": "A",
       "use_action": "可跟踪",
       "use_reasons": [
@@ -328,32 +381,34 @@
       "title": "盘中追踪：机器人/工业自动化",
       "type": "opportunity_watch",
       "trigger_reason": "盘前/晚间注意点已转为盘中追踪清单，等待实时行情触发。",
-      "conclusion": "目前只有绿的谐波的行情，还看不出板块是否跟涨。",
+      "conclusion": "3只中有3只不低于开盘价。步科股份领涨，观察能否带动其他股票。",
       "confidence": "low",
       "evidence": [
-        "绿的谐波（688017）+0.34%，09:30:00，腾讯财经HTTP"
+        "埃斯顿（002747）+3.10%，09:39:21，腾讯财经HTTP",
+        "步科股份（688160）+3.52%，09:39:19，腾讯财经HTTP",
+        "绿的谐波（688017）+3.05%，09:39:21，腾讯财经HTTP"
       ],
       "source_files": [
         "opportunity-watch.json"
       ],
       "watch_next": [
-        "看绿的谐波和埃斯顿开盘后能否同步上涨。"
+        "看步科股份能否守住开盘价99.00元，绿的谐波能否同步走强。"
       ],
-      "invalidation": "若仅一只冲高，不当成板块机会。",
+      "invalidation": "若步科股份和绿的谐波都跌到开盘价下方，先放弃这次走强预期。",
       "tags": [
         "机器人/工业自动化"
       ],
       "quality_flags": [],
       "tone": "neutral",
       "discovery_type": "premarket_watch_queue",
-      "evidence_score": 89,
+      "evidence_score": 100,
       "missing_evidence": [],
-      "next_action": "看绿的谐波和埃斯顿开盘后能否同步上涨。",
+      "next_action": "看步科股份能否守住开盘价99.00元，绿的谐波能否同步走强。",
       "observation_source": "数据派生",
       "independent_observation": false,
-      "signal_score": 76,
-      "signal_grade": "B",
-      "use_action": "等待确认",
+      "signal_score": 90,
+      "signal_grade": "A",
+      "use_action": "可跟踪",
       "use_reasons": [
         "有可核验证据",
         "有下一步验证",
@@ -366,38 +421,40 @@
       "title": "盘中追踪：AI算力",
       "type": "opportunity_watch",
       "trigger_reason": "盘前/晚间注意点已转为盘中追踪清单，等待实时行情触发。",
-      "conclusion": "目前只有浪潮信息的行情，还看不出板块是否跟涨。",
+      "conclusion": "3只中有3只不低于开盘价。中科曙光领涨，观察能否带动其他股票。",
       "confidence": "low",
       "evidence": [
-        "浪潮信息（000977）-1.05%，09:30:00，腾讯财经HTTP"
+        "工业富联（601138）-0.41%，09:39:21，腾讯财经HTTP",
+        "浪潮信息（000977）-0.23%，09:39:21，腾讯财经HTTP",
+        "中科曙光（603019）+1.06%，09:39:23，腾讯财经HTTP"
       ],
       "source_files": [
         "opportunity-watch.json"
       ],
       "watch_next": [
-        "若低开，先看浪潮信息和工业富联能否一起收复昨收。"
+        "看中科曙光能否守住开盘价82.00元，工业富联能否同步走强。"
       ],
-      "invalidation": "若浪潮信息和工业富联都跌破开盘价，先回避；只有一只走强也不追。",
+      "invalidation": "若中科曙光和工业富联都跌到开盘价下方，先放弃这次走强预期。",
       "tags": [
-        "科技硬件链",
-        "风控"
+        "科技硬件链"
       ],
       "quality_flags": [],
       "tone": "neutral",
       "discovery_type": "premarket_watch_queue",
-      "evidence_score": 74,
+      "evidence_score": 88,
       "missing_evidence": [],
-      "next_action": "若低开，先看浪潮信息和工业富联能否一起收复昨收。",
+      "next_action": "看中科曙光能否守住开盘价82.00元，工业富联能否同步走强。",
       "observation_source": "数据派生",
       "independent_observation": false,
-      "signal_score": 71,
-      "signal_grade": "B",
-      "use_action": "等待确认",
+      "signal_score": 90,
+      "signal_grade": "A",
+      "use_action": "可跟踪",
       "use_reasons": [
         "有可核验证据",
         "有下一步验证",
         "有证伪条件",
-        "有来源文件"
+        "有来源文件",
+        "证据链较完整"
       ]
     },
     {
