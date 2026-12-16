@@ -19,8 +19,8 @@ const read = code => vm.runInContext(code, context);
 const put = (file, data) => read(`cache[${JSON.stringify(file)}] = ${JSON.stringify(data)}`);
 put('config/cn-market-calendar.json', JSON.parse(fs.readFileSync(path.join(ROOT,'config/cn-market-calendar.json'),'utf8')));
 const rows = [
-  {name:'新易盛',code:'sz300502',change_pct:-9,quote_time:'2026-10-22T10:06:03+08:00',source:'测试行情'},
-  {name:'中际旭创',code:'sz300308',change_pct:-6,quote_time:'2026-10-22T10:06:04+08:00',source:'测试行情'}
+  {name:'新易盛',code:'sz300502',change_pct:-9,quote_time:'2026-10-22T10:09:03+08:00',source:'测试行情'},
+  {name:'中际旭创',code:'sz300308',change_pct:-6,quote_time:'2026-10-22T10:09:04+08:00',source:'测试行情'}
 ];
 const item = {theme:'CPO/光模块',status:'risk_observation',priority:'high',watch_stocks:['新易盛','中际旭创'],
   assessment:'代表股明显走弱，先看下跌风险，暂不列为优先机会。', representative_quotes:rows,
@@ -36,13 +36,13 @@ check(!/高优先|中优先|等待触发的盘前重点/.test(html),'legacy prio
 check(!/risk_observation|last_checked_at|source_as_of|undefined|NaN|\[object Object\]/.test(html),'no engineering states');
 const staleAlert={sector:'CPO/光模块',reason:'CPO/光模块',time:'09:30:00',valid_until:'2026-10-22T09:35:00+08:00'};
 check(context.renderOpportunityWatchQueue([staleAlert]).includes('风险观察'),'old alerts cannot suppress current risk');
-now=Date.parse('2026-10-22T10:27:00+08:00');html=context.renderOpportunityWatchQueue();
-check(html.includes('等待行情核对') && !html.includes('先看下跌风险'),'clock expiry withdraws old risk conclusion');
+now=Date.parse('2026-10-22T10:10:35+08:00');html=context.renderOpportunityWatchQueue();
+check(html.includes('等最新报价') && !html.includes('先看下跌风险'),'90-second expiry withdraws old risk conclusion');
 check(!html.includes('-9.00%'),'expired quote is not presented as current');
 now=Date.parse('2026-10-22T10:10:00+08:00');
 put('data/watchlist-quotes.json',{stocks:rows.map(q=>({...q,change_pct:3,quote_time:'20261022100959'}))});
 html=context.renderOpportunityWatchQueue();
-check(html.includes('等待行情核对') && !html.includes('先看下跌风险'),'new quote withdraws old conclusion until rechecked');
+check(html.includes('等最新报价') && !html.includes('先看下跌风险'),'new quote withdraws old conclusion until rechecked');
 let rerenders=0;context.renderWatchlistDecision=()=>{};context.rerenderAlertsIfLoaded=()=>{rerenders++;};
 context.render('data/watchlist-quotes.json',{});check(rerenders===1,'quote update rerenders queue');
 put('data/watchlist-quotes.json',{stocks:[]});
@@ -62,5 +62,5 @@ put('data/opportunity-watch.json',{...report,timestamp:'2026-10-22T09:20:00+08:0
   status:'premarket_watch',assessment:'盘前关注，开盘再看',representative_quotes:[],last_checked_at:'2026-10-22T09:20:00+08:00'}]});
 check(context.renderOpportunityWatchQueue().includes('盘前关注 · 等开盘确认'),'preopen label distinct');
 now=Date.parse('2026-10-22T09:30:00+08:00');
-check(context.renderOpportunityWatchQueue().includes('等待行情核对'),'market open requires new evaluation');
+check(context.renderOpportunityWatchQueue().includes('等最新报价'),'market open requires new evaluation');
 console.log(`PASS ${checks} opportunity watch UI assertions.`);

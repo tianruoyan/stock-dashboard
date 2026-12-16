@@ -11,6 +11,7 @@ from datetime import datetime
 from urllib.request import Request, urlopen
 
 from build_opportunity_watch import assess_item, stamp
+from shortline import WaveBook, ALIASES, prioritize
 from import_monitor_signals import (ROOT, INVESTMENT_ROOT, DEFAULT_SIGNAL_LOG, TZ,
                                     market_mode, read_json, write_json)
 
@@ -20,7 +21,7 @@ LIVE = ROOT / "live-market.json"
 
 def fresh(rows, now, ttl=60):
     result = {}
-    for rank, q in enumerate(rows, 1):
+    for q in rows:
         at = stamp(q.get("quote_time"))
         if (at and 0 <= (now-at).total_seconds() <= ttl and q.get("source") and q.get("name")
                 and re.fullmatch(r"(?:(?:sh|sz|bj))?\d{6}", str(q.get("code") or ""))
@@ -89,7 +90,7 @@ def market_ranks(kind, order):
     with urlopen(Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=4) as response:
         rows = json.load(response)["data"]["diff"]
     result = []
-    for q in rows:
+    for rank, q in enumerate(rows, 1):
         if not all(isinstance(q.get(k), (int, float)) for k in ("f124", "f3", "f104", "f105")):
             continue
         if not q.get("f14") or not re.fullmatch(r"BK\d+",str(q.get("f12"))) or not math.isfinite(q["f3"]):
@@ -117,6 +118,9 @@ class Scanner:
         self.groups.update({k: v["stocks"] for k,v in config.get("old_deng", {}).items()})
         self.history = deque()
         self.active = {}
+        self.waves = WaveBook()
+        self.last_cycle = None
+        self.resume_at = None
         self.ranks = {}
         self.last_board = {}
         self.requested = {}
@@ -168,7 +172,8 @@ class Scanner:
             q["confirmed"] = True
             event = dict(sector=q["name"], type=("跌幅排名前移" if down else "涨幅排名前移") if base is minute else label,
                          risk=down, time=now.isoformat(timespec="seconds"), leaders=peers[:2],
-                         delta=q["delta"], seconds=q["seconds"], as_of=q["at"], source=q["source"] if "source" in q else "东方财富",
+                         delta=q["delta"], seconds=q["seconds"], as_of=q["at"], source=q.get("source","东方财富"),
+                         count=q["up"]+q["down"],rising=q["up"],scope="board",
                          action="若领跌股继续走低，先别急着接。" if down else "若跟涨股回落、只剩一只冲高，先不追。")
             last = self.last_board.get(key)
             if last and last["type"] == event["type"] and (now-stamp(last["time"])).total_seconds()<300:
@@ -230,12 +235,39 @@ class Scanner:
             q["peers"] = list(fresh((constituents or {}).get(q["code"], []), now).values())
         minute = now.hour*60 + now.minute
         active = 570 <= minute < 690 or 780 <= minute < 900
-        cards = self.scan(rows, now)+self.board_moves(boards, now) if active else []
+        cards = []
+        if active:
+            if self.last_cycle and (now-self.last_cycle).total_seconds()>60:
+                self.waves = WaveBook()
+                self.history.clear()
+                self.active.clear()
+                self.ranks.clear()
+                self.last_board.clear()
+                self.resume_at = now
+            self.last_cycle = now
+            events = self.scan(rows, now)+self.board_moves(boards, now)
+            grouped = {}
+            for event in events:
+                key = ALIASES.get(event["sector"], event["sector"])
+                if key not in grouped or event["risk"] and not grouped[key]["risk"]:
+                    grouped[key] = event
+            cards = [self.waves.observe(e,now) for e in grouped.values()]
+            cards.extend(self.waves.idle(now,rows))
+            cards = prioritize(cards)
         self.pending = [q for q in boards if q["code"].startswith("BK")]
         live = dict(timestamp=now.isoformat(timespec="seconds"), count=len(rows), watch=watch,
                     as_of=max((q["quote_time"] for q in rows.values()), default=None),
-                    boards=boards, cards=sorted(cards, key=lambda c:c["time"], reverse=True))
+                    resumed=self.resume_at.isoformat(timespec="seconds") if self.resume_at and
+                        (now-self.resume_at).total_seconds()<180 else None,
+                    boards=boards, cards=cards)
         write_json(LIVE, live)
+        changes = list(self.waves.milestones(cards))
+        if changes:
+            path = ROOT/"logs"/f"shortline-{now.date()}.jsonl"
+            path.parent.mkdir(exist_ok=True)
+            with path.open("a", encoding="utf8") as out:
+                for c in changes:
+                    out.write(json.dumps(c,ensure_ascii=False)+"\n")
         if active and (minute != self.last_audit or
                        (bool(rows) and not self.audit_stocks) or (bool(boards) and not self.audit_boards)):
             if minute != self.last_audit:

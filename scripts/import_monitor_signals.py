@@ -453,7 +453,8 @@ def representative_leaders(kind: str, details: dict[str, Any], side: str) -> lis
             leaders.append({
                 "name": name,
                 "code": str(row.get("symbol") or ""),
-                "change_pct": round(day_change or 0.0, 4),
+                "change_pct": round(day_change, 4) if day_change is not None else None,
+                "price": as_float(row.get("price")),
                 "metric_label": "日内",
                 "quote_time": row.get("timestamp"),
                 "source": row.get("source") or "腾讯财经HTTP",
@@ -486,6 +487,7 @@ def representative_leaders(kind: str, details: dict[str, Any], side: str) -> lis
             "name": name,
             "code": str(tick.get("symbol") or ""),
             "price": as_float(tick.get("price")),
+            "day_change_pct": day_change,
             "change_pct": round(speed if speed is not None else day_change, 4),
             **({"metric_label": "日内"} if speed is None else {}),
             "quote_time": tick.get("timestamp"),

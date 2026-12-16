@@ -112,6 +112,25 @@ def events(root, now):
             yield event
 
 
+def wave_summary(root, now):
+    # Never infer card impressions from archived raw detections.
+    path = root/"logs"/f"shortline-{now.date()}.jsonl"
+    if not path.exists():
+        return None
+    waves = {}
+    for line in path.read_text().splitlines():
+        try:
+            item = json.loads(line)
+            start, update = (parse_datetime(item[key]) for key in ("started","updated"))
+            if start and update and start.date()==now.date() and start<=update<=now:
+                waves.setdefault((item["sector"],start),set()).add(item["level"])
+        except (KeyError, ValueError, TypeError):
+            continue
+    if waves:
+        return dict(total=len(waves), focus=sum("focus" in x for x in waves.values()),
+                    risk=sum("risk" in x for x in waves.values()))
+
+
 def first_events(root, now):
     seen = {}
     for event in sorted(events(root, now), key=lambda e:e["time"]):
@@ -290,7 +309,7 @@ def collect(root, now, post):
     swings = [turning_point(name,*paths[k],entries) for k,name in ranked.items() if k in paths]
     return dict(version=2,date=day, source="腾讯财经分时", timestamp=now.isoformat(timespec="seconds"),
                 timeline=lines, industries=industries, signals=signals, events=len(entries), pairs=pairs,
-                coverage=scan_coverage(root, now),
+                coverage=scan_coverage(root, now), waves=wave_summary(root, now),
                 swings=sorted(filter(None,swings),key=lambda q:abs(q["delta"]),reverse=True),
                 missing=len(codes.union(INDEX_CODES)-paths.keys()))
 
