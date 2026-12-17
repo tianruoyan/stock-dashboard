@@ -3224,7 +3224,7 @@ function renderAlerts(data) {
   if (invalidated.invalidated) {
     showMovements([]);
     if (recentLive()?.cards?.some(c=>c.level)) {
-      document.getElementById("alerts-summary").innerHTML = "";
+      renderAlertsSummary([], data.timestamp, invalidated);
       el.innerHTML = '<p class="muted">目前只展示快速跟踪结果，正式提醒暂未更新。</p>';
       return;
     }
@@ -3250,7 +3250,7 @@ function renderAlerts(data) {
 
   renderAlertsSummary(displayAlerts, data.timestamp, null, data);
   if (liveSession() && (merged.size || recentLive()?.cards?.length) && !displayAlerts.some(a=>isAlertFresh(a,now))) {
-    document.getElementById("alerts-summary").innerHTML="";
+    document.getElementById("alerts-summary").innerHTML='<p class="muted">快速跟踪正在运行，暂无新的正式提醒。</p>';
   }
   if (data.sample_notice && data.source_status !== "monitor_session_closed") {
     const summary = document.getElementById("alerts-summary");
@@ -3748,7 +3748,7 @@ function renderAlertsSummary(alerts, timestamp, invalidatedState = null, sourceD
   }
   if (sourceData?.source_status === "monitor_live_no_trigger") {
     const live = recentLive();
-    el.innerHTML = !live?.count || live.cards.length || live.boards.some(q=>q.move) ? "" :
+    el.innerHTML = !live?.count || live.cards.length || live.boards.some(q=>q.move) ? '<p class="muted">盘中监控暂无新的正式提醒。</p>' :
       '<p class="muted">' + escapeHtml(formatUpdateTime(live.as_of)) + ' · 跟踪范围内暂未发现新的急涨急跌。</p>';
     return;
   }
