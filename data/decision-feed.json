@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-17T11:32:00+08:00",
+  "timestamp": "2026-12-17T11:32:35+08:00",
   "current_signal_date": "2026-12-17",
   "quality_gate": {
     "status": "degraded",
@@ -11,15 +11,15 @@
     "price_review_count": 2,
     "background_review_count": 2
   },
-  "summary": "11:30 收盘，五个指数中有 3 个上涨。创业板指（+0.20%）相对最强，科创50（-0.44%）相对最弱。 数据质量：共 4 条检查提示，其中 3 条需处理、1 条背景记录（2 个价格/行情复核，2 个背景复核）。",
+  "summary": "11:30午收，创业板指相对最强，科创50相对最弱。 数据质量：共 4 条检查提示，其中 3 条需处理、1 条背景记录（2 个价格/行情复核，2 个背景复核）。",
   "observation_coverage": {
     "summary": "主动扫描捕捉 1 条：指数与行业分化",
-    "independent_count": 4,
+    "independent_count": 5,
     "inherited_count": 3,
     "active_market_count": 1,
     "postmarket_scan_count": 0,
     "topic_inherited_count": 0,
-    "verification_count": 1,
+    "verification_count": 2,
     "active_titles": [
       "指数与行业分化"
     ],
@@ -61,7 +61,7 @@
     ]
   },
   "signal_queue": {
-    "summary": "无可用机会，3 条风险优先，4 条只做验证，0 条禁用直用。",
+    "summary": "无可用机会，3 条风险优先，5 条只做验证，0 条禁用直用。",
     "active_opportunities": [],
     "trackable_risks": [
       {
@@ -107,6 +107,12 @@
         "grade": "B",
         "use_action": "等待确认",
         "reason": "关注指数与个股宽度是否同向。"
+      },
+      {
+        "title": "风控验证",
+        "grade": "B",
+        "use_action": "等待确认",
+        "reason": "核对行业扩散与上涨家数，注意午前宽度来源降级。"
       }
     ],
     "disabled_signals": []
@@ -245,11 +251,11 @@
       "conclusion": "5只中有0只不低于开盘价。兆易创新领涨，观察能否带动其他股票。",
       "confidence": "low",
       "evidence": [
-        "澜起科技（688008）+0.91%，11:31:41，腾讯财经HTTP",
-        "兆易创新（603986）+1.29%，11:31:54，腾讯财经HTTP",
+        "澜起科技（688008）+0.91%，11:32:11，腾讯财经HTTP",
+        "兆易创新（603986）+1.29%，11:32:24，腾讯财经HTTP",
         "江波龙（301308）+0.02%，11:31:57，腾讯财经HTTP",
-        "佰维存储（688525）+0.12%，11:31:47，腾讯财经HTTP",
-        "长电科技（600584）-0.25%，11:31:42，腾讯财经HTTP"
+        "佰维存储（688525）+0.12%，11:32:17，腾讯财经HTTP",
+        "长电科技（600584）-0.25%，11:32:12，腾讯财经HTTP"
       ],
       "source_files": [
         "opportunity-watch.json"
@@ -288,8 +294,8 @@
       "confidence": "low",
       "evidence": [
         "埃斯顿（002747）-1.06%，11:31:39，腾讯财经HTTP",
-        "步科股份（688160）+4.83%，11:31:34，腾讯财经HTTP",
-        "绿的谐波（688017）+1.10%，11:31:44，腾讯财经HTTP"
+        "步科股份（688160）+4.83%，11:32:34，腾讯财经HTTP",
+        "绿的谐波（688017）+1.10%，11:32:14，腾讯财经HTTP"
       ],
       "source_files": [
         "opportunity-watch.json"
@@ -327,9 +333,9 @@
       "conclusion": "3只中有2只不低于开盘价。工业富联领涨，观察能否带动其他股票。",
       "confidence": "low",
       "evidence": [
-        "工业富联（601138）+1.80%，11:31:59，腾讯财经HTTP",
+        "工业富联（601138）+1.80%，11:32:29，腾讯财经HTTP",
         "浪潮信息（000977）+0.28%，11:31:36，腾讯财经HTTP",
-        "中科曙光（603019）-0.32%，11:31:47，腾讯财经HTTP"
+        "中科曙光（603019）-0.32%，11:32:17，腾讯财经HTTP"
       ],
       "source_files": [
         "opportunity-watch.json"
@@ -381,6 +387,41 @@
       "evidence_score": 35,
       "missing_evidence": [],
       "next_action": "关注指数与个股宽度是否同向。",
+      "observation_source": "验证队列",
+      "independent_observation": true,
+      "signal_score": 60,
+      "signal_grade": "B",
+      "use_action": "等待确认",
+      "use_reasons": [
+        "缺少证据",
+        "有下一步验证",
+        "有证伪条件",
+        "有来源文件"
+      ]
+    },
+    {
+      "title": "风控验证",
+      "type": "verification",
+      "trigger_reason": "验证队列触发：前序结论需要用下一交易窗口确认或证伪。",
+      "conclusion": "核对行业扩散与上涨家数，注意午前宽度来源降级。",
+      "confidence": "actionable",
+      "evidence": [],
+      "source_files": [
+        "midday.json"
+      ],
+      "watch_next": [
+        "核对行业扩散与上涨家数，注意午前宽度来源降级。"
+      ],
+      "invalidation": "条件不出现或反向出现，即撤销对应方向判断。",
+      "tags": [
+        "风控"
+      ],
+      "quality_flags": [],
+      "tone": "risk",
+      "discovery_type": "verification_queue",
+      "evidence_score": 35,
+      "missing_evidence": [],
+      "next_action": "核对行业扩散与上涨家数，注意午前宽度来源降级。",
       "observation_source": "验证队列",
       "independent_observation": true,
       "signal_score": 60,
