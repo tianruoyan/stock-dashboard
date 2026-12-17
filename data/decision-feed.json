@@ -1,48 +1,52 @@
 {
-  "timestamp": "2026-12-17T15:05:41+08:00",
+  "timestamp": "2026-12-17T15:10:53+08:00",
   "current_signal_date": "2026-12-17",
   "quality_gate": {
     "status": "degraded",
-    "summary": "共 4 条检查提示，其中 3 条需处理、1 条背景记录（2 个价格/行情复核，2 个背景复核）。",
+    "summary": "共 3 条检查提示，其中 2 条需处理、1 条背景记录（2 个价格/行情复核，1 个背景复核）。",
     "decision_flags": [
       "行情/涨跌幅需二次源复核"
     ],
     "blocking_count": 0,
     "price_review_count": 2,
-    "background_review_count": 2
+    "background_review_count": 1
   },
-  "summary": "15:00检查，实际分析于15:03:26。指数截至2026-12-17T15:03:00+08:00为上证指数-0.17%、深证成指+0.07%、创业板指+0.31%、科创50-0.27%、沪深300-0.07%。行业靠前动物保健Ⅱ+4.59%、元件+2.40%、通信设备+1.77%，靠后渔业-2.19%、调味发酵品Ⅱ-1.80%、饮料乳品-1.74%。…",
+  "summary": "上证指数-0.17%、深证成指+0.07%、创业板指+0.31%、科创50-0.27%、沪深300-0.07%；两市成交额按上证与深证成指口径估算约13514.17亿元。 数据质量：共 3 条检查提示，其中 2 条需处理、1 条背景记录（2 个价格/行情复核，1 个背景复核）。",
   "observation_coverage": {
     "summary": "主动扫描捕捉 1 条：指数与行业分化",
-    "independent_count": 5,
+    "independent_count": 9,
     "inherited_count": 0,
     "active_market_count": 1,
-    "postmarket_scan_count": 0,
+    "postmarket_scan_count": 2,
     "topic_inherited_count": 0,
-    "verification_count": 2,
+    "verification_count": 3,
     "active_titles": [
       "指数与行业分化"
     ],
     "status": "active"
   },
   "decision_brief": {
-    "stance": "无明确机会，控制回撤",
-    "action": "优先处理风险项，等待新线或主线重新确认。",
+    "stance": "风险优先，只做验证",
+    "action": "不把候选方向当交易机会；先看风险收敛、数据恢复和核心承接。",
     "reasons": [
-      "共 4 条检查提示，其中 3 条需处理、1 条背景记录（2 个价格/行情复核，2 个背景复核）。",
-      "A/B级风险 3 条",
-      "可用机会 0 条，降权候选 0 条",
-      "先处理：二次行情复核（source-health.json）"
+      "共 3 条检查提示，其中 2 条需处理、1 条背景记录（2 个价格/行情复核，1 个背景复核）。",
+      "A/B级风险 4 条",
+      "风险优先冲突 1 条",
+      "可用机会 0 条，降权候选 2 条"
     ],
     "risk_focus": [
       "数据质量降级",
-      "指数与行业分化",
-      "主线变化：科技硬件链"
+      "行业相对弱势：渔业、调味发酵品Ⅱ、饮料乳品",
+      "指数与行业分化"
     ],
-    "upgrade_watch": [],
+    "upgrade_watch": [
+      "#1 主线变化：创新药/CRO：次日等待行业和代表股同步止跌。 数据质量恢复或二次行情源确认前，不升级为可用机会。",
+      "#2 行业相对强势：动物保健Ⅱ、元件、通信设备：明早看今天领涨的股票回落时能否守住开盘价。 补齐涨停/封板数量、成交放大和尾盘承接证据。 至少2-3只核心股强于板块ETF或指数。 数据质量恢复或二次行情源确认前，不升级为可用机会。"
+    ],
     "verification_focus": [
       "核对正式收盘宽度。",
-      "核对行业扩散与上涨家数，注意午前宽度来源降级。"
+      "核对行业扩散与上涨家数，注意午前宽度来源降级。",
+      "排名靠前：动物保健Ⅱ、元件、通信设备。看明早是否仍有多只股票跟涨。"
     ],
     "quality_actions": [
       {
@@ -53,14 +57,14 @@
       },
       {
         "label": "背景来源复核",
-        "file": "postmarket.json",
+        "file": "topics.json",
         "next_step": "补官方/交易所/公司公告来源；未补齐前不升级为核心依据。",
         "unblock_condition": "官方来源补齐或确认不影响交易触发。"
       }
     ]
   },
   "signal_queue": {
-    "summary": "无可用机会，3 条风险优先，2 条只做验证，0 条禁用直用。",
+    "summary": "无可用机会，4 条风险优先，5 条只做验证，2 条禁用直用。",
     "active_opportunities": [],
     "trackable_risks": [
       {
@@ -68,6 +72,12 @@
         "grade": "A",
         "use_action": "可跟踪",
         "reason": "污染 alert 修复前，盘中异动信号必须降权；观察池个股涨跌幅以已审计源为准。"
+      },
+      {
+        "title": "行业相对弱势：渔业、调味发酵品Ⅱ、饮料乳品",
+        "grade": "B",
+        "use_action": "等待确认",
+        "reason": "次日等待行业和代表股同步止跌。"
       },
       {
         "title": "指数与行业分化",
@@ -84,6 +94,18 @@
     ],
     "verification_queue": [
       {
+        "title": "主线变化：创新药/CRO",
+        "grade": "C",
+        "use_action": "降权观察",
+        "reason": "次日等待行业和代表股同步止跌。"
+      },
+      {
+        "title": "行业相对强势：动物保健Ⅱ、元件、通信设备",
+        "grade": "D",
+        "use_action": "仅复核",
+        "reason": "明早看今天领涨的股票回落时能否守住开盘价。"
+      },
+      {
         "title": "验证条件",
         "grade": "B",
         "use_action": "等待确认",
@@ -94,17 +116,133 @@
         "grade": "B",
         "use_action": "等待确认",
         "reason": "核对行业扩散与上涨家数，注意午前宽度来源降级。"
+      },
+      {
+        "title": "科技硬件链验证",
+        "grade": "B",
+        "use_action": "等待确认",
+        "reason": "排名靠前：动物保健Ⅱ、元件、通信设备。看明早是否仍有多只股票跟涨。"
       }
     ],
-    "disabled_signals": []
+    "disabled_signals": [
+      {
+        "title": "冲突主线机会",
+        "use_action": "禁用追高",
+        "reason": "同一主线存在风险优先冲突，只保留验证条件，不作为交易触发。"
+      },
+      {
+        "title": "行业相对强势：动物保健Ⅱ、元件、通信设备",
+        "grade": "D",
+        "use_action": "仅复核",
+        "reason": "明早看今天领涨的股票回落时能否守住开盘价。"
+      }
+    ]
   },
-  "opportunities": [],
+  "opportunities": [
+    {
+      "title": "主线变化：创新药/CRO",
+      "type": "theme_shift",
+      "trigger_reason": "主线变化扫描触发：升温/降温/抱团/风险状态出现边际变化。",
+      "conclusion": "创新药/CRO 有新出现或轮动增强迹象，需看次日扩散确认。",
+      "confidence": "low",
+      "evidence": [
+        "行业渔业 -2.19%。",
+        "行业调味发酵品Ⅱ -1.80%。",
+        "行业饮料乳品 -1.74%。",
+        "行业商用车 -1.43%。",
+        "行业化学制药 -1.28%。"
+      ],
+      "source_files": [
+        "postmarket.json"
+      ],
+      "watch_next": [
+        "次日等待行业和代表股同步止跌。"
+      ],
+      "invalidation": "创新药/CRO 需要次日竞价、量能和后排扩散共同确认。",
+      "tags": [
+        "创新药/CRO"
+      ],
+      "quality_flags": [
+        "行情/涨跌幅需二次源复核",
+        "全局数据降级，主线变化需二次确认"
+      ],
+      "tone": "good",
+      "discovery_type": "theme_shift_scan",
+      "evidence_score": 83,
+      "missing_evidence": [
+        "数据源降级需二次确认"
+      ],
+      "next_action": "次日等待行业和代表股同步止跌。",
+      "observation_source": "主线变化扫描",
+      "independent_observation": true,
+      "signal_score": 67,
+      "signal_grade": "C",
+      "use_action": "降权观察",
+      "use_reasons": [
+        "有可核验证据",
+        "有下一步验证",
+        "有证伪条件",
+        "有来源文件",
+        "数据质量降权"
+      ],
+      "upgrade_rank": 1,
+      "upgrade_priority": "优先验证",
+      "upgrade_condition": "次日等待行业和代表股同步止跌。 数据质量恢复或二次行情源确认前，不升级为可用机会。"
+    },
+    {
+      "title": "行业相对强势：动物保健Ⅱ、元件、通信设备",
+      "type": "theme",
+      "trigger_reason": "盘后主线扫描触发：热点持续性、代表股和尾盘校验进入次日观察。",
+      "conclusion": "只有当日收盘行业排名，不用单日排名替代连续性证据。",
+      "confidence": "low",
+      "evidence": [
+        "只有当日收盘行业排名，不用单日排名替代连续性证据。"
+      ],
+      "source_files": [
+        "postmarket.json"
+      ],
+      "watch_next": [
+        "明早看今天领涨的股票回落时能否守住开盘价。"
+      ],
+      "invalidation": "行业相对强势：动物保健Ⅱ、元件、通信设备核心股冲高回落、ETF转弱或后排不扩散，则机会降级为观察。",
+      "tags": [
+        "科技硬件链"
+      ],
+      "quality_flags": [
+        "行情/涨跌幅需二次源复核"
+      ],
+      "tone": "good",
+      "discovery_type": "postmarket_theme_scan",
+      "evidence_score": 33,
+      "missing_evidence": [
+        "缺少量化盘口证据",
+        "缺少代表股验证",
+        "数据源降级需二次确认"
+      ],
+      "next_action": "明早看今天领涨的股票回落时能否守住开盘价。",
+      "observation_source": "盘后结构扫描",
+      "independent_observation": true,
+      "signal_score": 41,
+      "signal_grade": "D",
+      "use_action": "仅复核",
+      "use_reasons": [
+        "有可核验证据",
+        "有下一步验证",
+        "有证伪条件",
+        "有来源文件",
+        "数据质量降权"
+      ],
+      "upgrade_rank": 2,
+      "upgrade_priority": "仅复核",
+      "upgrade_condition": "明早看今天领涨的股票回落时能否守住开盘价。 补齐涨停/封板数量、成交放大和尾盘承接证据。 至少2-3只核心股强于板块ETF或指数。 数据质量恢复或二次行情源确认前，不升级为可用机会。"
+    }
+  ],
   "risks": [
     {
       "title": "数据质量降级",
       "type": "data_quality",
       "trigger_reason": "风控兜底触发：市场宽度、数据质量或回撤条件触发风险优先。",
-      "conclusion": "共 4 条检查提示，其中 3 条需处理、1 条背景记录（2 个价格/行情复核，2 个背景复核）。",
+      "conclusion": "共 3 条检查提示，其中 2 条需处理、1 条背景记录（2 个价格/行情复核，1 个背景复核）。",
       "confidence": "high",
       "evidence": [
         "资料适用日期不是当前交易日：2026-12-16"
@@ -137,6 +275,48 @@
         "有下一步验证",
         "有证伪条件",
         "有来源文件"
+      ]
+    },
+    {
+      "title": "行业相对弱势：渔业、调味发酵品Ⅱ、饮料乳品",
+      "type": "theme",
+      "trigger_reason": "盘后风险扫描触发：收盘复盘出现持续性、尾盘或次日风险线。",
+      "conclusion": "弱势行业若继续低开且无核心修复，风险可能扩散。",
+      "confidence": "high",
+      "evidence": [
+        "只有当日收盘行业排名，次日需重新确认是否延续。"
+      ],
+      "source_files": [
+        "postmarket.json"
+      ],
+      "watch_next": [
+        "次日等待行业和代表股同步止跌。"
+      ],
+      "invalidation": "行业相对弱势：渔业、调味发酵品Ⅱ、饮料乳品风险信号收敛、核心股重新放量承接，则风险降级。",
+      "tags": [
+        "创新药/CRO",
+        "风控"
+      ],
+      "quality_flags": [],
+      "tone": "risk",
+      "discovery_type": "postmarket_risk_scan",
+      "evidence_score": 40,
+      "missing_evidence": [
+        "缺少量化盘口证据",
+        "缺少代表股验证"
+      ],
+      "next_action": "次日等待行业和代表股同步止跌。",
+      "observation_source": "盘后结构扫描",
+      "independent_observation": true,
+      "signal_score": 74,
+      "signal_grade": "B",
+      "use_action": "等待确认",
+      "use_reasons": [
+        "有可核验证据",
+        "有下一步验证",
+        "有证伪条件",
+        "有来源文件",
+        "有证据缺口"
       ]
     },
     {
@@ -189,7 +369,7 @@
       "type": "theme_shift",
       "trigger_reason": "主线变化扫描触发：升温/降温/抱团/风险状态出现边际变化。",
       "conclusion": "科技硬件链 强点集中但扩散不足，属于抱团/拥挤结构。",
-      "confidence": "medium",
+      "confidence": "high",
       "evidence": [
         "上证指数",
         "深证成指",
@@ -198,10 +378,12 @@
         "沪深300"
       ],
       "source_files": [
-        "intraday.json"
+        "intraday.json",
+        "postmarket.json"
       ],
       "watch_next": [
-        "核对收盘宽度和行业代表股同步性。"
+        "核对收盘宽度和行业代表股同步性。",
+        "明早看今天领涨的股票回落时能否守住开盘价。"
       ],
       "invalidation": "风险信号收敛、后排扩散恢复且核心股放量承接。",
       "tags": [],
@@ -213,7 +395,7 @@
       "next_action": "核对收盘宽度和行业代表股同步性。",
       "observation_source": "主线变化扫描",
       "independent_observation": true,
-      "signal_score": 98,
+      "signal_score": 100,
       "signal_grade": "A",
       "use_action": "可跟踪",
       "use_reasons": [
@@ -293,9 +475,59 @@
         "有证伪条件",
         "有来源文件"
       ]
+    },
+    {
+      "title": "科技硬件链验证",
+      "type": "verification",
+      "trigger_reason": "验证队列触发：前序结论需要用下一交易窗口确认或证伪。",
+      "conclusion": "排名靠前：动物保健Ⅱ、元件、通信设备。看明早是否仍有多只股票跟涨。",
+      "confidence": "actionable",
+      "evidence": [],
+      "source_files": [
+        "postmarket.json"
+      ],
+      "watch_next": [
+        "排名靠前：动物保健Ⅱ、元件、通信设备。看明早是否仍有多只股票跟涨。"
+      ],
+      "invalidation": "条件不出现或反向出现，即撤销对应方向判断。",
+      "tags": [
+        "科技硬件链"
+      ],
+      "quality_flags": [],
+      "tone": "neutral",
+      "discovery_type": "verification_queue",
+      "evidence_score": 35,
+      "missing_evidence": [],
+      "next_action": "排名靠前：动物保健Ⅱ、元件、通信设备。看明早是否仍有多只股票跟涨。",
+      "observation_source": "验证队列",
+      "independent_observation": true,
+      "signal_score": 60,
+      "signal_grade": "B",
+      "use_action": "等待确认",
+      "use_reasons": [
+        "缺少证据",
+        "有下一步验证",
+        "有证伪条件",
+        "有来源文件"
+      ]
     }
   ],
-  "conflicts": [],
+  "conflicts": [
+    {
+      "theme": "科技硬件链",
+      "sections": [
+        "risks",
+        "verifications"
+      ],
+      "verdict": "风险优先，只做验证",
+      "severity": "risk_first",
+      "action": "先按风险栏处理；只有风险收敛、核心股承接和数据质量恢复后，才允许从验证栏升级。",
+      "evidence": [
+        "风险：A级/可跟踪，科技硬件链 强点集中但扩散不足，属于抱团/拥挤结构。",
+        "验证：B级/等待确认，排名靠前：动物保健Ⅱ、元件、通信设备。看明早是否仍有多只股票跟涨。"
+      ]
+    }
+  ],
   "rules": [
     "每条机会/风险必须带 source_files；没有证据时置信度不得高于 low。",
     "机会只代表候选方向，必须经过下一步验证，不生成交易指令。",
