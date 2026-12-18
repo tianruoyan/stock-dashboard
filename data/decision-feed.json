@@ -1,99 +1,95 @@
 {
-  "timestamp": "2026-12-18T12:58:55+08:00",
+  "timestamp": "2026-12-18T13:00:59+08:00",
   "current_signal_date": "2026-12-18",
   "quality_gate": {
     "status": "degraded",
-    "summary": "共 5 条检查提示，其中 4 条需处理、1 条背景记录（1 个交易阻断，2 个价格/行情复核，2 个背景复核）。",
+    "summary": "共 4 条检查提示，其中 3 条需处理、1 条背景记录（2 个价格/行情复核，2 个背景复核）。",
     "decision_flags": [
-      "交易阻断项未修复，相关信号不可直接用",
       "行情/涨跌幅需二次源复核"
     ],
-    "blocking_count": 1,
+    "blocking_count": 0,
     "price_review_count": 2,
     "background_review_count": 2
   },
-  "summary": "午收科创50相对最强，深证成指相对最弱。 数据质量：共 5 条检查提示，其中 4 条需处理、1 条背景记录（1 个交易阻断，2 个价格/行情复核，2 个背景复核）。",
+  "summary": "午收科创50相对最强，深证成指相对最弱。 数据质量：共 4 条检查提示，其中 3 条需处理、1 条背景记录（2 个价格/行情复核，2 个背景复核）。",
   "observation_coverage": {
-    "summary": "独立盘面/盘后扫描 3 条，但缺少纯主动新线。",
-    "independent_count": 3,
-    "inherited_count": 3,
-    "active_market_count": 0,
+    "summary": "主动扫描捕捉 3 条：代表股风险：存储/HBM / 代表股风险：CPO/光模块 / 代表股风险：AI算力",
+    "independent_count": 6,
+    "inherited_count": 0,
+    "active_market_count": 3,
     "postmarket_scan_count": 0,
     "topic_inherited_count": 0,
     "verification_count": 1,
-    "active_titles": [],
-    "status": "independent"
+    "active_titles": [
+      "代表股风险：存储/HBM",
+      "代表股风险：CPO/光模块",
+      "代表股风险：AI算力"
+    ],
+    "status": "active"
   },
   "decision_brief": {
     "stance": "无明确机会，控制回撤",
     "action": "优先处理风险项，等待新线或主线重新确认。",
     "reasons": [
-      "共 5 条检查提示，其中 4 条需处理、1 条背景记录（1 个交易阻断，2 个价格/行情复核，2 个背景复核）。",
-      "A/B级风险 2 条",
+      "共 4 条检查提示，其中 3 条需处理、1 条背景记录（2 个价格/行情复核，2 个背景复核）。",
+      "A/B级风险 5 条",
       "可用机会 0 条，降权候选 0 条",
-      "先处理：先修复阻断（alert.json）"
+      "先处理：二次行情复核（source-health.json）"
     ],
     "risk_focus": [
-      "数据质量降级",
-      "主线变化：盘中市场状态"
+      "代表股风险：存储/HBM",
+      "代表股风险：CPO/光模块",
+      "代表股风险：AI算力"
     ],
     "upgrade_watch": [],
     "verification_focus": [
-      "看澜起科技和兆易创新能否一起上涨、守住开盘价。",
-      "看新易盛和中际旭创开盘后能否同步上涨。",
-      "看浪潮信息和工业富联能否一起上涨、守住开盘价。"
+      "观察上涨是否扩散到多数股票，代表股回踩有承接后再考虑，不追急拉。"
     ],
     "quality_actions": [
-      {
-        "label": "先修复阻断",
-        "file": "alert.json",
-        "next_step": "暂停对应交易触发；等待污染批次撤下、可信行情源恢复并重产 JSON。",
-        "unblock_condition": "quality-report blocking=0，相关文件不再 invalidated/missing。"
-      },
       {
         "label": "二次行情复核",
         "file": "source-health.json",
         "next_step": "用第二行情源复核涨跌幅、quote_time 和代表股方向；未确认前只做验证。",
         "unblock_condition": "price_review=0 或相关来源标记 trusted/cross verified。"
+      },
+      {
+        "label": "背景来源复核",
+        "file": "postmarket.json",
+        "next_step": "补官方/交易所/公司公告来源；未补齐前不升级为核心依据。",
+        "unblock_condition": "官方来源补齐或确认不影响交易触发。"
       }
     ]
   },
   "signal_queue": {
-    "summary": "无可用机会，2 条风险优先，4 条只做验证，0 条禁用直用。",
+    "summary": "无可用机会，4 条风险优先，1 条只做验证，0 条禁用直用。",
     "active_opportunities": [],
     "trackable_risks": [
+      {
+        "title": "代表股风险：存储/HBM",
+        "grade": "A",
+        "use_action": "可跟踪",
+        "reason": "先看两只核心股能否收复开盘价并带动其他股票。"
+      },
+      {
+        "title": "代表股风险：CPO/光模块",
+        "grade": "A",
+        "use_action": "可跟踪",
+        "reason": "先看两只核心股能否收复开盘价并带动其他股票。"
+      },
+      {
+        "title": "代表股风险：AI算力",
+        "grade": "A",
+        "use_action": "可跟踪",
+        "reason": "先看两只核心股能否收复开盘价并带动其他股票。"
+      },
       {
         "title": "数据质量降级",
         "grade": "A",
         "use_action": "可跟踪",
         "reason": "污染 alert 修复前，盘中异动信号必须降权；观察池个股涨跌幅以已审计源为准。"
-      },
-      {
-        "title": "主线变化：盘中市场状态",
-        "grade": "A",
-        "use_action": "可跟踪",
-        "reason": "观察上涨是否扩散到多数股票，代表股回踩有承接后再考虑，不追急拉。"
       }
     ],
     "verification_queue": [
-      {
-        "title": "盘中追踪：存储/HBM",
-        "grade": "D",
-        "use_action": "仅复核",
-        "reason": "看澜起科技和兆易创新能否一起上涨、守住开盘价。"
-      },
-      {
-        "title": "盘中追踪：CPO/光模块",
-        "grade": "D",
-        "use_action": "仅复核",
-        "reason": "看新易盛和中际旭创开盘后能否同步上涨。"
-      },
-      {
-        "title": "盘中追踪：AI算力",
-        "grade": "D",
-        "use_action": "仅复核",
-        "reason": "看浪潮信息和工业富联能否一起上涨、守住开盘价。"
-      },
       {
         "title": "验证条件",
         "grade": "B",
@@ -106,13 +102,135 @@
   "opportunities": [],
   "risks": [
     {
+      "title": "代表股风险：存储/HBM",
+      "type": "representative_risk",
+      "trigger_reason": "当日代表股行情走弱，不再沿用盘前机会预期。",
+      "conclusion": "澜起科技和兆易创新都已跌破开盘价，先回避。",
+      "confidence": "low",
+      "evidence": [
+        "兆易创新（603986）-0.60%，13:00:56，腾讯财经HTTP",
+        "澜起科技（688008）-0.36%，13:00:54，腾讯财经HTTP",
+        "江波龙（301308）-0.55%，13:00:54，腾讯财经HTTP",
+        "佰维存储（688525）-0.95%，13:00:52，腾讯财经HTTP",
+        "长电科技（600584）-0.07%，13:00:52，腾讯财经HTTP"
+      ],
+      "source_files": [
+        "opportunity-watch.json"
+      ],
+      "watch_next": [
+        "先看两只核心股能否收复开盘价并带动其他股票。"
+      ],
+      "invalidation": "代表股止跌并与板块同步回升后重新评估，不自动转为机会。",
+      "tags": [
+        "存储/HBM"
+      ],
+      "quality_flags": [],
+      "tone": "risk",
+      "discovery_type": "active_stock_scan",
+      "evidence_score": 90,
+      "missing_evidence": [],
+      "next_action": "先看两只核心股能否收复开盘价并带动其他股票。",
+      "observation_source": "主动盘面扫描",
+      "independent_observation": true,
+      "signal_score": 92,
+      "signal_grade": "A",
+      "use_action": "可跟踪",
+      "use_reasons": [
+        "有可核验证据",
+        "有下一步验证",
+        "有证伪条件",
+        "有来源文件",
+        "证据链较完整"
+      ]
+    },
+    {
+      "title": "代表股风险：CPO/光模块",
+      "type": "representative_risk",
+      "trigger_reason": "当日代表股行情走弱，不再沿用盘前机会预期。",
+      "conclusion": "新易盛和中际旭创都已跌破开盘价，先回避。",
+      "confidence": "low",
+      "evidence": [
+        "中际旭创（300308）-0.16%，13:00:54，腾讯财经HTTP",
+        "新易盛（300502）-0.85%，13:00:54，腾讯财经HTTP",
+        "光迅科技（002281）-2.71%，13:00:54，腾讯财经HTTP",
+        "天孚通信（300394）-1.21%，13:00:54，腾讯财经HTTP"
+      ],
+      "source_files": [
+        "opportunity-watch.json"
+      ],
+      "watch_next": [
+        "先看两只核心股能否收复开盘价并带动其他股票。"
+      ],
+      "invalidation": "代表股止跌并与板块同步回升后重新评估，不自动转为机会。",
+      "tags": [
+        "CPO/光模块"
+      ],
+      "quality_flags": [],
+      "tone": "risk",
+      "discovery_type": "active_stock_scan",
+      "evidence_score": 90,
+      "missing_evidence": [],
+      "next_action": "先看两只核心股能否收复开盘价并带动其他股票。",
+      "observation_source": "主动盘面扫描",
+      "independent_observation": true,
+      "signal_score": 92,
+      "signal_grade": "A",
+      "use_action": "可跟踪",
+      "use_reasons": [
+        "有可核验证据",
+        "有下一步验证",
+        "有证伪条件",
+        "有来源文件",
+        "证据链较完整"
+      ]
+    },
+    {
+      "title": "代表股风险：AI算力",
+      "type": "representative_risk",
+      "trigger_reason": "当日代表股行情走弱，不再沿用盘前机会预期。",
+      "conclusion": "浪潮信息和工业富联都已跌破开盘价，先回避。",
+      "confidence": "low",
+      "evidence": [
+        "工业富联（601138）-0.18%，13:00:55，腾讯财经HTTP",
+        "浪潮信息（000977）-0.59%，13:00:54，腾讯财经HTTP",
+        "中科曙光（603019）-0.48%，13:00:54，腾讯财经HTTP"
+      ],
+      "source_files": [
+        "opportunity-watch.json"
+      ],
+      "watch_next": [
+        "先看两只核心股能否收复开盘价并带动其他股票。"
+      ],
+      "invalidation": "代表股止跌并与板块同步回升后重新评估，不自动转为机会。",
+      "tags": [
+        "AI算力"
+      ],
+      "quality_flags": [],
+      "tone": "risk",
+      "discovery_type": "active_stock_scan",
+      "evidence_score": 88,
+      "missing_evidence": [],
+      "next_action": "先看两只核心股能否收复开盘价并带动其他股票。",
+      "observation_source": "主动盘面扫描",
+      "independent_observation": true,
+      "signal_score": 90,
+      "signal_grade": "A",
+      "use_action": "可跟踪",
+      "use_reasons": [
+        "有可核验证据",
+        "有下一步验证",
+        "有证伪条件",
+        "有来源文件",
+        "证据链较完整"
+      ]
+    },
+    {
       "title": "数据质量降级",
       "type": "data_quality",
       "trigger_reason": "风控兜底触发：市场宽度、数据质量或回撤条件触发风险优先。",
-      "conclusion": "共 5 条检查提示，其中 4 条需处理、1 条背景记录（1 个交易阻断，2 个价格/行情复核，2 个背景复核）。",
+      "conclusion": "共 4 条检查提示，其中 3 条需处理、1 条背景记录（2 个价格/行情复核，2 个背景复核）。",
       "confidence": "high",
       "evidence": [
-        "行情源最近一次刷新失败，程序会在网络恢复后自动重试。",
         "资料适用日期不是当前交易日：2026-12-17",
         "资料适用日期不是当前交易日：2026-12-16"
       ],
@@ -131,12 +249,12 @@
       "quality_flags": [],
       "tone": "risk",
       "discovery_type": "risk_guardrail",
-      "evidence_score": 88,
+      "evidence_score": 81,
       "missing_evidence": [],
       "next_action": "污染 alert 修复前，盘中异动信号必须降权；观察池个股涨跌幅以已审计源为准。",
       "observation_source": "系统风控扫描",
       "independent_observation": true,
-      "signal_score": 100,
+      "signal_score": 96,
       "signal_grade": "A",
       "use_action": "可跟踪",
       "use_reasons": [
@@ -191,122 +309,6 @@
     }
   ],
   "verifications": [
-    {
-      "title": "盘中追踪：存储/HBM",
-      "type": "opportunity_watch",
-      "trigger_reason": "盘前/晚间注意点已转为盘中追踪清单，等待实时行情触发。",
-      "conclusion": "代表股报价暂缺，先看其他方向。",
-      "confidence": "low",
-      "evidence": [],
-      "source_files": [
-        "opportunity-watch.json"
-      ],
-      "watch_next": [
-        "看澜起科技和兆易创新能否一起上涨、守住开盘价。"
-      ],
-      "invalidation": "若澜起科技和兆易创新都跌破开盘价，先回避；只有一只走强也不追。",
-      "tags": [
-        "科技硬件链",
-        "风控"
-      ],
-      "quality_flags": [],
-      "tone": "neutral",
-      "discovery_type": "premarket_watch_queue",
-      "evidence_score": 28,
-      "missing_evidence": [
-        "缺少可核验证据"
-      ],
-      "next_action": "看澜起科技和兆易创新能否一起上涨、守住开盘价。",
-      "observation_source": "数据派生",
-      "independent_observation": false,
-      "signal_score": 47,
-      "signal_grade": "D",
-      "use_action": "仅复核",
-      "use_reasons": [
-        "缺少证据",
-        "有下一步验证",
-        "有证伪条件",
-        "有来源文件",
-        "有证据缺口"
-      ]
-    },
-    {
-      "title": "盘中追踪：CPO/光模块",
-      "type": "opportunity_watch",
-      "trigger_reason": "盘前/晚间注意点已转为盘中追踪清单，等待实时行情触发。",
-      "conclusion": "代表股报价暂缺，先看其他方向。",
-      "confidence": "low",
-      "evidence": [],
-      "source_files": [
-        "opportunity-watch.json"
-      ],
-      "watch_next": [
-        "看新易盛和中际旭创开盘后能否同步上涨。"
-      ],
-      "invalidation": "若仅一只冲高，不当成板块机会。",
-      "tags": [
-        "科技硬件链"
-      ],
-      "quality_flags": [],
-      "tone": "neutral",
-      "discovery_type": "premarket_watch_queue",
-      "evidence_score": 28,
-      "missing_evidence": [
-        "缺少可核验证据"
-      ],
-      "next_action": "看新易盛和中际旭创开盘后能否同步上涨。",
-      "observation_source": "数据派生",
-      "independent_observation": false,
-      "signal_score": 47,
-      "signal_grade": "D",
-      "use_action": "仅复核",
-      "use_reasons": [
-        "缺少证据",
-        "有下一步验证",
-        "有证伪条件",
-        "有来源文件",
-        "有证据缺口"
-      ]
-    },
-    {
-      "title": "盘中追踪：AI算力",
-      "type": "opportunity_watch",
-      "trigger_reason": "盘前/晚间注意点已转为盘中追踪清单，等待实时行情触发。",
-      "conclusion": "代表股报价暂缺，先看其他方向。",
-      "confidence": "low",
-      "evidence": [],
-      "source_files": [
-        "opportunity-watch.json"
-      ],
-      "watch_next": [
-        "看浪潮信息和工业富联能否一起上涨、守住开盘价。"
-      ],
-      "invalidation": "若浪潮信息和工业富联都跌破开盘价，先回避；只有一只走强也不追。",
-      "tags": [
-        "科技硬件链",
-        "风控"
-      ],
-      "quality_flags": [],
-      "tone": "neutral",
-      "discovery_type": "premarket_watch_queue",
-      "evidence_score": 28,
-      "missing_evidence": [
-        "缺少可核验证据"
-      ],
-      "next_action": "看浪潮信息和工业富联能否一起上涨、守住开盘价。",
-      "observation_source": "数据派生",
-      "independent_observation": false,
-      "signal_score": 47,
-      "signal_grade": "D",
-      "use_action": "仅复核",
-      "use_reasons": [
-        "缺少证据",
-        "有下一步验证",
-        "有证伪条件",
-        "有来源文件",
-        "有证据缺口"
-      ]
-    },
     {
       "title": "验证条件",
       "type": "verification",
