@@ -45,6 +45,24 @@ let checks=0;const check=(value,label)=>{assert.ok(value,label);checks++;};
   context.renderWaves(box,[card,...others,{...card,level:'risk',phase:'走弱'}],{count:5,boards:[]});
   const top=box.innerHTML.split('wave-more')[0];
   check((top.match(/<article/g)||[]).length===3 && top.includes('注意风险'),'risk slot reserved');
+  const plan={ready_at:'2026-10-12T09:15:00+08:00',core:['代表0','代表1'],sectors:[card.sector],
+    stance:'留意跟涨',why:'同业上涨',watch:'看两只核心股',stop:'双双走弱就回避'};
+  const watch={current_signal_date:'2026-10-12',timestamp:payload.timestamp,items:[{theme:card.sector,plan}]};
+  const matched={...card,aligned:true,plan_time:plan.ready_at,focus_at:'2026-10-12T09:59:00+08:00',
+    plan_check:{state:'match',label:'符合预期',reason:'两只一起上涨',core:leaders.map(q=>({...q,open:9})),
+      valid_until:'2026-10-12T10:04:15+08:00'}};
+  const compared=context.shortlineCards({watch,cards:[matched]},[],now).cards[0];
+  const text=context.shortlineCard(compared);
+  check(text.includes('符合预期') && text.includes('同业上涨') && text.includes('10:04｜'),'show actual comparison time, not earlier impulse time');
+  check(!/plan_check|valid_until|ready_at|undefined/.test(text),'no raw plan fields');
+  const expired=context.shortlineCards({watch,cards:[matched]},[],now+16000).cards[0];
+  check(!expired.aligned && !context.shortlineCard(expired).includes('符合预期'),'expiry withdraws plan boost');
+  context.renderWaves(box,[compared,{...compared,sector:'乙'},{...card,sector:'丙',outside:true},
+    {...card,level:'risk',phase:'下跌'}],{count:5,boards:[]});
+  const main=box.innerHTML.split('wave-more')[0];
+  check(main.includes('符合预期') && main.includes('计划外机会') && main.includes('注意风险'),'planned, unplanned and risk visible together');
+  const lastDay={...watch,current_signal_date:'2026-10-09'};
+  check(!context.shortlineCards({watch:lastDay,cards:[matched]},[],now).cards[0].comparison,'prior day plan not displayed');
   await context.updateAll({scheduleNext:true});
   check(document.getElementById('alerts').innerHTML.includes('确认机会'),'current verified alert is shown');
   now=Date.parse('2026-10-12T10:05:00+08:00');
