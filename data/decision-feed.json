@@ -1,14 +1,13 @@
 {
-  "timestamp": "2026-12-18T11:05:32+08:00",
+  "timestamp": "2026-12-18T11:08:24+08:00",
   "current_signal_date": "2026-12-18",
   "quality_gate": {
     "status": "degraded",
-    "summary": "共 6 条检查提示，其中 5 条需处理、1 条背景记录（1 个交易阻断，2 个价格/行情复核，3 个背景复核）。",
+    "summary": "共 5 条检查提示，其中 4 条需处理、1 条背景记录（2 个价格/行情复核，3 个背景复核）。",
     "decision_flags": [
-      "交易阻断项未修复，相关信号不可直接用",
       "行情/涨跌幅需二次源复核"
     ],
-    "blocking_count": 1,
+    "blocking_count": 0,
     "price_review_count": 2,
     "background_review_count": 3
   },
@@ -32,10 +31,10 @@
     "stance": "无明确机会，控制回撤",
     "action": "优先处理风险项，等待新线或主线重新确认。",
     "reasons": [
-      "共 6 条检查提示，其中 5 条需处理、1 条背景记录（1 个交易阻断，2 个价格/行情复核，3 个背景复核）。",
+      "共 5 条检查提示，其中 4 条需处理、1 条背景记录（2 个价格/行情复核，3 个背景复核）。",
       "A/B级风险 5 条",
       "可用机会 0 条，降权候选 0 条",
-      "先处理：先修复阻断（alert.json）"
+      "先处理：二次行情复核（source-health.json）"
     ],
     "risk_focus": [
       "代表股风险：存储/HBM",
@@ -48,16 +47,16 @@
     ],
     "quality_actions": [
       {
-        "label": "先修复阻断",
-        "file": "alert.json",
-        "next_step": "暂停对应交易触发；等待污染批次撤下、可信行情源恢复并重产 JSON。",
-        "unblock_condition": "quality-report blocking=0，相关文件不再 invalidated/missing。"
-      },
-      {
         "label": "二次行情复核",
         "file": "source-health.json",
         "next_step": "用第二行情源复核涨跌幅、quote_time 和代表股方向；未确认前只做验证。",
         "unblock_condition": "price_review=0 或相关来源标记 trusted/cross verified。"
+      },
+      {
+        "label": "背景来源复核",
+        "file": "midday.json",
+        "next_step": "补官方/交易所/公司公告来源；未补齐前不升级为核心依据。",
+        "unblock_condition": "官方来源补齐或确认不影响交易触发。"
       }
     ]
   },
@@ -109,11 +108,11 @@
       "conclusion": "澜起科技和兆易创新都已跌破开盘价，先回避。",
       "confidence": "low",
       "evidence": [
-        "澜起科技（688008）+0.18%，11:05:15，腾讯财经HTTP",
-        "兆易创新（603986）+0.01%，11:05:14，腾讯财经HTTP",
-        "江波龙（301308）-0.10%，11:05:15，腾讯财经HTTP",
-        "佰维存储（688525）-0.74%，11:05:13，腾讯财经HTTP",
-        "长电科技（600584）+0.27%，11:05:16，腾讯财经HTTP"
+        "澜起科技（688008）+0.02%，11:08:18，腾讯财经HTTP",
+        "兆易创新（603986）-0.11%，11:08:17，腾讯财经HTTP",
+        "江波龙（301308）-0.27%，11:08:15，腾讯财经HTTP",
+        "佰维存储（688525）-0.97%，11:08:16，腾讯财经HTTP",
+        "长电科技（600584）+0.14%，11:08:16，腾讯财经HTTP"
       ],
       "source_files": [
         "opportunity-watch.json"
@@ -151,10 +150,10 @@
       "conclusion": "新易盛和中际旭创都已跌破开盘价，先回避。",
       "confidence": "low",
       "evidence": [
-        "新易盛（300502）+0.49%，11:05:15，腾讯财经HTTP",
-        "中际旭创（300308）+0.97%，11:05:15，腾讯财经HTTP",
-        "光迅科技（002281）-2.23%，11:05:15，腾讯财经HTTP",
-        "天孚通信（300394）-0.10%，11:05:15，腾讯财经HTTP"
+        "新易盛（300502）+0.13%，11:08:18，腾讯财经HTTP",
+        "中际旭创（300308）+0.55%，11:08:18，腾讯财经HTTP",
+        "光迅科技（002281）-2.36%，11:08:18，腾讯财经HTTP",
+        "天孚通信（300394）-0.32%，11:08:18，腾讯财经HTTP"
       ],
       "source_files": [
         "opportunity-watch.json"
@@ -192,9 +191,9 @@
       "conclusion": "浪潮信息和工业富联都已跌破开盘价，先回避。",
       "confidence": "low",
       "evidence": [
-        "工业富联（601138）+0.21%，11:05:16，腾讯财经HTTP",
-        "浪潮信息（000977）+0.13%，11:05:15，腾讯财经HTTP",
-        "中科曙光（603019）-0.11%，11:05:12，腾讯财经HTTP"
+        "工业富联（601138）+0.05%，11:08:19，腾讯财经HTTP",
+        "浪潮信息（000977）+0.04%，11:08:18，腾讯财经HTTP",
+        "中科曙光（603019）-0.16%，11:08:18，腾讯财经HTTP"
       ],
       "source_files": [
         "opportunity-watch.json"
@@ -229,10 +228,9 @@
       "title": "数据质量降级",
       "type": "data_quality",
       "trigger_reason": "风控兜底触发：市场宽度、数据质量或回撤条件触发风险优先。",
-      "conclusion": "共 6 条检查提示，其中 5 条需处理、1 条背景记录（1 个交易阻断，2 个价格/行情复核，3 个背景复核）。",
+      "conclusion": "共 5 条检查提示，其中 4 条需处理、1 条背景记录（2 个价格/行情复核，3 个背景复核）。",
       "confidence": "high",
       "evidence": [
-        "行情源最近一次刷新失败，程序会在网络恢复后自动重试。",
         "资料适用日期不是当前交易日：2026-12-17",
         "资料适用日期不是当前交易日：2026-12-16"
       ],
@@ -251,12 +249,12 @@
       "quality_flags": [],
       "tone": "risk",
       "discovery_type": "risk_guardrail",
-      "evidence_score": 88,
+      "evidence_score": 81,
       "missing_evidence": [],
       "next_action": "污染 alert 修复前，盘中异动信号必须降权；观察池个股涨跌幅以已审计源为准。",
       "observation_source": "系统风控扫描",
       "independent_observation": true,
-      "signal_score": 100,
+      "signal_score": 96,
       "signal_grade": "A",
       "use_action": "可跟踪",
       "use_reasons": [

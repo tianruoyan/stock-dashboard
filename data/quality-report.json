@@ -1,18 +1,9 @@
 {
-  "timestamp": "2026-12-18T11:05:32+08:00",
+  "timestamp": "2026-12-18T11:08:24+08:00",
   "current_signal_date": "2026-12-18",
   "status": "degraded",
-  "summary": "共 6 条检查提示，其中 5 条需处理、1 条背景记录（1 个交易阻断，2 个价格/行情复核，3 个背景复核）。",
+  "summary": "共 5 条检查提示，其中 4 条需处理、1 条背景记录（2 个价格/行情复核，3 个背景复核）。",
   "issues": [
-    {
-      "severity": "warning",
-      "file": "alert.json",
-      "path": "",
-      "code": "invalidated_source",
-      "message": "行情源最近一次刷新失败，程序会在网络恢复后自动重试。",
-      "impact_level": "blocking",
-      "decision_action": "对应信号等待重产，页面必须显示阻断"
-    },
     {
       "severity": "warning",
       "file": "midday.json",
@@ -61,17 +52,6 @@
   ],
   "action_plan": [
     {
-      "priority": 1,
-      "impact_level": "blocking",
-      "label": "先修复阻断",
-      "file": "alert.json",
-      "code": "invalidated_source",
-      "problem": "行情源最近一次刷新失败，程序会在网络恢复后自动重试。",
-      "decision_action": "对应信号等待重产，页面必须显示阻断",
-      "next_step": "暂停对应交易触发；等待污染批次撤下、可信行情源恢复并重产 JSON。",
-      "unblock_condition": "quality-report blocking=0，相关文件不再 invalidated/missing。"
-    },
-    {
       "priority": 2,
       "impact_level": "price_review",
       "label": "二次行情复核",
@@ -118,9 +98,9 @@
   ],
   "counts": {
     "critical": 0,
-    "warning": 5,
+    "warning": 4,
     "info": 1,
-    "blocking": 1,
+    "blocking": 0,
     "price_review": 2,
     "signal_review": 0,
     "background_review": 3
