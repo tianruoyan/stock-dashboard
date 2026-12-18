@@ -101,7 +101,7 @@ def plans(quotes, news):
         first, second = THEME_STOCKS[theme][:2]
         moves = [q["pct"] for q in rows]
         stance = "留意跟涨" if min(moves)>0 else "先防低开" if max(moves)<0 else "方向不一致，先观察"
-        result.append(dict(theme=theme, stance=stance, link=links[theme],
+        result.append(dict(theme=theme, core=[first,second], stance=stance, link=links[theme],
                            why="、".join(f"{q['name']}{q['pct']:+.2f}%" for q in rows),
                            watch=(f"若低开，先看{first}和{second}能否一起收复昨收。" if max(moves)<0 else
                                   f"看{first}和{second}能否一起上涨、守住开盘价。"),
@@ -111,7 +111,7 @@ def plans(quotes, news):
         theme = next((t for t in themes if t in THEME_STOCKS and t != "老登风格切换"), None)
         if theme and theme not in ideas and item["group"] != "公司":
             a,b = THEME_STOCKS[theme][:2]
-            result.append(dict(theme=theme, stance="消息跟踪", why=item["title"],
+            result.append(dict(theme=theme, core=[a,b], stance="消息跟踪", why=item["title"],
                                watch=f"看{a}和{b}开盘后能否同步上涨。", stop="若仅一只冲高，不当成板块机会。"))
             ideas[theme] = []
     return result[:4]

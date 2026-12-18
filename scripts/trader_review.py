@@ -171,7 +171,7 @@ def morning_pairs(root, day):
                 mapping.setdefault(row["name"],set()).add(code)
     pairs = []
     for idea in brief.get("plans",[]):
-        names = THEME_STOCKS.get(idea["theme"],[])[:2]
+        names = idea.get("core") or THEME_STOCKS.get(idea["theme"],[])[:2]
         if len(names)!=2 or not all(n in idea["watch"] for n in names):
             continue
         pairs.append(dict(theme=idea["theme"], timely=timely, stance=idea["stance"],

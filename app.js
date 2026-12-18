@@ -38,6 +38,25 @@ function recentLive() {
   const age = Date.now() - parseTimestampMs(liveMarket?.timestamp);
   return liveSession() && age >= 0 && age <= 15000 ? liveMarket : null;
 }
+function activePlan(item, now) {
+  const p = item?.plan;
+  if (!p || !Array.isArray(p.core) || p.core.length!==2) return null;
+  const at = parseTimestampMs(p.ready_at);
+  const clock = shanghaiClock(new Date(now));
+  const ready = shanghaiClock(new Date(at));
+  if (!at || at>now || ready.date!==clock.date || ready.minute>=570) return null;
+  return p;
+}
+
+function currentComparison(check, now) {
+  return check?.core?.length===2 && parseTimestampMs(check.valid_until)>=now &&
+    check.core.every(q=>{
+      const t = parseTimestampMs(q.quote_time);
+      return t<=now && now-t<=30000 && q.source && q.code && q.name &&
+        Number.isFinite(q.change_pct) && q.open>0 && q.price>0;
+    });
+}
+
 function shortlineCards(live, alerts, now = Date.now()) {
   const valid = (q,ttl) => {
     const ms = parseTimestampMs(q.quote_time);
@@ -74,6 +93,29 @@ function shortlineCards(live, alerts, now = Date.now()) {
       phase:risk?"多股走低":"留意后续走势",conflict,leaders:rows,formal:true});
     used.add(a);
   }
+  const book = live?.watch?.items ? live.watch : cached("data/opportunity-watch.json");
+  if (book?.current_signal_date===shanghaiClock(new Date(now)).date && parseTimestampMs(book.timestamp)<=now) {
+    const plans = (book.items||[]).filter(i=>activePlan(i,now));
+    for (const c of cards) {
+      const item = plans.find(i=>i.plan.sectors.includes(c.sector));
+      if (!item) continue;
+      c.plan = item.plan;
+      c.plan_theme = item.theme;
+      const check = c.plan_time===item.plan.ready_at ? c.plan_check : item.plan_check;
+      if (!currentComparison(check,now)) {
+        c.comparison = {label:"等待确认",reason:"等"+c.plan.core.join("和")+"的最新报价。"};
+        c.aligned = false;
+        continue;
+      }
+      c.comparison = check;
+      if (check.state==="failed") {
+        c.level="risk";
+        c.phase="核心股跌破开盘价";
+      } else if (check.state==="match" && ["risk","late","pullback","pause"].includes(c.level)) {
+        c.comparison = {...check,label:"核心股仍守住开盘价"};
+      }
+    }
+  }
   return {cards,used};
 }
 
@@ -96,7 +138,16 @@ function shortlineCard(e) {
     pause:["看"+a.name+"和"+b.name+"能否再次同向走强。",
       "刚才的变化没有继续，别按上一次的方向追。"]
   };
-  const [watch,risk]=labels[e.level] || labels.watch;
+  const check=e.comparison;
+  const [watch,risk]=check?.state==="failed"
+    ? ["先看"+e.plan.core.join("和")+"能否收复开盘价，再看有没有其他股票跟涨。","两只仍在开盘价下方时，不追板块内个别股票的急拉。"]
+    : check?.state==="weak" && e.level==="watch"
+      ? [e.plan.watch,e.plan.stop] : labels[e.level] || labels.watch;
+  const core = check?.core||[];
+  const prices = core.map(q=>q.name+" "+formatPct(q.change_pct)+"（现价 "+q.price+"，开盘 "+q.open+"）").join("、");
+  const plan = check ? '<div class="wave-plan"><b>'+esc(check.label)+'</b> · 盘前'+esc(e.plan.stance)+
+    '<br>'+esc(e.plan.why)+'<br>'+esc(check.reason)+(prices?'<br>'+esc(prices):"")+'</div>'
+    : e.outside && e.level==="focus" ? '<div class="wave-plan"><b>计划外机会</b> · 盘前未列入，盘中多股一起走强。</div>' : "";
   const breadth = e.count ? (e.scope==="board"?"板块内有涨跌的":"跟踪的") + e.count+"只股票中，"+e.rising+"只上涨。" : "";
   const change = n => (n>0?"+":"")+Number(n.toFixed(2))+"个百分点";
   const jumps = e.leaders.slice(0,2).every(q=>Number.isFinite(q.delta))
@@ -109,15 +160,19 @@ function shortlineCard(e) {
   const ts = ((e.level==="focus"?e.focus_at:e.updated) || e.started || e.time).slice(11,16);
   const detail = e.leaders.slice(0,2).map(q=>esc(q.name+" "+String(q.code).slice(-6)+"　"+q.price+"元 · "+q.quote_time.slice(11,19)+" "+q.source.replace("HTTP",""))).join("<br>");
   return '<article class="wave wave-'+e.level+'"><header><b>'+esc(ts+"｜"+name+" "+e.phase)+'</b><span>'+esc(title)+'</span></header>'+
-    '<div class="wave-quotes">今日'+quotes+'</div><div>'+esc(breadth+jumps)+'</div>'+
+    plan+'<div class="wave-quotes">今日'+quotes+'</div><div>'+esc(breadth+jumps)+'</div>'+
     '<p><b>接下来关注：</b>'+esc(watch)+'</p><p class="wave-risk"><b>风险：</b>'+esc(risk)+'</p>'+
     (e.conflict?'<p>报价有差异，下单前请查看交易软件确认。</p>':'')+
-    '<details data-id="'+esc(e.sector+e.started)+'"><summary>'+esc(e.formal?"触发时报价":"本轮 "+e.started.slice(11,19)+" 开始 · "+e.updated.slice(11,19)+" 更新")+'</summary>'+detail+'</details></article>';
+    '<details data-id="'+esc(e.sector+e.started)+'"><summary>'+esc(e.formal?"触发时报价":"本轮 "+e.started.slice(11,19)+" 开始 · "+e.updated.slice(11,19)+" 更新")+'</summary>'+detail+
+    (check?'<br>'+esc("盘前 "+e.plan.ready_at.slice(11,16)+" · "+e.plan.watch+" "+e.plan.stop)+
+      core.map(q=>'<br>'+esc(q.name+" "+q.code.slice(-6)+" · "+q.quote_time.slice(11,19)+" "+q.source.replace("HTTP",""))).join(""):"")+'</details></article>';
 }
 
 function renderWaves(el, cards, live) {
   const open = new Set(Array.from(el.querySelectorAll?.("details[open]")||[], d=>d.dataset.id));
-  const focus = cards.filter(c=>c.level==="focus");
+  const focus = cards.filter(c=>c.level==="focus").sort((a,b)=>Number(!!b.aligned)-Number(!!a.aligned));
+  const outside = focus.find(c=>c.outside);
+  if (outside && focus.indexOf(outside)>1) focus.splice(1,0,...focus.splice(focus.indexOf(outside),1));
   const warnings = ["risk","pullback","late"].flatMap(level=>cards.filter(c=>c.level===level));
   const main = [...focus.slice(0,2),...warnings.slice(0,1)];
   for (const c of [...focus,...warnings,...cards]) if (main.length<3 && !main.includes(c)) main.push(c);

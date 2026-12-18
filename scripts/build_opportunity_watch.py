@@ -34,6 +34,18 @@ THEME_STOCKS = {
     "老登风格切换": ["中信证券", "东方财富", "中国平安", "贵州茅台", "牧原股份"],
 }
 
+# Only concrete counterparts of the morning themes. Broad baskets and a
+# single overlapping stock never establish a match.
+PLAN_SECTORS = {
+    "AI算力": ["算力"],
+    "存储/HBM": ["存储芯片","高带宽内存","HBM"],
+    "CPO/光模块": ["光模块/CPO","CPO概念","光模块"],
+    "半导体设备": ["半导体设备平台"],
+    "机器人/工业自动化": ["机器人概念"],
+    "先进封装": ["封装"],
+    "PCB/电子布": ["电子布"],
+}
+
 THEME_PATTERNS = [
     ("半导体设备材料", r"半导体制造/设备/材料|半导体设备材料|设备/材料"),
     ("半导体制造", r"半导体制造|晶圆制造|中芯国际|华虹"),
@@ -94,6 +106,7 @@ def build_report(premarket, evening, topics, quotes, now=None):
     now = (now or datetime.now(TZ)).astimezone(TZ)
     day = now.date().isoformat()
     rows = []
+    plans = {}
     if is_trading_day(ROOT, now):
         authored = research_stamp(premarket)
         if (premarket_timing(premarket, now).get("target_date") == day and authored and authored <= now
@@ -112,6 +125,13 @@ def build_report(premarket, evening, topics, quotes, now=None):
                         row.update(source_as_of=ready.isoformat(),confirm_rules=[plan["watch"]],
                                    invalidate_rules=[plan["stop"]])
                         rows.append(row)
+                        core = plan.get("core") or THEME_STOCKS[plan["theme"]][:2]
+                        if (isinstance(core,list) and len(core)==2 and core[0]!=core[1]
+                                and all(isinstance(n,str) and n and n in plan["watch"] for n in core)
+                                and plan.get("stance")):
+                            plans[row["theme"]] = dict(core=core, stance=plan["stance"], why=plan["why"],
+                                watch=plan["watch"], stop=plan["stop"], ready_at=ready.isoformat(),
+                                sectors=[row["theme"], *PLAN_SECTORS.get(row["theme"],[])])
         authored = research_stamp(evening)
         previous = previous_session(now)
         # An early-morning file stamped today cannot renew an older evening report.
@@ -123,6 +143,12 @@ def build_report(premarket, evening, topics, quotes, now=None):
                 rows.append(row)
         rows.extend(items_from_topics(topics, day=day, now=now))
         rows = dedupe_items(rows)
+        for row in rows:
+            plan = plans.get(row["theme"])
+            if plan:
+                row["plan"] = plan
+                row["watch_stocks"] = unique(plan["core"]+row["watch_stocks"])
+                row.update(confirm_rules=[plan["watch"]], invalidate_rules=[plan["stop"]])
         # Keep current downside evidence even when the old research has expired.
         # This is representative-stock risk, not a new sector opportunity or asset.
         known = {row["theme"] for row in rows}
@@ -137,6 +163,7 @@ def build_report(premarket, evening, topics, quotes, now=None):
         "timestamp": now.isoformat(timespec="seconds"),
         "current_signal_date": day,
         "items": rank_items(rows)[:12],
+        "plan_themes": list(plans),
         "rules": [
             "今日研究与盘中行情分开；过期研究不得因重新构建而成为今日重点。",
             "盘前/晚间/专题只生成观察清单，条件性共振不代表已经确认。",
@@ -190,8 +217,48 @@ def representative_quotes(item, quotes, now):
     return [row for row in rows.values() if (newest - stamp(row["quote_time"])).total_seconds() <= 120]
 
 
+def check_morning_plan(item, rows, now):
+    plan = item["plan"]
+    names = plan["core"]
+    pair = "和".join(names)
+    recent = [q for q in rows if 0 <= (now-stamp(q["quote_time"])).total_seconds() <= 30
+              and (now.hour < 13 or stamp(q["quote_time"]).hour >= 13)]
+    # Two different codes with the same name are not interchangeable.
+    groups = {name:[q for q in recent if q["name"]==name] for name in names}
+    result = dict(state="pending", label="等待确认", reason=f"等{pair}都有最新报价再比较。")
+    if any(len(v)!=1 for v in groups.values()):
+        return result
+    core = [groups[n][0] for n in names]
+    if len({q["code"] for q in core}) != 2:
+        return result
+    above = lambda q: q["change_pct"]>0 and q["price"]>=q["open"]
+    others = [q for q in recent if q["name"] not in names]
+    followers = sum(above(q) for q in others)
+    bullish = plan["stance"]=="留意跟涨"
+    result.update(core=core, valid_until=(min(stamp(q["quote_time"]) for q in recent)
+                                          +timedelta(seconds=30)).isoformat())
+    if all(q["price"]<q["open"] for q in core):
+        result.update(state="failed",label="预期失效" if bullish else "核心股走弱",
+                      reason=f"{pair}都已跌破开盘价，先回避。")
+    elif item["status"]=="risk_observation":
+        result.update(state="weak",label="注意风险",reason="多数跟踪股明显走弱，不追个别上涨的股票。")
+    elif not all(above(q) for q in core):
+        result.update(state="weak",label="不及预期" if bullish else "尚未走强",
+                      reason=f"{pair}还没有一起上涨并守住开盘价。")
+    elif not others:
+        result["reason"] = f"{pair}都上涨并守住开盘价，还要看其他股票是否跟上。"
+    elif not followers or 2*(2+followers)<=len(recent):
+        result.update(state="weak",label="不及预期" if bullish else "跟涨不足",
+                      reason=f"两只核心股上涨，但其他{len(others)}只里只有{followers}只上涨并守住开盘价。")
+    else:
+        result.update(state="match",label="符合预期" if bullish else "同步走强",
+                      reason=f"两只核心股和另外{followers}只跟踪股都上涨并守住开盘价。")
+    return result
+
+
 def assess_item(item, quotes, now):
     item = dict(item)
+    item.pop("plan_check",None)
     item.update(priority="medium", status="waiting", last_checked_at=now.isoformat(timespec="seconds"))
     rows = representative_quotes(item, quotes, now)
     item["representative_quotes"] = rows
@@ -221,6 +288,16 @@ def assess_item(item, quotes, now):
         else:
             item["assessment"] = (f"{len(rows)}只中有{above}只不低于开盘价。"
                                   + (f"{high['name']}领涨，观察能否带动其他股票。" if high["change_pct"] > 0 else "还没有股票翻红，先看能否止跌。"))
+    plan = item.get("plan")
+    if plan:
+        item.update(confirm_rules=[plan["watch"]],invalidate_rules=[plan["stop"]])
+        if 570 <= minute < 690 or 780 <= minute < 900:
+            check = check_morning_plan(item, rows, now)
+            item.update(plan_check=check,assessment=check["reason"])
+            if check["state"]=="failed":
+                item.update(status="risk_observation",priority="low",
+                            confirm_rules=["先看两只核心股能否收复开盘价并带动其他股票。"],
+                            invalidate_rules=["仍在开盘价下方时，不按盘前走强预案跟进。"])
     return item
 
 
@@ -320,6 +397,7 @@ def rank_items(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
         items,
         key=lambda item: (
             item.get("status") == "risk_observation",
+            bool(item.get("plan")),
             priority_score.get(item.get("priority"), 0),
             source_score.get(item.get("source_phase"), 0),
             len(item.get("watch_stocks") or []),

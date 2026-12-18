@@ -8,6 +8,36 @@ ALIASES = {"CPO概念":"光模块/CPO", "机器人概念":"机器人/工业自�
 BASKETS = {"传说游资票走势关联","老登风格切换","科技硬件链","长鑫存储IPO映射","8192超节点/昇腾算力"}
 
 
+def compare_plans(cards, watch):
+    """Qualify existing observations only. A plan alone cannot trigger a card."""
+    plans = {s:item for item in watch.get("items",[]) if item.get("plan")
+             for s in item["plan"]["sectors"]}
+    for c in cards:
+        item = plans.get(c["sector"])
+        if not item:
+            if plans and len(watch.get("plan_themes",[]))==sum(bool(i.get("plan")) for i in watch["items"]) and c["level"]=="focus":
+                c["outside"] = True
+            continue
+        check = dict(item.get("plan_check") or {})
+        state = check.get("state")
+        if state=="failed":
+            c.update(level="risk",risk=True,phase="核心股跌破开盘价")
+        elif state=="weak" and c["level"]=="focus":
+            c.update(level="watch",phase="部分个股走强")
+        elif state=="match" and c["level"]=="focus":
+            core = check["core"]
+            if (c["phase"]=="上涨加速" and c["count"]>=3 and 4*c["rising"]>=3*c["count"]
+                    and all(q["price"]>q["open"] for q in core)):
+                check["label"]="超预期"
+            elif item["plan"]["stance"]=="先防低开":
+                check["label"]="强于预期"
+            c["aligned"] = True
+        elif state=="match" and c["level"]!="focus":
+            check["label"]="核心股守住开盘价"
+        c.update(plan_theme=item["theme"],plan_check=check,plan_time=item["plan"]["ready_at"])
+    return cards
+
+
 class WaveBook:
     def __init__(self):
         self.states = {}
@@ -72,10 +102,11 @@ class WaveBook:
             if c["level"] == "pause":
                 continue
             seen = self.states[c["sector"]].setdefault("reported",set())
-            key = (c["level"],c["phase"])
+            key = (c["level"],c["phase"],c.get("plan_check",{}).get("label"))
             if key not in seen:
                 seen.add(key)
-                yield {k:c[k] for k in ("sector","started","updated","phase","level","leaders")}
+                yield {k:c[k] for k in ("sector","started","updated","phase","level","leaders",
+                                         "plan_theme","plan_time","plan_check","outside") if k in c}
 
     def idle(self, now, quotes):
         # Keep the same card during a brief pause, but remove the acceleration
@@ -98,7 +129,7 @@ def prioritize(cards):
     # Reserve the first slots for fresh, broad participation and genuine downside.
     priority = {"risk":0,"focus":1,"late":2,"pullback":3,"watch":4,"pause":5}
     def key(c):
-        return (priority[c["level"]], c["sector"] in BASKETS,
+        return (priority[c["level"]], c["sector"] in BASKETS, not c.get("aligned"),
                 -datetime.fromisoformat(c.get("focus_at") or c["started"]).timestamp(),
                 -min(abs(q.get("delta",0)) for q in c["leaders"]))
     seen, result = set(), []

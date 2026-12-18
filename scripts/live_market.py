@@ -11,7 +11,7 @@ from datetime import datetime
 from urllib.request import Request, urlopen
 
 from build_opportunity_watch import assess_item, stamp
-from shortline import WaveBook, ALIASES, prioritize
+from shortline import WaveBook, ALIASES, compare_plans, prioritize
 from import_monitor_signals import (ROOT, INVESTMENT_ROOT, DEFAULT_SIGNAL_LOG, TZ,
                                     market_mode, read_json, write_json)
 
@@ -206,7 +206,7 @@ class Scanner:
             self.active.clear()
         cards = []
         for name, members in self.groups.items():
-            group = [quotes[s["symbol"]] for s in members if s["symbol"] in quotes]
+            group = [quotes[code] for code in dict.fromkeys(s["symbol"] for s in members) if code in quotes]
             event = movement(group, self.history, t)
             if not event:
                 self.active.pop(name, None)
@@ -272,7 +272,7 @@ class Scanner:
                     grouped[key] = event
             cards = [self.waves.observe(e,now) for e in grouped.values()]
             cards.extend(self.waves.idle(now,rows))
-            cards = prioritize(cards)
+            cards = prioritize(compare_plans(cards,watch))
         self.pending = [q for q in boards if q["code"].startswith("BK")]
         live = dict(timestamp=now.isoformat(timespec="seconds"), count=len(rows), watch=watch,
                     as_of=max((q["quote_time"] for q in rows.values()), default=None),
