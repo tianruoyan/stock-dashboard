@@ -94,10 +94,17 @@ function shortlineCards(live, alerts, now = Date.now()) {
     used.add(a);
   }
   const book = live?.watch?.items ? live.watch : cached("data/opportunity-watch.json");
+  for (const c of cards) {
+    c.aligned=false;
+    if (c.plan_check?.state==="failed" && !currentComparison(c.plan_check,now)) {
+      c.level="watch";
+      c.phase="等待核心股最新报价";
+    }
+  }
   if (book?.current_signal_date===shanghaiClock(new Date(now)).date && parseTimestampMs(book.timestamp)<=now) {
     const plans = (book.items||[]).filter(i=>activePlan(i,now));
     for (const c of cards) {
-      const item = plans.find(i=>i.plan.sectors.includes(c.sector));
+      const item = plans.find(i=>i.plan.sectors?.includes(c.sector));
       if (!item) continue;
       c.plan = item.plan;
       c.plan_theme = item.theme;
@@ -108,6 +115,7 @@ function shortlineCards(live, alerts, now = Date.now()) {
         continue;
       }
       c.comparison = check;
+      c.aligned = check.state==="match" && c.level==="focus" && c.plan_time===item.plan.ready_at;
       if (check.state==="failed") {
         c.level="risk";
         c.phase="核心股跌破开盘价";
@@ -143,7 +151,7 @@ function shortlineCard(e) {
     ? ["先看"+e.plan.core.join("和")+"能否收复开盘价，再看有没有其他股票跟涨。","两只仍在开盘价下方时，不追板块内个别股票的急拉。"]
     : check?.state==="weak" && e.level==="watch"
       ? ["看"+e.plan.core.join("和")+"能否一起上涨并守住开盘价。",e.plan.stop]
-    : e.aligned && e.level==="focus"
+    : check && e.aligned && e.level==="focus"
       ? ["看"+e.plan.core.join("和")+"能否继续守住开盘价，跟涨股有没有增加。",e.plan.stop]
     : labels[e.level] || labels.watch;
   const core = check?.core||[];

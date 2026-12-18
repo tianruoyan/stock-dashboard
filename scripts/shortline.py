@@ -10,12 +10,13 @@ BASKETS = {"传说游资票走势关联","老登风格切换","科技硬件链",
 
 def compare_plans(cards, watch):
     """Qualify existing observations only. A plan alone cannot trigger a card."""
-    plans = {s:item for item in watch.get("items",[]) if item.get("plan")
-             for s in item["plan"]["sectors"]}
+    items = [i for i in watch.get("items",[]) if i.get("plan")]
+    plans = {s:item for item in items for s in item["plan"]["sectors"]}
+    complete = bool(items) and set(watch.get("plan_themes",[]))=={i["theme"] for i in items}
     for c in cards:
         item = plans.get(c["sector"])
         if not item:
-            if plans and len(watch.get("plan_themes",[]))==sum(bool(i.get("plan")) for i in watch["items"]) and c["level"]=="focus":
+            if complete and c["level"]=="focus":
                 c["outside"] = True
             continue
         check = dict(item.get("plan_check") or {})
@@ -26,7 +27,8 @@ def compare_plans(cards, watch):
             c.update(level="watch",phase="部分个股走强")
         elif state=="match" and c["level"]=="focus":
             core = check["core"]
-            if (c["phase"]=="上涨加速" and c["count"]>=3 and 4*c["rising"]>=3*c["count"]
+            if (item["plan"]["stance"]=="留意跟涨" and c["phase"]=="上涨加速"
+                    and c["count"]>=3 and 4*c["rising"]>=3*c["count"]
                     and all(q["price"]>q["open"] for q in core)):
                 check["label"]="超预期"
             elif item["plan"]["stance"]=="先防低开":
