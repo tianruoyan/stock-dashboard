@@ -158,11 +158,14 @@ def build_report(premarket, evening, topics, quotes, now=None):
                 if probe["status"] == "risk_observation":
                     rows.append(probe)
         rows = [assess_item(row, quotes, now) for row in rows]
+    ranked = rank_items(rows)
+    if plans and now.hour*60+now.minute<570:
+        ranked.sort(key=lambda r: list(plans).index(r["theme"]) if r["theme"] in plans else len(plans))
     return {
         "schema_version": 2,
         "timestamp": now.isoformat(timespec="seconds"),
         "current_signal_date": day,
-        "items": rank_items(rows)[:12],
+        "items": ranked[:12],
         "plan_themes": list(plans),
         "rules": [
             "今日研究与盘中行情分开；过期研究不得因重新构建而成为今日重点。",
@@ -289,8 +292,9 @@ def assess_item(item, quotes, now):
             item["assessment"] = (f"{len(rows)}只中有{above}只不低于开盘价。"
                                   + (f"{high['name']}领涨，观察能否带动其他股票。" if high["change_pct"] > 0 else "还没有股票翻红，先看能否止跌。"))
     plan = item.get("plan")
-    if plan:
+    if plan and item["status"]!="risk_observation":
         item.update(confirm_rules=[plan["watch"]],invalidate_rules=[plan["stop"]])
+    if plan:
         if 570 <= minute < 690 or 780 <= minute < 900:
             check = check_morning_plan(item, rows, now)
             item.update(plan_check=check,assessment=check["reason"])

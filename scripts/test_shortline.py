@@ -7,7 +7,8 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from live_market import TZ, Scanner, market_ranks
-from shortline import WaveBook, prioritize
+from shortline import WaveBook, prioritize, compare_plans
+from build_opportunity_watch import build_report, assess_item
 from trader_review import wave_summary
 
 NOW = datetime(2026,12,16,11,0,tzinfo=TZ)
@@ -17,6 +18,57 @@ def event(pct=2, count=5, rising=4, risk=False, kind="多股启动"):
     return dict(sector="光模块/CPO", type=kind, risk=risk, count=count, rising=rising,
                 leaders=[dict(code=k, change_pct=pct, price=100+pct, open=100,
                               delta=-.8 if risk else .8) for k in ("sz000001","sz000002")])
+
+
+class PlanTests(unittest.TestCase):
+    def setUp(self):
+        early = NOW.replace(hour=9,minute=12).isoformat()
+        idea = dict(theme="CPO/光模块",why="盘前消息",stance="留意跟涨",
+                    watch="看新易盛和中际旭创",stop="两只都跌破开盘价")
+        self.pre = dict(trade_date=str(NOW.date()),timestamp=early,
+                        opening_brief=dict(ready_at=early,plans=[idea]))
+        self.quotes = [dict(name=n,code=f"sz00000{i}",quote_time=NOW.isoformat(),
+                            price=101,open=100,change_pct=1,source="测试")
+                       for i,n in enumerate(["新易盛","中际旭创","天孚通信","光迅科技"])]
+
+    def replay(self, sector="光模块/CPO", phase="集体走强"):
+        watch = build_report(self.pre,{},{},{"stocks":self.quotes},NOW)
+        card = dict(event(),sector=sector,phase=phase,level="focus",started=NOW.isoformat())
+        return compare_plans([card],watch)[0]
+
+    def test_match_and_acceleration_only_when_broad(self):
+        self.assertEqual(self.replay()["plan_check"]["label"],"符合预期")
+        self.assertEqual(self.replay(phase="上涨加速")["plan_check"]["label"],"超预期")
+        self.assertTrue(self.replay("液冷")["outside"])
+        self.pre["opening_brief"]["historical"]=True
+        self.assertNotIn("outside",self.replay("液冷"))
+        self.assertNotIn("plan_check",self.replay())
+
+    def test_fixed_pair_veto_even_if_other_stocks_rise(self):
+        self.quotes[0].update(price=99,change_pct=-1)
+        self.assertEqual(self.replay()["plan_check"]["label"],"不及预期")
+        self.assertEqual(self.replay()["level"],"watch")
+        self.quotes[1].update(price=99,change_pct=-1)
+        self.assertEqual(self.replay()["plan_check"]["label"],"预期失效")
+        self.assertEqual(self.replay()["level"],"risk")
+        self.pre["opening_brief"]["plans"][0]["stance"]="先防低开"
+        self.assertEqual(self.replay()["plan_check"]["label"],"核心股走弱")
+
+    def test_no_boost_on_missing_stale_or_no_followers(self):
+        self.quotes=self.quotes[:2]
+        self.assertNotIn("aligned",self.replay())
+        self.quotes[0]["quote_time"]=(NOW-timedelta(seconds=31)).isoformat()
+        self.assertNotIn("core",self.replay()["plan_check"])
+        self.assertNotIn("aligned",self.replay())
+
+    def test_risk_slot_beats_alignment_and_rechecks(self):
+        aligned=self.replay()
+        newer=dict(self.replay("液冷"),leaders=[dict(code="000004"),dict(code="000005")],
+                   started=(NOW+timedelta(seconds=1)).isoformat())
+        self.assertEqual(prioritize([newer,aligned])[0],aligned)
+        self.assertEqual(prioritize([aligned,dict(newer,level="risk")])[0]["level"],"risk")
+        item=build_report(self.pre,{},{},{"stocks":self.quotes},NOW)["items"][0]
+        self.assertEqual(assess_item(item,{},NOW)["plan_check"]["state"],"pending")
 
 
 class WaveTests(unittest.TestCase):
