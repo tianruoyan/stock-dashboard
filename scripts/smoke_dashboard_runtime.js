@@ -459,7 +459,7 @@ async function main() {
   }
   checkDashboardConflictRendering(document, issues);
   checkDashboardThemeCards(document, issues);
-  checkWatchlistQuoteSemantics(document, issues);
+  checkWatchlistQuoteSemantics(document, issues, context);
   checkTraderViewLanguage(document, issues);
   checkDecisionCardNoEllipsis(document, issues);
   checkDashboardEffectiveTimeRendering(document, issues);
@@ -517,7 +517,7 @@ async function main() {
   return status === "critical" ? 1 : 0;
 }
 
-function checkWatchlistQuoteSemantics(document, issues) {
+function checkWatchlistQuoteSemantics(document, issues, context) {
   const watchlist = readJsonIfExists("config/watchlist.json");
   const watchlistQuotes = readJsonIfExists("data/watchlist-quotes.json");
   const intraday = readJsonIfExists("data/intraday.json");
@@ -525,19 +525,16 @@ function checkWatchlistQuoteSemantics(document, issues) {
   const rendered = normalizeRenderedText(document.getElementById("watchlist-decision")?.collectHtml() || "");
   const watchRows = Array.isArray(watchlist.watch_only?.stocks) ? watchlist.watch_only.stocks : [];
   const signalDate = value => String(value || "").match(/\d{4}-\d{2}-\d{2}/)?.[0] || "";
-  const latestDate = [
-    watchlistQuotes,
-    premarket,
-    intraday,
-    readJsonIfExists("data/midday.json"),
-    readJsonIfExists("data/topics.json"),
-    readJsonIfExists("data/postmarket.json")
-  ].map(data => signalDate(data.timestamp)).filter(Boolean).sort().at(-1) || "";
+  const reviewDate = context.restDayReviewDate();
+  const latestDate = reviewDate || context.shanghaiClock().date;
+  if (reviewDate && (!rendered.includes(reviewDate+"收盘回看·非实时") || /强势·|弱势·/.test(rendered))) {
+    issues.push(issue("critical","watchlist_history_mislabelled","休市时观察池须注明收盘日期，不能作为当前信号","watchlist-decision"));
+  }
   const currentRows = [];
-  if (signalDate(watchlistQuotes.timestamp) === latestDate && Array.isArray(watchlistQuotes.stocks)) {
+  if (signalDate(reviewDate ? watchlistQuotes.quote_as_of : watchlistQuotes.timestamp) === latestDate && Array.isArray(watchlistQuotes.stocks)) {
     currentRows.push(...watchlistQuotes.stocks);
   }
-  if (signalDate(intraday.timestamp) === latestDate && Array.isArray(intraday.hk_market?.stocks)) {
+  if (!reviewDate && signalDate(intraday.timestamp) === latestDate && Array.isArray(intraday.hk_market?.stocks)) {
     currentRows.push(...intraday.hk_market.stocks);
   }
   const indicativeRows = signalDate(premarket.timestamp) === latestDate && Array.isArray(premarket.hk_auction?.stocks)
@@ -557,7 +554,6 @@ function checkWatchlistQuoteSemantics(document, issues) {
 
   for (const stock of watchRows) {
     const current = currentRows.find(row => normalizeCode(row.code) && normalizeCode(row.code) === normalizeCode(stock.code));
-    if (!current || !Number.isFinite(Number(current.pct ?? current.change_pct))) continue;
     const duplicateName = watchRows.filter(row => String(row.name || "") === String(stock.name || "")).length > 1;
     const stockCode = normalizeCode(stock.code);
     const renderedName = duplicateName
@@ -565,6 +561,18 @@ function checkWatchlistQuoteSemantics(document, issues) {
         ? `${stock.name}（H股）`
         : `${stock.name}（A股）`
       : stock.name;
+    if (reviewDate) {
+      const at = context.parseTimestampMs(current?.quote_time);
+      const clock = at && context.shanghaiClock(new Date(at));
+      const closed = clock && clock.date===reviewDate && clock.minute >= (stockCode.startsWith("hk") ? 960 : 900)
+        && current.status==="已收盘" && current.source && Number.isFinite(current.change_pct);
+      const label = closed ? pctLabel(current.change_pct) : "缺收盘报价";
+      if (!rendered.includes(context.watchStockDisplayName(stock)+label)) {
+        issues.push(issue("critical","watchlist_close_mismatch",stock.name+"收盘回看与该证券收盘报价不符","watchlist-decision"));
+      }
+      continue;
+    }
+    if (!current || !Number.isFinite(Number(current.pct ?? current.change_pct))) continue;
     const expected = pctLabel(current.pct ?? current.change_pct);
     if (expected && !rendered.includes(`${renderedName}强势·${expected}`) && Number(current.pct ?? current.change_pct) >= 3) {
       issues.push(issue("critical", "watchlist_latest_quote_not_used", `${stock.name}观察池未使用同代码最新行情${expected}`, "watchlist-decision"));

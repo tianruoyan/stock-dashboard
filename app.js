@@ -478,7 +478,10 @@ function render(file, data) {
   else if (file === "data/theme-shifts.json") renderOpportunityRiskRadar();
   else if (file === "data/opportunity-watch.json") rerenderAlertsIfLoaded();
   else if (file === "data/automation-health.json") renderDataQualityGate();
-  else if (file === "data/signal-review.json") renderSignalReview(data);
+  else if (file === "data/signal-review.json") {
+    renderSignalReview(data);
+    if (!liveSession()) rerenderAlertsIfLoaded();
+  }
   else if (file === "config/watchlist.json") renderWatchlistDecision();
   else if (file === "config/alert-config.json") renderPortfolioRisk();
   else if (file === "data/requirements.json") renderRequirements(data);
@@ -1026,6 +1029,20 @@ function isMarketOpenDate(now = new Date()) {
   if (calendar.verification_state !== 'verified' || clock.date < calendar.valid_from || clock.date > calendar.valid_to) return false;
   if ((calendar.extra_open_days || []).includes(clock.date)) return true;
   return ![0,6].includes(clock.weekday) && !(calendar.holidays || []).includes(clock.date);
+}
+
+// Only for display. Never promote the previous session into today's signal inputs.
+function restDayReviewDate(now = new Date()) {
+  const calendar = cached("config/cn-market-calendar.json");
+  const {date} = shanghaiClock(now);
+  if (calendar?.verification_state !== "verified" || !(calendar.valid_from <= date &&
+      date <= calendar.valid_to) || isMarketOpenDate(now)) return "";
+  for (let i=1; i<=31; i++) {
+    const prior = new Date(now.getTime()-i*86400000);
+    if (shanghaiClock(prior).date < calendar.valid_from) break;
+    if (isMarketOpenDate(prior)) return shanghaiClock(prior).date;
+  }
+  return "";
 }
 
 function dashboardDecisionGate() {
@@ -2334,6 +2351,13 @@ function renderWatchlistDecision() {
     el.innerHTML = '<div class="empty">观察池配置待接入</div>';
     return;
   }
+  const reviewDate = restDayReviewDate();
+  if (reviewDate) {
+    const stocks = wl.watch_only?.stocks || [];
+    el.innerHTML = '<div class="watch-pool-card"><div class="watch-pool-head"><b>观察池</b><span>'+
+      reviewDate+' 收盘回看 · 非实时</span></div>'+renderNeutralWatchLine(stocks, false, reviewDate)+'</div>';
+    return;
+  }
   const signals = collectSignalText();
   const quoteAsOf = cached("data/watchlist-quotes.json")?.quote_as_of;
   const quoteCurrent = quoteAsOf && shanghaiClock(new Date(parseTimestampMs(quoteAsOf))).date === shanghaiClock().date && ["行情已更新", "盘中行情，注意时差", "午间休市，上午行情", "已收盘，仅供复盘"].includes(dataFreshness(quoteAsOf));
@@ -2374,21 +2398,24 @@ function renderWatchLine(label, rows, options = {}) {
   return `<div class="watch-line"><span>${label}</span><b>${renderGroupedWatchStocks(rows)}</b></div>`;
 }
 
-function renderNeutralWatchLine(rows, quoteCurrent = true) {
+function renderNeutralWatchLine(rows, quoteCurrent = true, reviewDate = "") {
   if (!rows.length) return `<div class="watch-line muted"><span>未触发</span><b>暂无</b></div>`;
-  const quotes = cached("data/watchlist-quotes.json")?.stocks || [];
+  const book = cached("data/watchlist-quotes.json");
+  const quotes = reviewDate && signalDate(book?.quote_as_of) !== reviewDate ? [] : book?.stocks || [];
   const current = shanghaiClock();
   const list = rows.map(stock=>{
     const code = normalizeStockCodeForMatch(stock.code);
     const q = quotes.find(q=>code && normalizeStockCodeForMatch(q.code)===code);
     const ms = parseTimestampMs(q?.quote_time);
-    const valid = ms && ms<=Date.now() && shanghaiClock(new Date(ms)).date===current.date &&
+    const clock = ms && shanghaiClock(new Date(ms));
+    const valid = ms && ms<=Date.now() && clock.date===(reviewDate || current.date) &&
+      (!reviewDate || (q.status==="已收盘" && clock.minute >= (code.startsWith("hk") ? 960 : 900))) &&
       Number.isFinite(q.change_pct) && q.source && !/无成交|指示价|未成交|待成交/.test(q.status||"");
     return {stock, q, ms, valid};
   }).sort((a,b)=>(b.valid?b.q.change_pct:-Infinity)-(a.valid?a.q.change_pct:-Infinity));
-  return '<b>其他关注 · '+rows.length+' 只</b><div class="watch-prices">'+list.map(({stock,q,ms,valid})=>{
+  return '<b>'+(reviewDate ? "收盘涨跌" : "其他关注")+' · '+rows.length+' 只</b><div class="watch-prices">'+list.map(({stock,q,ms,valid})=>{
     const stale = valid && !/已收盘/.test(q.status||"") && Date.now()-ms>90000;
-    const label = valid ? formatPct(q.change_pct) : "待更新";
+    const label = valid ? formatPct(q.change_pct) : reviewDate ? "缺收盘报价" : "待更新";
     const time = valid ? (stale ? "上次报价 " : "")+formatUpdateTime(new Date(ms).toISOString()).slice(-8) : "";
     return '<div><span>'+escapeHtml(watchStockDisplayName(stock))+'</span><b class="'+
       (valid && !stale ? pctClass(q.change_pct) : "muted")+'">'+escapeHtml(label)+'</b><small>'+

@@ -12,7 +12,8 @@ from urllib.request import Request, urlopen
 
 from build_opportunity_watch import assess_item, stamp
 from shortline import WaveBook, ALIASES, compare_plans, prioritize
-from import_monitor_signals import (ROOT, INVESTMENT_ROOT, DEFAULT_SIGNAL_LOG, TZ,
+from trader_review import scan_coverage
+from import_monitor_signals import (ROOT, INVESTMENT_ROOT, DEFAULT_SIGNAL_LOG, DEFAULT_ALERT_PATH, TZ,
                                     market_mode, read_json, write_json)
 
 CALENDAR = ROOT / "config/cn-market-calendar.json"
@@ -133,6 +134,7 @@ class Scanner:
         self.requested = {}
         self.pending = []
         self.last_audit = None
+        self.coverage = None
         self.audit_stocks = self.audit_boards = False
         self.last_ticks = {}
 
@@ -274,7 +276,13 @@ class Scanner:
             cards.extend(self.waves.idle(now,rows))
             cards = prioritize(compare_plans(cards,watch))
         self.pending = [q for q in boards if q["code"].startswith("BK")]
+        if active and minute != self.last_audit:
+            try:
+                self.coverage = scan_coverage(ROOT, now, intraday=True)
+            except OSError:
+                self.coverage = None
         live = dict(timestamp=now.isoformat(timespec="seconds"), count=len(rows), watch=watch,
+                    coverage=self.coverage if active else None,
                     as_of=max((q["quote_time"] for q in rows.values()), default=None),
                     resumed=self.resume_at.isoformat(timespec="seconds") if self.resume_at and
                         (now-self.resume_at).total_seconds()<180 else None,
@@ -332,7 +340,15 @@ def industry_snapshot():
 
 def main():
     cmd = [sys.executable, str(ROOT/"scripts/import_monitor_signals.py"), "--ensure-monitor"]
-    if market_mode(CALENDAR, datetime.now(TZ)) != "active":
+    now = datetime.now(TZ)
+    mode = market_mode(CALENDAR, now)
+    if mode == "closed":
+        book = read_json(DEFAULT_ALERT_PATH)
+        if book.get("source_status") == "monitor_session_closed" and str(book.get("timestamp"))[:10] == str(now.date()):
+            return 0
+    if mode == "inactive":
+        return 0
+    if mode == "closed":
         return subprocess.call(cmd)
     scanner = Scanner()
     tasks, ranks, constituents = {}, {}, {}
@@ -341,7 +357,10 @@ def main():
     with (ThreadPoolExecutor(max_workers=5) as pool, ThreadPoolExecutor(max_workers=4) as peers,
           ThreadPoolExecutor(max_workers=1) as publisher):
         while market_mode(CALENDAR, datetime.now(TZ)) == "active":
+            # On macOS monotonic time can pause while the lid is shut.
+            # Expire pending refresh deadlines on the first pass after wake.
             t = time.monotonic()
+            resumed = scanner.last_cycle and (datetime.now(TZ)-scanner.last_cycle).total_seconds()>60
             modified = DEFAULT_SIGNAL_LOG.stat().st_mtime_ns if DEFAULT_SIGNAL_LOG.exists() else 0
             if importer and importer.done():
                 try:
@@ -353,6 +372,9 @@ def main():
                 except Exception as exc:
                     print("signal import", exc, file=sys.stderr)
                 importer = None
+            if resumed:
+                next_check = next_rank = next_industry = 0
+                scanner.requested.clear()
             if not importer and (last != modified or t >= next_check):
                 scheduled = modified
                 importer = publisher.submit(subprocess.run, cmd, capture_output=True, text=True)

@@ -186,15 +186,16 @@ def check_pair(pair, paths):
             prev, values = paths[q["code"]]
             q["moves"] = {k:pct(values[k],prev) for k in ("0930","1000","1500") if k in values}
     moves = [q.get("moves",{}) for q in pair["stocks"]]
-    if not all("1000" in v for v in moves):
+    if len(moves)!=2 or not all("1000" in v for v in moves):
         return "10点报价不全，无法比较"
     up = sum(v["1000"]>0 for v in moves)
-    if up == 2:
-        return "10点两只都上涨" + ("，收盘未能双双收红" if any(v["1500"]<=0 for v in moves) else "，收盘仍都上涨")
-    result = "10点只有一只上涨" if up else "10点两只都没涨"
-    if all(v["1500"]>0 for v in moves):
-        return result+"，收盘双双上涨"
-    return result + ("，收盘仍都没涨" if not up and all(v["1500"]<=0 for v in moves) else "")
+    result = ("10点两只都没涨", "10点只有一只上涨", "10点两只都上涨")[up]
+    if not all("1500" in v for v in moves):
+        return result+"，收盘报价不全"
+    close = [v["1500"] for v in moves]
+    if max(close)<0:
+        return result+"，收盘两只都下跌"
+    return result+("，收盘两只都没涨", "，收盘只有一只上涨", "，收盘双双上涨")[sum(v>0 for v in close)]
 
 
 def turning_point(name, prev, points, entries):
@@ -225,11 +226,12 @@ def turning_point(name, prev, points, entries):
     return dict(name=name,mark=mark,delta=round(delta,2), alert=min(matches,default=None))
 
 
-def scan_coverage(root, now):
+def scan_coverage(root, now, *, intraday=False):
     path = root/"logs"/f"scan-{now.date()}.jsonl"
-    if not path.exists() or now.hour<15:
+    if not path.exists() or (now.hour<15 and not intraday):
         return None
-    expected = [m for m in range(570,900) if m<690 or m>=780]
+    # Exclude the unfinished minute, lunch and all future minutes.
+    expected = [m for m in range(570,min(900,now.hour*60+now.minute)) if m<690 or m>=780]
     scans, stocks, boards = set(),set(),set()
     with path.open() as lines:
         for line in lines:

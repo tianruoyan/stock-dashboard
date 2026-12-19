@@ -8,7 +8,9 @@ PYTHON_BIN="${PYTHON_BIN:-$HOME/.local/bin/python3}"
 weekday=$(date +%u)
 hhmm=$(date +%H%M)
 
-if [ "$weekday" -gt 5 ] || [ "$hhmm" -lt 0850 ] || [ "$hhmm" -gt 1510 ]; then
+# A sleeping Mac may miss 15:05–15:10. The runner checks the trading
+# calendar and skips an already finalized session without touching files.
+if [ "$weekday" -gt 5 ] || [ "$hhmm" -lt 0850 ]; then
   exit 0
 fi
 
