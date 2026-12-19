@@ -1,12 +1,12 @@
 {
-  "timestamp": "2026-12-19T20:33:25+08:00",
+  "timestamp": "2026-12-19T20:38:19+08:00",
   "current_signal_date": "2026-12-18",
   "target_trade_date": "2026-12-21",
   "overall_status": "degraded",
-  "summary": "2 个自动化产出异常：盘中全景、晚间舆情。",
+  "summary": "1 个自动化产出异常：盘中全景。",
   "counts": {
-    "ok": 4,
-    "late": 2,
+    "ok": 5,
+    "late": 1,
     "missing": 0,
     "invalidated": 0,
     "waiting": 1
@@ -78,7 +78,7 @@
       "file": "data/alert.json",
       "due": "交易时段持续检查",
       "timestamp": "2026-12-18T13:57:41+08:00",
-      "deadline": "2026-12-19T20:33:25+08:00",
+      "deadline": "2026-12-19T20:38:19+08:00",
       "status": "waiting",
       "data_status": "unavailable",
       "blocking": false,
@@ -147,24 +147,24 @@
       "file": "data/evening-sentiment.json",
       "due": "20:00",
       "deadline": "2026-12-18T21:30:00+08:00",
-      "timestamp": "2026-12-19T08:08:05+08:00",
-      "status": "late",
-      "data_status": "unavailable",
+      "timestamp": "2026-12-18T20:16:29+08:00",
+      "status": "ok",
+      "supplemented_at": "2026-12-19T08:08:05+08:00",
+      "data_status": "check_source_quality",
       "blocking": false,
-      "action": "重跑该自动化",
-      "reason": "时间戳不是当前交易日：2026-12-19T08:08:05+08:00",
-      "failure_type": "stale_or_time_anomaly",
-      "diagnosis": "时间戳不是当前交易日：2026-12-19T08:08:05+08:00",
+      "action": "正常使用",
+      "reason": "晚报已生成，隔夜行情另行补充",
+      "failure_type": "none",
+      "diagnosis": "产出正常，未发现自动化层异常。",
       "next_actions": [
-        "核对文件 timestamp 是否由自动化真实写入。",
-        "重跑自动化，避免使用上一交易日或异常超前数据。"
+        "正常读取；仍需结合数据质量卡判断是否降权。"
       ],
       "related_sources": [],
       "analysis_coverage": {
-        "status": "stale",
-        "timestamp": "2026-12-19T08:08:05+08:00",
+        "status": "ready",
+        "timestamp": "2026-12-18T20:16:29+08:00",
         "required_at": "2026-12-18T20:00:00+08:00",
-        "reason": "分析未覆盖应有检查点 20:00"
+        "reason": ""
       }
     },
     {

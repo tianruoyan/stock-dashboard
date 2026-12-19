@@ -179,6 +179,14 @@ function shortlineCard(e) {
       core.map(q=>'<br>'+esc(q.name+" "+q.code.slice(-6)+" · "+q.quote_time.slice(11,19)+" "+q.source.replace("HTTP",""))).join(""):"")+'</details></article>';
 }
 
+function quoteGaps(c) {
+  if (!c || !(c.total>0 && c.total<=240)) return "";
+  const gaps = [["跟踪股",c.stocks],["板块",c.boards]]
+    .filter(([,n])=>Number.isInteger(n) && n>=0 && n<c.total)
+    .map(([name,n])=>name+"缺"+(c.total-n)+"分钟");
+  return gaps.length ? gaps.join("、")+"报价，部分异动可能漏报。" : "";
+}
+
 function renderWaves(el, cards, live) {
   const open = new Set(Array.from(el.querySelectorAll?.("details[open]")||[], d=>d.dataset.id));
   const focus = cards.filter(c=>c.level==="focus").sort((a,b)=>Number(!!b.aligned)-Number(!!a.aligned));
@@ -188,8 +196,8 @@ function renderWaves(el, cards, live) {
   const main = [...focus.slice(0,2),...warnings.slice(0,1)];
   for (const c of [...focus,...warnings,...cards]) if (main.length<3 && !main.includes(c)) main.push(c);
   const extra = cards.filter(c=>!main.includes(c));
-  const warning = live?.resumed ? "监测刚恢复，正在重新观察涨跌，期间的变化可能遗漏。" :
-    live && !live.count ? "个股报价未更新，暂不判断急涨急跌。" :
+  const warning = live && !live.count ? "个股报价未更新，暂不判断急涨急跌。" :
+    live?.resumed ? "监测刚恢复，正在重新观察涨跌。" :
     !live && ["localhost","127.0.0.1"].includes(window.location?.hostname) ? "快速行情暂未更新，请先核对报价时间。" : "";
   const boards = live?.boards || [];
   const names = new Set(cards.map(c=>c.sector));
@@ -200,7 +208,8 @@ function renderWaves(el, cards, live) {
       const note = pair.length ? "　相关跟踪股："+pair.map(v=>v.name+" "+formatPct(v.change_pct)).join("、") : "";
       return escapeHtml(q.name+" · "+q.move+"　今日 "+formatPct(q.pct)+" · "+formatUpdateTime(q.at)+note);
     }).join("<br>");
-  el.innerHTML = (warning?'<p class="wave-risk">'+escapeHtml(warning)+'</p>':"")+
+  const gap = quoteGaps(live?.coverage);
+  el.innerHTML = (warning || gap ? '<p class="wave-risk">'+escapeHtml(warning+(gap?"今天累计"+gap:""))+'</p>':"")+
     (main.length?'<div class="waves">'+main.map(shortlineCard).join("")+'</div>':"")+
     (extra.length?'<details class="wave-more"><summary>其他变化 · '+extra.length+' 个方向</summary><div class="waves">'+extra.map(shortlineCard).join("")+'</div></details>':"")+
     (early?'<div class="wave-early"><b>板块先动 · 还要看有没有多只股票跟上</b><br>'+early+'</div>':"")+
@@ -526,7 +535,7 @@ function updatePanelMeta(targetId, timestamp) {
   const text = formatUpdateTime(timestamp);
   const day = String(timestamp || '').slice(0, 10);
   const today = new Date().toLocaleDateString('en-CA', {timeZone: 'Asia/Shanghai'});
-  const labels = {midday: '午盘判断', postmarket: '收盘复盘', evening: '晚间舆情'};
+  const labels = {alerts: '异动记录', midday: '午盘判断', postmarket: '收盘复盘', evening: '晚间舆情'};
   const historical = day && day < today && labels[targetId];
   meta.innerHTML = text ? `<span class="updated-dot"></span>${historical ? `上次${labels[targetId]}` : '已更新'} · ${text}${historical ? '；不是今天的结果' : ''}` : "";
 }
@@ -2477,7 +2486,7 @@ function stockSignal(stock, signals, pool) {
   const context = stockContextText(name, todaySignals, { includeCurrentData: true });
   const contextAll = stockContextText(name, signals, { includeCurrentData: false });
   const latestChangePct = latestStockChangePct(stock);
-  const changePct = Number.isFinite(latestChangePct) ? latestChangePct : stockChangePct(name, context);
+  const changePct = latestChangePct;
   const hasVerifiedMove = Number.isFinite(latestChangePct);
   const volumeBadge = stockVolumeBadge(context);
   const hardEventRiskPattern = /减持|监管|问询|立案|处罚|澄清|业绩雷/;
@@ -2582,7 +2591,8 @@ function currentDayDataTexts() {
 }
 
 function latestStockChangePct(stock) {
-  const currentDate = currentSignalDate();
+  const currentDate = shanghaiClock().date;
+  if (!isMarketOpenDate()) return NaN;
   const currentAlert = currentDateAlertData(cached("data/alert.json"), currentDate);
   const sources = [
     cached("data/watchlist-quotes.json"),
@@ -2595,12 +2605,8 @@ function latestStockChangePct(stock) {
   for (const data of sources) {
     if (signalDate(data?.timestamp) !== currentDate) continue;
     const quote = exactStockQuote(stock, data);
-    if (quote) return quote.changePct;
-  }
-  for (const data of sources) {
-    if (signalDate(data?.timestamp) !== currentDate) continue;
-    const value = stockChangePct(stock?.name || "", JSON.stringify(data || {}));
-    if (Number.isFinite(value)) return value;
+    const at = parseTimestampMs(quote?.quoteTime);
+    if (at && at<=Date.now() && shanghaiClock(new Date(at)).date===currentDate) return quote.changePct;
   }
   return NaN;
 }
@@ -2650,7 +2656,8 @@ function exactStockQuote(stock, data) {
     const invalidIndicative = /无成交|指示价|未成交|待成交/.test(semantics);
     const rawPct = value.stock_change_pct ?? value.change_pct ?? value.pct;
     const changePct = Number(rawPct);
-    if ((codeMatched || nameMatched) && Number.isFinite(changePct) && !invalidIndicative) {
+    if ((targetCode ? codeMatched : nameMatched) && rawPct!=null && String(rawPct).trim() &&
+        Number.isFinite(changePct) && !invalidIndicative) {
       matches.push({ changePct, quoteTime: rowTime || "", codeMatched });
     }
     Object.values(value).forEach(item => visit(item, rowTime));
@@ -3200,6 +3207,15 @@ function renderSignalReview(data) {
   let html = "";
   if (data.pairs?.length) {
     html += '<h3>' + (data.pairs.every(q=>q.timely) ? "盘前关注的股票，后来怎样了？" : "事后回看 · 不计作盘前提醒") + '</h3>';
+    const stocks = [...new Map(data.pairs.flatMap(q=>q.stocks).map(s=>[s.code,s])).values()];
+    if (stocks.length && data.pairs.every(q=>q.timely && q.stocks.length===2) &&
+        stocks.every(s=>s.code && Number.isFinite(s.moves?.["1000"]) && Number.isFinite(s.moves?.["1500"]))) {
+      const rose = stocks.filter(s=>s.moves["1000"]>0);
+      const faded = rose.filter(s=>s.moves["1500"]<0);
+      const down = stocks.filter(s=>s.moves["1500"]<0).length;
+      html += '<p>'+escapeHtml(stocks.length+"只代表股，10点有"+rose.length+"只上涨，收盘有"+down+"只下跌。"+
+        (faded.length ? "其中"+faded.length+"只由涨转跌。" : ""))+'</p>';
+    }
     html += data.pairs.map(q=>'<div class="evidence-line"><b>' + escapeHtml(q.theme+" · "+q.result) +
       '</b><br>' + q.stocks.map(v=>escapeHtml(v.name+" "+v.code.slice(-6)+"　开盘 "+signed(v.moves?.["0930"])+
       " → 10点 "+signed(v.moves?.["1000"])+" → 收盘 "+signed(v.moves?.["1500"]))).join("<br>")+'</div>').join("");
@@ -3329,16 +3345,19 @@ function displayAlertTime(alert) {
 
 function renderAlerts(data) {
   const clock = shanghaiClock();
+  const reviewDate = restDayReviewDate();
   if (clock.minute<900 && isMarketOpenDate() && data.source_status==="monitor_session_closed" &&
       String(data.timestamp||"").slice(0,10)<clock.date) {
     data = {timestamp:recentLive()?.as_of || cached("data/opportunity-watch.json")?.timestamp,
       source_status:clock.minute<570?"before_open":"monitor_live_no_trigger",alerts:[]};
   }
-  if (clock.minute >= 900 && isMarketOpenDate()) {
-    data = {...data, source_status:"monitor_session_closed",
-      alerts:(data.alerts || []).filter(a=>String(a.time||"").slice(0,10)===clock.date)};
+  if ((reviewDate || (clock.minute >= 900 && isMarketOpenDate())) && data.source_status!=="invalidated") {
+    const closedDate = reviewDate || clock.date;
+    data = {...data, source_status:"monitor_session_closed", closedDate,
+      alerts:(data.alerts || []).filter(a=>signalDate(a.time)===closedDate)};
   }
-  updatePanelMeta("alerts", recentLive()?.as_of || data.timestamp);
+  const review = cached("data/signal-review.json");
+  updatePanelMeta("alerts", data.closedDate && review?.date===data.closedDate ? review.timestamp : recentLive()?.as_of || data.timestamp);
   const el = document.getElementById("alerts");
   const now = Date.now();
   try { localStorage.removeItem(ALERT_KEY); } catch { /* Storage is optional for live results. */ }
@@ -3887,22 +3906,31 @@ function renderAlertsSummary(alerts, timestamp, invalidatedState = null, sourceD
   }
   if (sourceData?.source_status === "monitor_live_no_trigger") {
     const live = recentLive();
-    el.innerHTML = !live?.count || live.cards.length || live.boards.some(q=>q.move) ? '<p class="muted">盘中监控暂无新的正式提醒。</p>' :
+    if (liveSession() && !live?.count && (live || ["localhost","127.0.0.1"].includes(window.location?.hostname))) {
+      el.innerHTML = ""; // The quote interruption is already visible above the cards.
+      return;
+    }
+    el.innerHTML = !live?.count || live.cards?.length || live.boards?.some(q=>q.move) ? '<p class="muted">盘中监控暂无新的正式提醒。</p>' :
       '<p class="muted">' + escapeHtml(formatUpdateTime(live.as_of)) + ' · 跟踪范围内暂未发现新的急涨急跌。</p>';
     return;
   }
   if (sourceData?.source_status === "monitor_session_closed") {
-    const triggerCount = Array.isArray(sourceData.alerts) ? sourceData.alerts.length : alerts.length;
-    const triggerText = triggerCount > 0 ? `今日${triggerCount}条正式提醒已转入复盘，` : "";
-    el.innerHTML = `
-      <div class="alert-session-closed">
-        <span class="badge watch">今日收盘</span>
-        <span>盘中监控已结束，${escapeHtml(triggerText)}不再作为当前信号。</span>
-      </div>`;
+    const day = sourceData.closedDate || signalDate(timestamp);
+    const review = cached("data/signal-review.json");
+    const ready = day && review?.date===day && cached("data/postmarket.json")?.trade_date===day;
+    const waves = ready ? review.waves : null;
+    const detail = waves?.total>0 ? "记录到"+waves.total+"轮变化，"+waves.focus+"轮曾提示重点关注，"+waves.risk+"轮曾提示走弱。" :
+      alerts.length ? "保留"+alerts.length+"条正式提醒，仅供回看。" : "盘中监控已结束。";
+    const gap = ready && review.coverage?.total===240 ? quoteGaps(review.coverage) : "全天报价是否完整还未核实。";
+    el.innerHTML = '<div class="alert-session-closed"><span class="badge watch">'+escapeHtml(day+" 已收盘")+
+      '</span><span>'+escapeHtml(detail+gap)+'</span>'+(ready?'<a href="#signal-review">查看复盘</a>':"")+'</div>';
     return;
   }
   if (!alerts.length) {
-    el.innerHTML = '<div class="alert-summary-empty">暂无新异动，等待触发</div>';
+    const live = recentLive();
+    const stale = liveSession() && (!live?.count && (live || ["localhost","127.0.0.1"].includes(window.location?.hostname)));
+    el.innerHTML = '<div class="alert-summary-empty">'+(stale ? "报价中断期间，不能判断是否有新异动。" :
+      live?.cards?.length ? "上方为快速跟踪，暂无新的正式提醒。" : "暂无新的正式提醒。")+'</div>';
     return;
   }
   const now = Date.now();
@@ -5741,6 +5769,12 @@ function renderEvening(data) {
   const el = document.getElementById("evening");
 
   let html = "";
+  if (data.historical_backfill && data.trade_date) {
+    const original = signalDate(data.original_evening_at)===data.trade_date && parseTimestampMs(data.original_evening_at)<parseTimestampMs(data.timestamp);
+    html += '<p class="muted">'+escapeHtml(original ?
+      formatUpdateTime(data.original_evening_at)+" 晚报 · "+formatUpdateTime(data.timestamp)+" 补充隔夜消息" :
+      data.trade_date+" 晚间材料为事后补充，不是当晚提醒。")+'</p>';
+  }
   const news = data.news || [];
   const p0Alerts = data.p0_alerts || [];
   const filteredNews = news.filter(item => !isCoveredByP0(item, p0Alerts));

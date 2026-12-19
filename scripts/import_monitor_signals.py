@@ -193,20 +193,22 @@ def market_mode(calendar_path: Path, now: datetime) -> str:
 def finalize_session(args: argparse.Namespace, now: datetime) -> dict[str, Any]:
     previous = read_json(args.output)
     previous_time = parse_datetime(previous.get("timestamp"))
-    if previous_time and previous_time.astimezone(TZ).date() == now.date() and previous.get("source_status") != "invalidated":
-        alerts = [item for item in previous.get("alerts") or [] if isinstance(item, dict)]
-        payload = dict(previous)
-    else:
-        records = read_signal_records(args.signals, now)
-        alerts = dedupe_alerts([converted for record in records if (converted := convert_record(record))])[-MAX_ALERTS:]
-        payload = live_payload(alerts, now)
+    # The last successful import may predate the last recorded signal. Merge
+    # original records, preserving the already verified card for duplicate IDs.
+    records = read_signal_records(args.signals, now)
+    alerts = [converted for record in records if (converted := convert_record(record))]
+    if previous_time and previous_time.date() == now.date() and previous.get("source_status") != "invalidated":
+        alerts.extend(item for item in previous.get("alerts") or [] if isinstance(item, dict)
+                      and item.get("id") and (at := parse_datetime(item.get("time"))) and at.date()==now.date())
+    alerts = dedupe_alerts(alerts)[-MAX_ALERTS:]
+    payload = live_payload(alerts, now)
     payload["timestamp"] = now.replace(microsecond=0).isoformat()
     payload["source_status"] = "monitor_session_closed"
     payload["alerts"] = alerts
     payload["note"] = (
-        f"盘中监控已按计划结束，今日保留{len(alerts)}条短周期触发供收盘复盘；已过交易时效，不作为当前触发。"
+        f"已收盘，保留{len(alerts)}条盘中提醒，仅供复盘。"
         if alerts
-        else "盘中监控已按计划结束，今日没有达到短周期价格、成交和扩散规则门槛的有效异动。"
+        else "已收盘，未查到正式提醒记录，请结合当天的报价中断情况回看。"
     )
     changed = should_refresh(previous, payload, now) and write_if_changed(args.output, payload, previous)
     if changed:
@@ -687,7 +689,8 @@ def should_refresh(previous: dict[str, Any], current: dict[str, Any], now: datet
     if previous_ids != current_ids:
         return True
     if current.get("source_status") == "monitor_session_closed":
-        return False
+        stamp = parse_datetime(previous.get("timestamp"))
+        return stamp is None or stamp.date() != now.date()
     if current.get("source_status") == "monitor_waiting_update":
         checked_at = parse_datetime(previous.get("monitor_checked_at"))
         return checked_at is None or now - checked_at.astimezone(TZ) >= timedelta(minutes=HEARTBEAT_MINUTES)

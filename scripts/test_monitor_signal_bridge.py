@@ -2,6 +2,7 @@ import argparse
 import json
 import tempfile
 import unittest
+from unittest.mock import patch
 from datetime import datetime
 from pathlib import Path
 
@@ -48,6 +49,30 @@ def theme_record(timestamp: str, side: str = "up", speed: float = 1.8) -> dict:
 
 
 class MonitorSignalBridgeTests(unittest.TestCase):
+    def test_late_wake_closes_once_and_merges_only_original_signals(self):
+        from import_monitor_signals import finalize_session
+        from live_market import main
+        now = datetime(2026,12,18,15,48,tzinfo=TZ)
+        with tempfile.TemporaryDirectory() as tmp, patch("import_monitor_signals.PENDING_PATH",Path(tmp)/"pending"):
+            args = argparse.Namespace(output=Path(tmp)/"alerts", signals=Path(tmp)/"records", status_output=Path(tmp)/"status")
+            args.output.write_text(json.dumps(live_payload([],now.replace(hour=13))))
+            args.signals.write_text("\n".join(json.dumps(theme_record(date+"T14:49:00+08:00"))
+                                              for date in ("2026-12-17","2026-12-18")))
+            self.assertTrue(finalize_session(args,now)["changed"])
+            result = json.loads(args.output.read_text())
+            self.assertEqual(result["source_status"],"monitor_session_closed")
+            self.assertEqual([a["time"] for a in result["alerts"]],["2026-12-18T14:49:00+08:00"])
+            self.assertFalse(finalize_session(args,now.replace(hour=18))["changed"])
+            with patch("live_market.datetime") as clock, patch("live_market.DEFAULT_ALERT_PATH",args.output), patch("live_market.subprocess.call",return_value=0) as call:
+                clock.now.return_value = now
+                self.assertEqual(main(),0)
+                call.assert_not_called()
+                clock.now.return_value = now.replace(day=21)
+                self.assertEqual(main(),0)
+                call.assert_called_once()
+            empty = dict(result, alerts=[])
+            self.assertTrue(should_refresh(empty,empty,now.replace(day=21)))
+
     def test_warmup_and_missing_quotes_are_not_no_trigger(self):
         from import_monitor_signals import sample_notice
         now = datetime(2026, 12, 15, 14, 10, tzinfo=TZ)

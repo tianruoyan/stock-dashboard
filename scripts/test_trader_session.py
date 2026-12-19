@@ -75,6 +75,15 @@ class SessionTests(unittest.TestCase):
             coverage = scan_coverage(Path("."),NOW.replace(hour=16))
             self.assertEqual(coverage,dict(scanned=1,total=240,stocks=0,boards=1,stock_gap=120,board_gap=120))
             self.assertIsNone(scan_coverage(Path("."),NOW))
+            mid = scan_coverage(Path("."), NOW.replace(hour=13,minute=2), intraday=True)
+            self.assertEqual((mid["total"],mid["stock_gap"],mid["boards"]), (122,120,1))
+
+    def test_pairs_do_not_invent_the_close(self):
+        paths = {"a":(100,{"1000":105}),"b":(100,{"1000":101,"1500":99})}
+        pair = dict(stocks=[dict(code="a"),dict(code="b")])
+        self.assertIn("收盘报价不全",check_pair(pair,paths))
+        paths["a"][1]["1500"]=98
+        self.assertIn("收盘两只都下跌",check_pair(pair,paths))
 
     @patch("trader_review.series",return_value=(100,{"1500":101}))
     def test_local_minutes_are_session_and_symbol_specific(self, get):

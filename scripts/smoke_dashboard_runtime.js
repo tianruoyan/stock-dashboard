@@ -572,6 +572,13 @@ function checkWatchlistQuoteSemantics(document, issues, context) {
       }
       continue;
     }
+    const quoteAt = context.parseTimestampMs(current?.quote_time || current?.as_of);
+    if (!context.isMarketOpenDate() || (quoteAt && (quoteAt>Date.now() || context.shanghaiClock(new Date(quoteAt)).date!==latestDate))) {
+      if (rendered.includes(renderedName+"强势·") || rendered.includes(renderedName+"弱势·")) {
+        issues.push(issue("critical","watchlist_old_quote_reused",stock.name+"历史报价被当作当日涨跌","watchlist-decision"));
+      }
+      continue;
+    }
     if (!current || !Number.isFinite(Number(current.pct ?? current.change_pct))) continue;
     const expected = pctLabel(current.pct ?? current.change_pct);
     if (expected && !rendered.includes(`${renderedName}强势·${expected}`) && Number(current.pct ?? current.change_pct) >= 3) {

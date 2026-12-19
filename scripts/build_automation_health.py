@@ -159,11 +159,23 @@ def topic_coverage(data: dict[str, Any], now: datetime, required: datetime) -> d
     }
 
 
+def evening_checkpoint(spec, data, now, day):
+    # Measures original delivery only. Never backdate the overnight news or quotes.
+    if spec["id"] != "evening" or not data.get("historical_backfill") or data.get("trade_date") != day:
+        return None
+    original = parse_datetime(data.get("original_evening_at"))
+    update = parse_datetime(data.get("timestamp"))
+    if (original and update and original.date().isoformat()==day and original.hour>=20
+            and original.date()<update.date() and update<=now and data.get("source_status")!="invalidated"):
+        return original.isoformat(timespec="seconds")
+    return None
+
+
 def evidence_coverage(spec: dict[str, Any], data: dict[str, Any], now: datetime, day: str) -> dict[str, Any]:
     required = required_evidence_at(spec, now, day)
     if spec["id"] == "topics":
         return topic_coverage(data, now, required)
-    analysis = timestamp_coverage(data.get("analysis_time") or data.get("timestamp"), required, now, "分析")
+    analysis = timestamp_coverage(evening_checkpoint(spec,data,now,day) or data.get("analysis_time") or data.get("timestamp"), required, now, "分析")
     if spec["id"] == "midday" and data.get("status") == "midday_facts_only":
         analysis.update(status="missing", timestamp="", reason="已补齐11:30指数，未取得当时的午盘判断")
     if "intraday_factual_snapshot" in str(data.get("status") or ""):
@@ -289,11 +301,12 @@ def check_expected(spec: dict[str, Any], now: datetime, current_date: str, sourc
     plan = upcoming_premarket_row(spec, data, now)
     if plan:
         return plan
-    ts = data.get("timestamp") if isinstance(data, dict) else ""
+    original = evening_checkpoint(spec,data,now,current_date)
+    ts = original or data.get("timestamp")
     file_date = signal_date(ts)
     status = "ok"
     action = "正常使用"
-    reason = "当日产出已到位"
+    reason = "晚报已生成，隔夜行情另行补充" if original else "当日产出已到位"
     if now < due_at:
         status = "waiting"
         action = "等待产出"
@@ -327,6 +340,7 @@ def check_expected(spec: dict[str, Any], now: datetime, current_date: str, sourc
         "deadline": now_iso(deadline),
         "timestamp": ts or "",
         "status": status,
+        **({"supplemented_at":data["timestamp"]} if original else {}),
         "data_status": "degraded" if data.get("source_status") in {"degraded", "degraded_partial"} else ("unavailable" if status in {"late", "missing", "invalidated"} else "check_source_quality"),
         "blocking": bool(spec.get("blocking")) and status in {"missing", "invalidated", "late"},
         "action": action,

@@ -11,6 +11,17 @@ from stage_fallback import TZ, ROOT, cn_calendar, read_json, write_json_atomic, 
 SHARED = Path.home() / "Documents/投资/worktrees/stock-dashboard-v2"
 
 
+def original_evening_at(existing, target, now):
+    if existing.get("trade_date") != target.isoformat() or existing.get("source_status") == "invalidated":
+        return None
+    stamp = parse_datetime(existing.get("original_evening_at"))
+    if not stamp and existing.get("historical_backfill") is False:
+        stamp = parse_datetime(existing.get("analysis_time") or existing.get("timestamp"))
+    if stamp and stamp.date() == target and stamp.hour >= 20 and stamp <= now:
+        return stamp.isoformat(timespec="seconds")
+    return None
+
+
 def refresh(*, force=False, now=None):
     now = now or datetime.now(TZ)
     # Existing minute-level fallback calls this; fetching is bounded to five minutes.
@@ -58,6 +69,9 @@ def refresh(*, force=False, now=None):
                    "p0_alerts": [], "news": news,
                    "coverage": {"actual_collection_time": now.isoformat(), "announcement_scan": scan, "us_market_session": session,
                                 "scope": "用户观察池重大公告与海外科技行情，不声称覆盖全部新闻舆情"}}
+        original = original_evening_at(existing, target, now)
+        if original:
+            payload["original_evening_at"] = original
         write_json_atomic(ROOT / "data/evening-sentiment.json", payload)
         (ROOT / ".publish-pending").touch()
         status.update(state="completed", announcement_count=len(announcements), us_quote_count=len(quotes))

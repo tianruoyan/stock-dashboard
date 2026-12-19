@@ -346,10 +346,9 @@ def main():
         book = read_json(DEFAULT_ALERT_PATH)
         if book.get("source_status") == "monitor_session_closed" and str(book.get("timestamp"))[:10] == str(now.date()):
             return 0
+        return subprocess.call(cmd)
     if mode == "inactive":
         return 0
-    if mode == "closed":
-        return subprocess.call(cmd)
     scanner = Scanner()
     tasks, ranks, constituents = {}, {}, {}
     last, next_check, next_rank, next_industry = None, 0, 0, 0

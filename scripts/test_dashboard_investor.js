@@ -154,5 +154,31 @@ function check(value, label) {assert.ok(value,label);checks++;}
   check(!document.getElementById('refresh-notice').textContent.includes('保留上次'),'first-load failure does not invent previous cache');
   mode='ok';await run();
   check(read('FILES.every(file => !!cached(file))'),'first-load failure recovers all files');
+  now=Date.parse('2026-12-19T11:01:00+08:00');
+  read(`cache["config/watchlist.json"]={watch_only:{stocks:[{code:'sh688008',name:'同名股'},{code:'hk1234',name:'同名股'}]}};
+    cache["data/watchlist-quotes.json"]={timestamp:"2026-12-18T16:30:00+08:00",quote_as_of:"2026-12-18T16:01:00+08:00",
+      stocks:[{name:"同名股",code:"hk01234",source:"test",status:"已收盘",change_pct:7.19,quote_time:"2026/12/18 16:01:00"},
+        {name:"同名股",code:"sh688008",source:"test",status:"已收盘",change_pct:-5,quote_time:"20261218144900"}]};
+    renderWatchlistDecision();`);
+  const pool = () => text(document.getElementById("watchlist-decision").innerHTML);
+  check(pool().includes("2026-12-18 收盘回看") && /同名股（H股）\s+\+7.19%/.test(pool()),"weekend review shows last verified HK close");
+  check(/同名股（A股）\s+缺收盘报价/.test(pool()) && !/强势\s*·/.test(pool()),"intraday ticks and same-name stocks cannot supply closing quotes");
+  read(`cache["data/postmarket.json"]={trade_date:"2026-12-18"};
+    cache["data/signal-review.json"]={date:"2026-12-18",coverage:{total:240,stocks:110,boards:108},waves:{total:13,risk:10,focus:2}};
+    renderAlerts({timestamp:"2026-12-18T13:57:00+08:00",alerts:[],source_status:"monitor_live_no_trigger"});`);
+  const summary=()=>text(document.getElementById("alerts-summary").innerHTML);
+  check(summary().includes("记录到13轮") && summary().includes("缺130分钟") && !summary().includes("暂无"),"a stale no-trigger status cannot conceal missed minutes");
+  now=Date.parse('2026-12-21T09:00:00+08:00');
+  read("renderWatchlistDecision()");
+  check(!pool().includes("7.19%") && !pool().includes("收盘回看"),"Friday is not Monday's signal");
+  now=Date.parse('2026-12-21T09:45:00+08:00');
+  read(`cache["data/watchlist-quotes.json"].timestamp="2026-12-21T09:45:00+08:00";
+    cache["data/watchlist-quotes.json"].stocks[0].quote_time="2026/12/21 09:44:55";
+    cache["data/watchlist-quotes.json"].stocks[0].status="交易中";
+    renderWatchlistDecision();`);
+  check(/强势\s*·\s*\+7.19%/.test(pool()) && !pool().includes("-5%"),"a new file date cannot revalidate stale A quotes");
+  read("liveMarket={count:0,timestamp:new Date().toISOString(),cards:[],boards:[],coverage:{total:15,stocks:5,boards:12}};renderAlerts({source_status:'monitor_live_no_trigger',alerts:[],timestamp:new Date().toISOString()})");
+  check(!summary().includes("暂无") && document.getElementById("live-moves").innerHTML.includes("跟踪股缺10分钟"),"missing quotes cannot be described as a quiet market");
+  check(!context.exactStockQuote({name:"同名股",code:"sh688008"},context.cached("data/watchlist-quotes.json").stocks[0]),"same-name H quote cannot replace an A share quote");
   console.log(`PASS ${checks} assertions: refresh failures, recovery, plan dates, complete conditions and investor rendering.`);
 })().catch(error=>{console.error(error);process.exitCode=1;});

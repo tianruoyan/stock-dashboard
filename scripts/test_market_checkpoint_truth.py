@@ -131,6 +131,20 @@ class HealthCheckpointTests(unittest.TestCase):
                 return (health.next_session_row(spec, now, DAY) if next_session else
                         health.check_expected(spec, now, DAY, {}, {}))
 
+    def test_overnight_supplement_requires_an_actual_evening_report(self):
+        from refresh_evening_public import original_evening_at
+        spec = next(row for row in health.EXPECTED if row["id"] == "evening")
+        now = at("08:15","2026-10-13")
+        post = dict(trade_date=DAY,timestamp=now.isoformat(),historical_backfill=True)
+        self.assertEqual(self.row(spec,post,now)["status"],"late")
+        self.assertIsNone(original_evening_at(post,now.date(),now))
+        prior = dict(trade_date=DAY,timestamp=at("20:16").isoformat(),historical_backfill=False)
+        post["original_evening_at"] = original_evening_at(prior,at("20:16").date(),now)
+        row = self.row(spec,post,now)
+        self.assertEqual((row["status"],row["timestamp"],row["supplemented_at"]),("ok",prior["timestamp"],post["timestamp"]))
+        for invalid in [at("19:59"), now, now+timedelta(days=1)]:
+            self.assertNotEqual(self.row(spec,dict(post,original_evening_at=invalid.isoformat()),now)["status"],"ok")
+
     def test_quote_and_analysis_coverage_are_independent(self):
         for quote, analysis, quote_status, analysis_status in [
             ("14:55", "15:00", "stale", "ready"),
