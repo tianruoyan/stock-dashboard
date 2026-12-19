@@ -268,12 +268,14 @@ def scan_coverage(root, now, *, intraday=False):
 
 
 def collect(root, now, post):
+    from review_learning import required_codes
     day = str(now.date())
     entries = list(first_events(root, now))
     codes = {stock_code(q.get("code")) for e in entries for q in e.get("leaders", [])[:2]}
     pairs = morning_pairs(root, day)
     codes.update(q["code"] for pair in pairs for q in pair["stocks"])
     codes.discard("")
+    codes.update(required_codes(root,day))
     index = post.get("index") or {}
     sectors = index.get("industry_top5") or []
     ranked = {q["code"]:q["name"] for q in sectors[:3]+(index.get("industry_bottom5") or [])[:3]
@@ -318,7 +320,7 @@ def collect(root, now, post):
 
 
 def refresh_review(root, now, post):
-    if post.get("trade_date") != str(now.date()):
+    if post.get("trade_date") != str(now.date()) or now.hour<15:
         return False
     path = root/"data/signal-review.json"
     old = read_json(path)
@@ -333,6 +335,8 @@ def refresh_review(root, now, post):
             review["events"]<old.get("events",0) or
             (old.get("version")==2 and old.get("missing",0) <= review["missing"])):
         return False
+    from review_learning import replay
+    review["lessons"] = replay(root, review, datetime.now(TZ))
     write_json(root/"logs"/f"signal-review-{now.date()}.json", review)
     write_json(path, review)
     tails = [row for row in review["timeline"] if row["tail"] is not None]

@@ -3194,6 +3194,62 @@ function portfolioTriggerFromConclusion(style, decisionGate = null) {
   };
 }
 
+function reviewLessons(data) {
+  const l = data.lessons;
+  if (!l || l.date!==data.date) return "";
+  const esc = escapeHtml;
+  const pct = v=>Number.isFinite(v) ? (v>0?"+":"")+v.toFixed(2)+"%" : "待核对";
+  const lines = items=>items.map(v=>'<p>'+esc(v)+'</p>').join("");
+  const panel = (title,body,cls="")=>'<article class="recap-cell '+cls+'"><b>'+esc(title)+'</b>'+body+'</article>';
+  const direction = (title,items,cls,key)=>{
+    const remaining = items.length>1 ? '<details><summary>再看'+(items.length-1)+'条</summary>'+lines(items.slice(1))+'</details>' : "";
+    return panel(title+" · "+items.length+"条",items.length?lines([l.breakdown?.[key],items[0]].filter(Boolean))+remaining:
+      '<p>已核对的提醒里没有这类记录。</p>',cls);
+  };
+  let html = '<div class="recap"><h3>'+esc(data.date)+' · 提醒之后，市场怎么走？</h3>'+
+    '<p>对照提醒时和30个交易分钟后的价格。两只代表股都符合提醒方向才算对，都相反才算错。重点关注看上涨，风险和不追高看下跌。</p>';
+  const gaps = data.coverage?.total===240 ? quoteGaps(data.coverage) : "缺少全天报价记录。";
+  if (gaps) html+='<p class="recap-warning">'+esc(gaps)+' 只回看有记录的时段。</p>';
+  html+='<div class="recap-grid">'+direction("判断对了",l.right,"confirmed","right")+direction("判断错了",l.wrong,"missed","wrong")+'</div>';
+  html+='<details><summary>两只走势不一致或持平 '+l.mixed.length+' 条 · 无法核对 '+l.missing+' 条</summary>'+
+    lines(l.mixed)+(l.missing?'<p>缺少提醒价、后续分时价或距收盘不足30分钟，不算对错。</p>':'')+'</details>';
+  const trades = [];
+  for (const w of l.windows) {
+    for (const r of w.rows.filter(q=>Number.isFinite(q.net))) {
+      const label = w.start.slice(5)+" "+r.time.slice(11,16)+" "+r.sector;
+      const result = (w.window===1 ? "次日开盘 "+pct(r.open)+"，次日" : "第"+w.window+"个交易日")+
+        "收盘 "+pct(r.net)+"。";
+      const wait = r.skipped ? "等5分钟：没有同时走高，不参与。" : "等5分钟再跟进，持有到相同退出日收盘 "+pct(r.wait)+"。";
+      trades.push({label,result,wait,legs:r.legs,open:r.open,net:r.net,history:r.historical});
+    }
+  }
+  const count = l.windows.reduce((s,w)=>s+w.rows.length,0);
+  let trade = '<p>还没有可核对的跨日模拟结果。当天涨跌不算已实现收益。</p>';
+  if (count) {
+    const example = trades.find(t=>t.open>0 && t.net<0) || trades.find(t=>t.net>0) || trades[0];
+    trade = '<p>到期 '+count+' 组，能核对 '+trades.length+' 组。其余缺行情或无法确认交易条件。</p>';
+    if (example) trade+=lines([(example.history?"历史试算 · ":"模拟 · ")+example.label+"："+example.result]);
+    trade+='<details><summary>看模拟盈亏与假设</summary>'+
+      lines(["每个方向每天只看首次重点关注。两只代表股各一半，按提醒后下一分钟的分时价估算，分别看次日开盘和第1、3、5、10个交易日收盘。",
+        "另作对照：5分钟后两只都高于提醒价，才按第6分钟价格跟进。每次往返假设扣"+l.cost+"%费用及价差。不能确认实际成交，不代表账户收益。"])+
+      trades.map(t=>'<p><b>'+esc(t.label+(t.history?" · 历史试算":""))+'</b><br>'+esc(t.result+t.wait)+'<br>'+
+        esc(t.legs.map(q=>q.name+" "+q.entry+"元 → "+q.exit+"元").join("，"))+'</p>').join("")+'</details>';
+  }
+  html+='<div class="recap-grid">'+panel("哪些操作可能赚钱？",trade)+
+    panel("哪些提醒不宜追？",lines([l.avoid || "今天没有两只代表股随后都下跌的重点关注记录，不能据此认定追涨安全。"]))+'</div>';
+  const exp=l.experiment;
+  html+=panel("下一交易日怎么调整？",lines([l.next])+
+    (l.plans.length?'<details><summary>回看盘前条件</summary>'+lines(l.plans)+'</details>':""),"next");
+  let progress = "跟进还是多等5分钟？新一轮验证已积累"+exp.days+"个完整交易日、"+exp.samples+"组机会、"+exp.risks+"组风险。"+exp.verdict;
+  if (!Number.isFinite(exp.profit_rate)) progress+="至少需要20天、50组机会和15组风险，并核对第3个交易日的结果。历史试算不计入。";
+  if (Number.isFinite(exp.profit_rate)) {
+    progress+=" 持有到第3个交易日收盘：直接跟进模拟盈利占比"+exp.profit_rate+"%，平均"+pct(exp.direct)+
+      "；多等5分钟平均"+pct(exp.waited)+"（不参与按零计算）。";
+    if (exp.payoff!=null) progress+="直接跟进平均盈利"+pct(exp.gain)+"，平均亏损"+pct(-exp.loss)+"，盈亏比"+exp.payoff+"。";
+  }
+  return html+'<p class="muted">'+esc(progress)+'</p></div>';
+}
+
 function renderSignalReview(data) {
   const el = document.getElementById("signal-review");
   if (!el) return;
@@ -3204,7 +3260,8 @@ function renderSignalReview(data) {
   }
   const rows = data.timeline;
   const signed = v => typeof v === "number" ? formatPct(v) : "—";
-  let html = "";
+  const lessons = reviewLessons(data);
+  let html = lessons ? lessons+'<details><summary>查看盘前代表股、行业和原始提醒明细</summary>' : "";
   if (data.pairs?.length) {
     html += '<h3>' + (data.pairs.every(q=>q.timely) ? "盘前关注的股票，后来怎样了？" : "事后回看 · 不计作盘前提醒") + '</h3>';
     const stocks = [...new Map(data.pairs.flatMap(q=>q.stocks).map(s=>[s.code,s])).values()];
@@ -3266,7 +3323,7 @@ function renderSignalReview(data) {
     const failed = checked.filter(q=>["上涨未延续","随后未继续下跌"].includes(q.status));
     html += '<p>能核对15分钟走势的代表股共 '+checked.length+' 条，其中 '+failed.length+' 条未延续提醒方向。</p>';
   }
-  el.innerHTML = html + '<p class="muted">腾讯财经分时 · 按分钟报价统计，不代表实际成交收益。</p>';
+  el.innerHTML = html + (lessons?'</details>':'') + '<p class="muted">腾讯财经分时 · 按分钟报价统计，不代表实际成交收益。</p>';
 }
 
 /* =========================
@@ -4964,6 +5021,7 @@ function openingBrief(data) {
     else html += '<span class="muted">' + (group==="日韩" ? "日经225、韩国综合指数暂无盘前报价。 " : group + '暂无盘前报价　') + '</span>';
   }
   if (brief.prior.length) html += '<p>' + esc(brief.previous + " 行业表现 · " + brief.prior.join(" ")) + '</p>';
+  if (brief.lesson && !brief.historical) html+='<p class="recap-cell next"><b>上次复盘提醒 · '+esc(brief.previous)+'</b> '+esc(brief.lesson)+'</p>';
   if (brief.auction.length) {
     const rows = brief.auction;
     html += '<p>' + esc("A股竞价 · 跟踪的" + rows.length + "只中，" + rows.filter(q=>q.change_pct>0).length + "只高开、" +

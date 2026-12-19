@@ -156,6 +156,13 @@ def refresh_brief(root, now, pre, *, history=False):
     brief = dict(news=news, quotes=quotes, plans=plans(quotes,news),
                  auction=[{k:q[k] for k in ("name","code","change_pct","quote_time","source")} for q in auction],
                  news_checked=at.isoformat() if at else None, previous=previous, prior=prior, historical=history)
+    review = read_json(root/"data/signal-review.json")
+    lessons = review.get("lessons") or {}
+    if not history and previous==review.get("date")==lessons.get("date") and lessons.get("next"):
+        brief["lesson"] = lessons["next"]
+        trial = lessons.get("experiment",{})
+        if trial.get("days",0)>=20 and trial.get("samples",0)>=50:
+            brief["lesson"] += trial["verdict"]
     if brief == old:
         return False
     # Record actual availability, not the earlier scheduler start time.
