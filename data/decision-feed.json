@@ -1,30 +1,27 @@
 {
-  "timestamp": "2026-12-22T14:58:46+08:00",
+  "timestamp": "2026-12-22T15:00:09+08:00",
   "current_signal_date": "2026-12-22",
   "quality_gate": {
     "status": "degraded",
-    "summary": "共 7 条检查提示，其中 6 条需处理、1 条背景记录（5 个价格/行情复核，2 个背景复核）。",
+    "summary": "共 4 条检查提示，其中 3 条需处理、1 条背景记录（2 个价格/行情复核，2 个背景复核）。",
     "decision_flags": [
       "行情/涨跌幅需二次源复核"
     ],
     "blocking_count": 0,
-    "price_review_count": 5,
+    "price_review_count": 2,
     "background_review_count": 2
   },
   "summary": "14:30已取得的指数全部下跌：上证指数-0.58%、深证成指-1.61%、创业板指-2.78%、科创50-2.83%、沪深300-0.78%。行业表现居前：房地产服务+2.54%、休闲食品+2.38%、白酒Ⅱ+1.59%；居后：通信设备-6.52%、元件-6.29%、电子-3.44%。涨停31只、跌停17只、炸板27只；上涨1208家、下跌4235家、平…",
   "observation_coverage": {
-    "summary": "主动扫描捕捉 8 条：代表股风险：存储/HBM / 代表股风险：机器人/工业自动化 / 代表股风险：AI算力 / 代表股风险：半导体材料",
-    "independent_count": 9,
+    "summary": "主动扫描捕捉 1 条：盘中市场状态",
+    "independent_count": 4,
     "inherited_count": 0,
-    "active_market_count": 8,
+    "active_market_count": 1,
     "postmarket_scan_count": 0,
     "topic_inherited_count": 0,
     "verification_count": 1,
     "active_titles": [
-      "代表股风险：存储/HBM",
-      "代表股风险：机器人/工业自动化",
-      "代表股风险：AI算力",
-      "代表股风险：半导体材料"
+      "盘中市场状态"
     ],
     "status": "active"
   },
@@ -32,15 +29,15 @@
     "stance": "无明确机会，控制回撤",
     "action": "优先处理风险项，等待新线或主线重新确认。",
     "reasons": [
-      "共 7 条检查提示，其中 6 条需处理、1 条背景记录（5 个价格/行情复核，2 个背景复核）。",
-      "A/B级风险 8 条",
+      "共 4 条检查提示，其中 3 条需处理、1 条背景记录（2 个价格/行情复核，2 个背景复核）。",
+      "A/B级风险 3 条",
       "可用机会 0 条，降权候选 0 条",
-      "先处理：二次行情复核（cross-file）"
+      "先处理：二次行情复核（watchlist-quotes.json）"
     ],
     "risk_focus": [
-      "代表股风险：存储/HBM",
-      "代表股风险：机器人/工业自动化",
-      "代表股风险：AI算力"
+      "数据质量降级",
+      "盘中市场状态",
+      "主线变化：盘中市场状态"
     ],
     "upgrade_watch": [],
     "verification_focus": [
@@ -49,45 +46,39 @@
     "quality_actions": [
       {
         "label": "二次行情复核",
-        "file": "cross-file",
+        "file": "watchlist-quotes.json",
         "next_step": "用第二行情源复核涨跌幅、quote_time 和代表股方向；未确认前只做验证。",
         "unblock_condition": "price_review=0 或相关来源标记 trusted/cross verified。"
       },
       {
         "label": "二次行情复核",
-        "file": "opportunity-watch.json",
+        "file": "source-health.json",
         "next_step": "用第二行情源复核涨跌幅、quote_time 和代表股方向；未确认前只做验证。",
         "unblock_condition": "price_review=0 或相关来源标记 trusted/cross verified。"
       }
     ]
   },
   "signal_queue": {
-    "summary": "无可用机会，4 条风险优先，1 条只做验证，0 条禁用直用。",
+    "summary": "无可用机会，3 条风险优先，1 条只做验证，0 条禁用直用。",
     "active_opportunities": [],
     "trackable_risks": [
       {
-        "title": "代表股风险：存储/HBM",
+        "title": "数据质量降级",
         "grade": "A",
         "use_action": "可跟踪",
-        "reason": "先看两只核心股能否收复开盘价并带动其他股票。"
+        "reason": "污染 alert 修复前，盘中异动信号必须降权；观察池个股涨跌幅以已审计源为准。"
       },
       {
-        "title": "代表股风险：机器人/工业自动化",
+        "title": "盘中市场状态",
         "grade": "A",
         "use_action": "可跟踪",
-        "reason": "先看两只核心股能否收复开盘价并带动其他股票。"
+        "reason": "先看指数是否止跌、下跌股票是否减少，不追逆势急拉。"
       },
       {
-        "title": "代表股风险：AI算力",
+        "title": "主线变化：盘中市场状态",
         "grade": "A",
         "use_action": "可跟踪",
-        "reason": "先看两只核心股能否收复开盘价并带动其他股票。"
-      },
-      {
-        "title": "代表股风险：半导体材料",
-        "grade": "A",
-        "use_action": "可跟踪",
-        "reason": "等代表股止跌、收复开盘价，再核对板块是否同步回升；单股反弹不算确认。"
+        "reason": "先看指数是否止跌、下跌股票是否减少，不追逆势急拉。"
       }
     ],
     "verification_queue": [
@@ -103,37 +94,78 @@
   "opportunities": [],
   "risks": [
     {
-      "title": "代表股风险：存储/HBM",
-      "type": "representative_risk",
-      "trigger_reason": "当日代表股行情走弱，不再沿用盘前机会预期。",
-      "conclusion": "澜起科技和兆易创新都已跌破开盘价，先回避。",
-      "confidence": "low",
+      "title": "数据质量降级",
+      "type": "data_quality",
+      "trigger_reason": "风控兜底触发：市场宽度、数据质量或回撤条件触发风险优先。",
+      "conclusion": "共 4 条检查提示，其中 3 条需处理、1 条背景记录（2 个价格/行情复核，2 个背景复核）。",
+      "confidence": "high",
       "evidence": [
-        "澜起科技（688008）-4.04%，14:58:41，腾讯财经HTTP",
-        "兆易创新（603986）-5.65%，14:58:40，腾讯财经HTTP",
-        "江波龙（301308）-5.40%，14:58:39，腾讯财经HTTP",
-        "佰维存储（688525）-3.08%，14:58:41，腾讯财经HTTP",
-        "长电科技（600584）-5.18%，14:58:39，腾讯财经HTTP"
+        "资料适用日期不是当前交易日：2026-12-18",
+        "中际旭创 接近跌停 -9.96，需确认是否真实"
       ],
       "source_files": [
-        "opportunity-watch.json"
+        "quality-report.json",
+        "source-health.json"
       ],
       "watch_next": [
-        "先看两只核心股能否收复开盘价并带动其他股票。"
+        "污染 alert 修复前，盘中异动信号必须降权；观察池个股涨跌幅以已审计源为准。"
       ],
-      "invalidation": "代表股止跌并与板块同步回升后重新评估，不自动转为机会。",
+      "invalidation": "审计报告恢复 ok 且 source-health 不再提示关键行情源降级。",
       "tags": [
-        "存储/HBM"
+        "数据质量",
+        "风控"
       ],
       "quality_flags": [],
       "tone": "risk",
-      "discovery_type": "active_stock_scan",
+      "discovery_type": "risk_guardrail",
+      "evidence_score": 81,
+      "missing_evidence": [],
+      "next_action": "污染 alert 修复前，盘中异动信号必须降权；观察池个股涨跌幅以已审计源为准。",
+      "observation_source": "系统风控扫描",
+      "independent_observation": true,
+      "signal_score": 96,
+      "signal_grade": "A",
+      "use_action": "可跟踪",
+      "use_reasons": [
+        "有可核验证据",
+        "有下一步验证",
+        "有证伪条件",
+        "有来源文件",
+        "证据链较完整"
+      ]
+    },
+    {
+      "title": "盘中市场状态",
+      "type": "theme",
+      "trigger_reason": "主动盘面扫描触发：涨跌停、炸板、尾盘承接或板块扩散出现可验证变化。",
+      "conclusion": "局部强势未必扩散到多数股票；上涨1208家、下跌4235家、平盘137家。",
+      "confidence": "high",
+      "evidence": [
+        "上证指数",
+        "深证成指",
+        "创业板指",
+        "科创50",
+        "沪深300"
+      ],
+      "source_files": [
+        "intraday.json"
+      ],
+      "watch_next": [
+        "先看指数是否止跌、下跌股票是否减少，不追逆势急拉。"
+      ],
+      "invalidation": "盘中市场状态风险信号收敛、核心股重新放量承接，则风险降级。",
+      "tags": [
+        "风控"
+      ],
+      "quality_flags": [],
+      "tone": "risk",
+      "discovery_type": "active_market_scan",
       "evidence_score": 90,
       "missing_evidence": [],
-      "next_action": "先看两只核心股能否收复开盘价并带动其他股票。",
+      "next_action": "先看指数是否止跌、下跌股票是否减少，不追逆势急拉。",
       "observation_source": "主动盘面扫描",
       "independent_observation": true,
-      "signal_score": 92,
+      "signal_score": 100,
       "signal_grade": "A",
       "use_action": "可跟踪",
       "use_reasons": [
@@ -145,282 +177,37 @@
       ]
     },
     {
-      "title": "代表股风险：机器人/工业自动化",
-      "type": "representative_risk",
-      "trigger_reason": "当日代表股行情走弱，不再沿用盘前机会预期。",
-      "conclusion": "绿的谐波和埃斯顿都已跌破开盘价，先回避。",
-      "confidence": "low",
+      "title": "主线变化：盘中市场状态",
+      "type": "theme_shift",
+      "trigger_reason": "主线变化扫描触发：升温/降温/抱团/风险状态出现边际变化。",
+      "conclusion": "盘中市场状态 出现负反馈或风险信号，优先作为风险观察。",
+      "confidence": "high",
       "evidence": [
-        "埃斯顿（002747）-0.28%，14:58:39，腾讯财经HTTP",
-        "步科股份（688160）+8.65%，14:58:40，腾讯财经HTTP",
-        "绿的谐波（688017）-0.05%，14:58:38，腾讯财经HTTP"
+        "上证指数-0.58%",
+        "深证成指-1.61%",
+        "创业板指-2.78%",
+        "科创50-2.83%",
+        "沪深300-0.78%"
       ],
       "source_files": [
-        "opportunity-watch.json"
+        "intraday.json"
       ],
       "watch_next": [
-        "先看两只核心股能否收复开盘价并带动其他股票。"
+        "先看指数是否止跌、下跌股票是否减少，不追逆势急拉。"
       ],
-      "invalidation": "代表股止跌并与板块同步回升后重新评估，不自动转为机会。",
+      "invalidation": "风险信号收敛、后排扩散恢复且核心股放量承接。",
       "tags": [
-        "机器人/工业自动化"
+        "风控"
       ],
       "quality_flags": [],
       "tone": "risk",
-      "discovery_type": "active_stock_scan",
-      "evidence_score": 100,
-      "missing_evidence": [],
-      "next_action": "先看两只核心股能否收复开盘价并带动其他股票。",
-      "observation_source": "主动盘面扫描",
-      "independent_observation": true,
-      "signal_score": 90,
-      "signal_grade": "A",
-      "use_action": "可跟踪",
-      "use_reasons": [
-        "有可核验证据",
-        "有下一步验证",
-        "有证伪条件",
-        "有来源文件",
-        "证据链较完整"
-      ]
-    },
-    {
-      "title": "代表股风险：AI算力",
-      "type": "representative_risk",
-      "trigger_reason": "当日代表股行情走弱，不再沿用盘前机会预期。",
-      "conclusion": "浪潮信息和工业富联都已跌破开盘价，先回避。",
-      "confidence": "low",
-      "evidence": [
-        "工业富联（601138）-4.10%，14:58:40，腾讯财经HTTP",
-        "浪潮信息（000977）-3.95%，14:58:39，腾讯财经HTTP",
-        "中科曙光（603019）-3.25%，14:58:40，腾讯财经HTTP"
-      ],
-      "source_files": [
-        "opportunity-watch.json"
-      ],
-      "watch_next": [
-        "先看两只核心股能否收复开盘价并带动其他股票。"
-      ],
-      "invalidation": "代表股止跌并与板块同步回升后重新评估，不自动转为机会。",
-      "tags": [
-        "AI算力"
-      ],
-      "quality_flags": [],
-      "tone": "risk",
-      "discovery_type": "active_stock_scan",
-      "evidence_score": 88,
-      "missing_evidence": [],
-      "next_action": "先看两只核心股能否收复开盘价并带动其他股票。",
-      "observation_source": "主动盘面扫描",
-      "independent_observation": true,
-      "signal_score": 90,
-      "signal_grade": "A",
-      "use_action": "可跟踪",
-      "use_reasons": [
-        "有可核验证据",
-        "有下一步验证",
-        "有证伪条件",
-        "有来源文件",
-        "证据链较完整"
-      ]
-    },
-    {
-      "title": "代表股风险：半导体材料",
-      "type": "representative_risk",
-      "trigger_reason": "当日代表股行情走弱，不再沿用盘前机会预期。",
-      "conclusion": "已取得行情的代表股多数明显下跌，且低于开盘价；先看下跌风险，暂不列为优先机会。",
-      "confidence": "low",
-      "evidence": [
-        "安集科技（688019）-5.27%，14:58:35，腾讯财经HTTP",
-        "雅克科技（002409）-5.71%，14:58:39，腾讯财经HTTP",
-        "江丰电子（300666）-6.24%，14:58:39，腾讯财经HTTP",
-        "南大光电（300346）-2.84%，14:58:39，腾讯财经HTTP",
-        "沪硅产业（688126）-0.80%，14:58:38，腾讯财经HTTP"
-      ],
-      "source_files": [
-        "opportunity-watch.json"
-      ],
-      "watch_next": [
-        "等代表股止跌、收复开盘价，再核对板块是否同步回升；单股反弹不算确认。"
-      ],
-      "invalidation": "代表股止跌并与板块同步回升后重新评估，不自动转为机会。",
-      "tags": [
-        "半导体材料"
-      ],
-      "quality_flags": [],
-      "tone": "risk",
-      "discovery_type": "active_stock_scan",
-      "evidence_score": 100,
-      "missing_evidence": [],
-      "next_action": "等代表股止跌、收复开盘价，再核对板块是否同步回升；单股反弹不算确认。",
-      "observation_source": "主动盘面扫描",
-      "independent_observation": true,
-      "signal_score": 92,
-      "signal_grade": "A",
-      "use_action": "可跟踪",
-      "use_reasons": [
-        "有可核验证据",
-        "有下一步验证",
-        "有证伪条件",
-        "有来源文件",
-        "证据链较完整"
-      ]
-    },
-    {
-      "title": "代表股风险：半导体设备材料",
-      "type": "representative_risk",
-      "trigger_reason": "当日代表股行情走弱，不再沿用盘前机会预期。",
-      "conclusion": "已取得行情的代表股多数明显下跌，且低于开盘价；先看下跌风险，暂不列为优先机会。",
-      "confidence": "low",
-      "evidence": [
-        "中微公司（688012）-3.93%，14:58:38，腾讯财经HTTP",
-        "北方华创（002371）-4.59%，14:58:39，腾讯财经HTTP",
-        "华海清科（688120）-2.57%，14:58:39，腾讯财经HTTP",
-        "安集科技（688019）-5.27%，14:58:35，腾讯财经HTTP",
-        "雅克科技（002409）-5.71%，14:58:39，腾讯财经HTTP"
-      ],
-      "source_files": [
-        "opportunity-watch.json"
-      ],
-      "watch_next": [
-        "等代表股止跌、收复开盘价，再核对板块是否同步回升；单股反弹不算确认。"
-      ],
-      "invalidation": "代表股止跌并与板块同步回升后重新评估，不自动转为机会。",
-      "tags": [
-        "半导体设备材料"
-      ],
-      "quality_flags": [],
-      "tone": "risk",
-      "discovery_type": "active_stock_scan",
-      "evidence_score": 100,
-      "missing_evidence": [],
-      "next_action": "等代表股止跌、收复开盘价，再核对板块是否同步回升；单股反弹不算确认。",
-      "observation_source": "主动盘面扫描",
-      "independent_observation": true,
-      "signal_score": 92,
-      "signal_grade": "A",
-      "use_action": "可跟踪",
-      "use_reasons": [
-        "有可核验证据",
-        "有下一步验证",
-        "有证伪条件",
-        "有来源文件",
-        "证据链较完整"
-      ]
-    },
-    {
-      "title": "代表股风险：交换机/高速以太网",
-      "type": "representative_risk",
-      "trigger_reason": "当日代表股行情走弱，不再沿用盘前机会预期。",
-      "conclusion": "已取得行情的代表股多数明显下跌，且低于开盘价；先看下跌风险，暂不列为优先机会。",
-      "confidence": "low",
-      "evidence": [
-        "紫光股份（000938）-3.10%，14:58:39，腾讯财经HTTP",
-        "中兴通讯（000063）-1.38%，14:58:39，腾讯财经HTTP",
-        "菲菱科思（301191）-5.44%，14:58:39，腾讯财经HTTP",
-        "共进股份（603118）-5.32%，14:58:39，腾讯财经HTTP",
-        "锐捷网络（301165）-5.31%，14:58:39，腾讯财经HTTP"
-      ],
-      "source_files": [
-        "opportunity-watch.json"
-      ],
-      "watch_next": [
-        "等代表股止跌、收复开盘价，再核对板块是否同步回升；单股反弹不算确认。"
-      ],
-      "invalidation": "代表股止跌并与板块同步回升后重新评估，不自动转为机会。",
-      "tags": [
-        "交换机/高速以太网"
-      ],
-      "quality_flags": [],
-      "tone": "risk",
-      "discovery_type": "active_stock_scan",
+      "discovery_type": "theme_shift_scan",
       "evidence_score": 90,
       "missing_evidence": [],
-      "next_action": "等代表股止跌、收复开盘价，再核对板块是否同步回升；单股反弹不算确认。",
-      "observation_source": "主动盘面扫描",
+      "next_action": "先看指数是否止跌、下跌股票是否减少，不追逆势急拉。",
+      "observation_source": "主线变化扫描",
       "independent_observation": true,
-      "signal_score": 92,
-      "signal_grade": "A",
-      "use_action": "可跟踪",
-      "use_reasons": [
-        "有可核验证据",
-        "有下一步验证",
-        "有证伪条件",
-        "有来源文件",
-        "证据链较完整"
-      ]
-    },
-    {
-      "title": "代表股风险：半导体设备",
-      "type": "representative_risk",
-      "trigger_reason": "当日代表股行情走弱，不再沿用盘前机会预期。",
-      "conclusion": "已取得行情的代表股多数明显下跌，且低于开盘价；先看下跌风险，暂不列为优先机会。",
-      "confidence": "low",
-      "evidence": [
-        "中微公司（688012）-3.93%，14:58:38，腾讯财经HTTP",
-        "北方华创（002371）-4.59%，14:58:39，腾讯财经HTTP",
-        "华海清科（688120）-2.57%，14:58:39，腾讯财经HTTP"
-      ],
-      "source_files": [
-        "opportunity-watch.json"
-      ],
-      "watch_next": [
-        "等代表股止跌、收复开盘价，再核对板块是否同步回升；单股反弹不算确认。"
-      ],
-      "invalidation": "代表股止跌并与板块同步回升后重新评估，不自动转为机会。",
-      "tags": [
-        "半导体设备"
-      ],
-      "quality_flags": [],
-      "tone": "risk",
-      "discovery_type": "active_stock_scan",
-      "evidence_score": 100,
-      "missing_evidence": [],
-      "next_action": "等代表股止跌、收复开盘价，再核对板块是否同步回升；单股反弹不算确认。",
-      "observation_source": "主动盘面扫描",
-      "independent_observation": true,
-      "signal_score": 90,
-      "signal_grade": "A",
-      "use_action": "可跟踪",
-      "use_reasons": [
-        "有可核验证据",
-        "有下一步验证",
-        "有证伪条件",
-        "有来源文件",
-        "证据链较完整"
-      ]
-    },
-    {
-      "title": "代表股风险：CPO/光模块",
-      "type": "representative_risk",
-      "trigger_reason": "当日代表股行情走弱，不再沿用盘前机会预期。",
-      "conclusion": "已取得行情的代表股多数明显下跌，且低于开盘价；先看下跌风险，暂不列为优先机会。",
-      "confidence": "low",
-      "evidence": [
-        "新易盛（300502）-11.04%，14:58:39，腾讯财经HTTP",
-        "中际旭创（300308）-9.91%，14:58:39，腾讯财经HTTP",
-        "光迅科技（002281）-8.42%，14:58:39，腾讯财经HTTP",
-        "天孚通信（300394）-10.13%，14:58:39，腾讯财经HTTP"
-      ],
-      "source_files": [
-        "opportunity-watch.json"
-      ],
-      "watch_next": [
-        "等代表股止跌、收复开盘价，再核对板块是否同步回升；单股反弹不算确认。"
-      ],
-      "invalidation": "代表股止跌并与板块同步回升后重新评估，不自动转为机会。",
-      "tags": [
-        "CPO/光模块"
-      ],
-      "quality_flags": [],
-      "tone": "risk",
-      "discovery_type": "active_stock_scan",
-      "evidence_score": 90,
-      "missing_evidence": [],
-      "next_action": "等代表股止跌、收复开盘价，再核对板块是否同步回升；单股反弹不算确认。",
-      "observation_source": "主动盘面扫描",
-      "independent_observation": true,
-      "signal_score": 92,
+      "signal_score": 100,
       "signal_grade": "A",
       "use_action": "可跟踪",
       "use_reasons": [
