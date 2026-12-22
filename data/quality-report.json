@@ -1,15 +1,24 @@
 {
-  "timestamp": "2026-12-22T14:47:51+08:00",
+  "timestamp": "2026-12-22T14:51:57+08:00",
   "current_signal_date": "2026-12-22",
   "status": "degraded",
-  "summary": "共 6 条检查提示，其中 5 条需处理、1 条背景记录（4 个价格/行情复核，2 个背景复核）。",
+  "summary": "共 7 条检查提示，其中 6 条需处理、1 条背景记录（5 个价格/行情复核，2 个背景复核）。",
   "issues": [
     {
       "severity": "warning",
       "file": "opportunity-watch.json",
-      "path": "items[5].representative_quotes[0]",
+      "path": "items[6].representative_quotes[0]",
       "code": "watchlist_limit_down_like",
-      "message": "新易盛 接近跌停 -10.49，需确认是否真实",
+      "message": "新易盛 接近跌停 -10.63，需确认是否真实",
+      "impact_level": "price_review",
+      "decision_action": "价格/涨跌幅相关结论降权，需二次行情源复核"
+    },
+    {
+      "severity": "warning",
+      "file": "opportunity-watch.json",
+      "path": "items[6].representative_quotes[3]",
+      "code": "watchlist_limit_down_like",
+      "message": "天孚通信 接近跌停 -9.99，需确认是否真实",
       "impact_level": "price_review",
       "decision_action": "价格/涨跌幅相关结论降权，需二次行情源复核"
     },
@@ -54,7 +63,7 @@
       "file": "cross-file",
       "path": "新易盛",
       "code": "stock_pct_cross_file_conflict",
-      "message": "新易盛 跨文件涨跌幅差异过大：opportunity-watch.json -10.49% vs intraday.json -0.76%",
+      "message": "新易盛 跨文件涨跌幅差异过大：opportunity-watch.json -10.63% vs intraday.json -0.76%",
       "impact_level": "price_review",
       "decision_action": "价格/涨跌幅相关结论降权，需二次行情源复核"
     }
@@ -66,7 +75,7 @@
       "label": "二次行情复核",
       "file": "cross-file",
       "code": "stock_pct_cross_file_conflict",
-      "problem": "新易盛 跨文件涨跌幅差异过大：opportunity-watch.json -10.49% vs intraday.json -0.76%",
+      "problem": "新易盛 跨文件涨跌幅差异过大：opportunity-watch.json -10.63% vs intraday.json -0.76%",
       "decision_action": "价格/涨跌幅相关结论降权，需二次行情源复核",
       "next_step": "用第二行情源复核涨跌幅、quote_time 和代表股方向；未确认前只做验证。",
       "unblock_condition": "price_review=0 或相关来源标记 trusted/cross verified。"
@@ -77,7 +86,7 @@
       "label": "二次行情复核",
       "file": "opportunity-watch.json",
       "code": "watchlist_limit_down_like",
-      "problem": "新易盛 接近跌停 -10.49，需确认是否真实",
+      "problem": "新易盛 接近跌停 -10.63，需确认是否真实",
       "decision_action": "价格/涨跌幅相关结论降权，需二次行情源复核",
       "next_step": "用第二行情源复核涨跌幅、quote_time 和代表股方向；未确认前只做验证。",
       "unblock_condition": "price_review=0 或相关来源标记 trusted/cross verified。"
@@ -129,10 +138,10 @@
   ],
   "counts": {
     "critical": 0,
-    "warning": 5,
+    "warning": 6,
     "info": 1,
     "blocking": 0,
-    "price_review": 4,
+    "price_review": 5,
     "signal_review": 0,
     "background_review": 2
   },
