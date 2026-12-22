@@ -1,8 +1,8 @@
 {
-  "timestamp": "2026-12-22T15:00:59+08:00",
+  "timestamp": "2026-12-22T15:03:17+08:00",
   "current_signal_date": "2026-12-22",
   "status": "degraded",
-  "summary": "共 4 条检查提示，其中 3 条需处理、1 条背景记录（2 个价格/行情复核，2 个背景复核）。",
+  "summary": "共 5 条检查提示，其中 4 条需处理、1 条背景记录（3 个价格/行情复核，2 个背景复核）。",
   "issues": [
     {
       "severity": "warning",
@@ -21,6 +21,15 @@
       "message": "资料适用日期不是当前交易日：2026-12-18",
       "impact_level": "background_review",
       "decision_action": "仅作背景复核，不单独阻断交易判断"
+    },
+    {
+      "severity": "warning",
+      "file": "watchlist-quotes.json",
+      "path": "stocks[6]",
+      "code": "watchlist_limit_down_like",
+      "message": "智谱 接近跌停 -9.91，需确认是否真实",
+      "impact_level": "price_review",
+      "decision_action": "价格/涨跌幅相关结论降权，需二次行情源复核"
     },
     {
       "severity": "warning",
@@ -48,7 +57,7 @@
       "label": "二次行情复核",
       "file": "watchlist-quotes.json",
       "code": "watchlist_limit_down_like",
-      "problem": "中际旭创 接近跌停 -9.91，需确认是否真实",
+      "problem": "智谱 接近跌停 -9.91，需确认是否真实",
       "decision_action": "价格/涨跌幅相关结论降权，需二次行情源复核",
       "next_step": "用第二行情源复核涨跌幅、quote_time 和代表股方向；未确认前只做验证。",
       "unblock_condition": "price_review=0 或相关来源标记 trusted/cross verified。"
@@ -89,10 +98,10 @@
   ],
   "counts": {
     "critical": 0,
-    "warning": 3,
+    "warning": 4,
     "info": 1,
     "blocking": 0,
-    "price_review": 2,
+    "price_review": 3,
     "signal_review": 0,
     "background_review": 2
   },
