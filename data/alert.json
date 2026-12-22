@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-22T09:33:34+08:00",
+  "timestamp": "2026-12-22T09:36:30+08:00",
   "source_status": "monitor_live",
   "alerts": [
     {
@@ -350,11 +350,31 @@
         "missing_confirmation": "等待富途行情按触发时点交叉核验；通过前只作候选或观察，不作为确认交易信号。",
         "secondary_source": "富途行情",
         "secondary_verification": {
-          "state": "pending",
-          "checked_at": "2026-12-22T09:34:45+08:00",
+          "state": "insufficient_identity",
+          "checked_at": "2026-12-22T09:35:47+08:00",
           "source": "富途行情",
-          "reason": "等待触发分钟行情完整落盘。",
-          "representatives": [],
+          "reason": "可解析且有行情的代表股不足2只。",
+          "representatives": [
+            {
+              "股票": "埃斯顿",
+              "代码": "002747.SZ",
+              "监控涨跌幅": 1.5272,
+              "富途涨跌幅": 1.5272,
+              "腾讯涨跌幅": 1.1834,
+              "起始分钟": "09:30:30",
+              "结束分钟": "09:33:30",
+              "对齐方式": "逐笔行情同一时点对齐",
+              "时间偏差秒": 0.0,
+              "可比涨跌范围": [
+                1.3879,
+                1.5272
+              ],
+              "方向一致": true,
+              "幅度一致": true,
+              "复核结论": "一致"
+            }
+          ],
+          "window_minutes": 3,
           "fingerprint": "56a96e5741692a6dc5e3",
           "verifier_version": "futu-opend-2026-07-27.3"
         }
@@ -379,6 +399,5 @@
       "verified_alert_count": 2
     }
   },
-  "note": "异动来自本地短周期监控；候选卡须经富途行情按触发时点复核后才能升级。",
-  "sample_notice": "部分题材成交暂不可比，其他题材继续监测。"
+  "note": "异动来自本地短周期监控；候选卡须经富途行情按触发时点复核后才能升级。"
 }
