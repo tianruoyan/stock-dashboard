@@ -1,17 +1,18 @@
 {
-  "timestamp": "2026-12-22T09:25:14+08:00",
+  "timestamp": "2026-12-22T09:25:28+08:00",
   "current_signal_date": "2026-12-22",
   "quality_gate": {
     "status": "degraded",
-    "summary": "共 8 条检查提示，其中 7 条需处理、1 条背景记录（2 个价格/行情复核，6 个背景复核）。",
+    "summary": "共 8 条检查提示，其中 7 条需处理、1 条背景记录（1 个交易阻断，2 个价格/行情复核，5 个背景复核）。",
     "decision_flags": [
+      "交易阻断项未修复，相关信号不可直接用",
       "行情/涨跌幅需二次源复核"
     ],
-    "blocking_count": 0,
+    "blocking_count": 1,
     "price_review_count": 2,
-    "background_review_count": 6
+    "background_review_count": 5
   },
-  "summary": "当前时段尚无可用盘面结论。 数据质量：共 8 条检查提示，其中 7 条需处理、1 条背景记录（2 个价格/行情复核，6 个背景复核）。",
+  "summary": "当前时段尚无可用盘面结论。 数据质量：共 8 条检查提示，其中 7 条需处理、1 条背景记录（1 个交易阻断，2 个价格/行情复核，5 个背景复核）。",
   "observation_coverage": {
     "summary": "独立盘面/盘后扫描 1 条，但缺少纯主动新线。",
     "independent_count": 1,
@@ -27,10 +28,10 @@
     "stance": "无明确机会，控制回撤",
     "action": "优先处理风险项，等待新线或主线重新确认。",
     "reasons": [
-      "共 8 条检查提示，其中 7 条需处理、1 条背景记录（2 个价格/行情复核，6 个背景复核）。",
+      "共 8 条检查提示，其中 7 条需处理、1 条背景记录（1 个交易阻断，2 个价格/行情复核，5 个背景复核）。",
       "A/B级风险 1 条",
       "可用机会 0 条，降权候选 0 条",
-      "先处理：二次行情复核（source-health.json）"
+      "先处理：先修复阻断（alert.json）"
     ],
     "risk_focus": [
       "数据质量降级"
@@ -43,16 +44,16 @@
     ],
     "quality_actions": [
       {
+        "label": "先修复阻断",
+        "file": "alert.json",
+        "next_step": "暂停对应交易触发；等待污染批次撤下、可信行情源恢复并重产 JSON。",
+        "unblock_condition": "quality-report blocking=0，相关文件不再 invalidated/missing。"
+      },
+      {
         "label": "二次行情复核",
         "file": "source-health.json",
         "next_step": "用第二行情源复核涨跌幅、quote_time 和代表股方向；未确认前只做验证。",
         "unblock_condition": "price_review=0 或相关来源标记 trusted/cross verified。"
-      },
-      {
-        "label": "背景来源复核",
-        "file": "alert.json",
-        "next_step": "补官方/交易所/公司公告来源；未补齐前不升级为核心依据。",
-        "unblock_condition": "官方来源补齐或确认不影响交易触发。"
       }
     ]
   },
@@ -95,9 +96,10 @@
       "title": "数据质量降级",
       "type": "data_quality",
       "trigger_reason": "风控兜底触发：市场宽度、数据质量或回撤条件触发风险优先。",
-      "conclusion": "共 8 条检查提示，其中 7 条需处理、1 条背景记录（2 个价格/行情复核，6 个背景复核）。",
+      "conclusion": "共 8 条检查提示，其中 7 条需处理、1 条背景记录（1 个交易阻断，2 个价格/行情复核，5 个背景复核）。",
       "confidence": "high",
       "evidence": [
+        "行情源最近一次刷新失败，程序会在网络恢复后自动重试。",
         "资料适用日期不是当前交易日：2026-12-21",
         "资料适用日期不是当前交易日：2026-12-18"
       ],
@@ -116,12 +118,12 @@
       "quality_flags": [],
       "tone": "risk",
       "discovery_type": "risk_guardrail",
-      "evidence_score": 81,
+      "evidence_score": 88,
       "missing_evidence": [],
       "next_action": "污染 alert 修复前，盘中异动信号必须降权；观察池个股涨跌幅以已审计源为准。",
       "observation_source": "系统风控扫描",
       "independent_observation": true,
-      "signal_score": 96,
+      "signal_score": 100,
       "signal_grade": "A",
       "use_action": "可跟踪",
       "use_reasons": [
