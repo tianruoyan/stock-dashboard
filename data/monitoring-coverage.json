@@ -1,11 +1,11 @@
 {
-  "timestamp": "2026-12-24T15:06:00+08:00",
+  "timestamp": "2026-12-24T15:10:49+08:00",
   "current_signal_date": "2026-12-24",
   "overall_status": "degraded",
-  "summary": "2 个监测维度需降权，0 个背景维度需复核。",
+  "summary": "3 个监测维度需降权，0 个背景维度需复核。",
   "counts": {
     "critical": 0,
-    "warning": 2,
+    "warning": 3,
     "info": 0
   },
   "blind_spots": [
@@ -27,10 +27,29 @@
         "主线替代：先看半导体设备/材料/制造/封测能否同步扩散；单点强不升级。",
         "新线替代：从行业与题材涨幅、成交和涨停新增中寻找首次扩散方向；没有宽度不升级。",
         "雷达替代：数据质量降级：污染 alert 修复前，盘中异动信号必须降权；观察池个股涨跌幅以已审计源为准。",
-        "雷达替代：主线变化：盘中市场状态：结合收盘指数、市场宽度与行业承接复盘，次日等待方向确认。"
+        "雷达替代：行业相对弱势：渔业、酒店餐饮、厨卫电器：次日等待行业和代表股同步止跌。"
       ],
       "source_files": [
         "data/alert.json",
+        "data/data-trust.json"
+      ]
+    },
+    {
+      "id": "opportunity-radar-downgraded",
+      "title": "机会雷达仅作候选",
+      "severity": "warning",
+      "conclusion": "当前机会项全部为降权观察/仅复核，没有可直接跟踪的 A/B 级机会。",
+      "impacted_decisions": [
+        "机会栏不能追高",
+        "风险栏优先级高于机会栏"
+      ],
+      "evidence": [
+        "共 3 条检查提示，其中 2 条需处理、1 条背景记录（1 个价格/行情复核，1 个信号复核，1 个背景复核）。"
+      ],
+      "fallback_action": "只跟踪验证条件；若风险项不收敛，不升级任何机会。",
+      "fallback_checks": [],
+      "source_files": [
+        "data/decision-feed.json",
         "data/data-trust.json"
       ]
     },
