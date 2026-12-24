@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-24T09:33:10+08:00",
+  "timestamp": "2026-12-24T09:36:50+08:00",
   "source_status": "monitor_live",
   "alerts": [
     {
@@ -51,7 +51,7 @@
         "sample_count": 2,
         "max_abs_leader_change_pct": 1.6554,
         "sanity_checks": {
-          "cross_source_verified": false,
+          "cross_source_verified": true,
           "price_move_valid": true,
           "volume_valid": true,
           "direction_ratio_valid": true,
@@ -64,11 +64,51 @@
         "missing_confirmation": "等待富途行情按触发时点交叉核验；通过前只作候选或观察，不作为确认交易信号。",
         "secondary_source": "富途行情",
         "secondary_verification": {
-          "state": "pending",
-          "checked_at": "2026-12-24T09:33:18+08:00",
+          "state": "passed",
+          "checked_at": "2026-12-24T09:35:26+08:00",
           "source": "富途行情",
-          "reason": "等待触发分钟行情完整落盘。",
-          "representatives": [],
+          "reason": "富途行情已按代表股触发时点对齐，方向和价格变化相互支持。",
+          "representatives": [
+            {
+              "股票": "富创精密",
+              "代码": "688409.SH",
+              "监控涨跌幅": -1.4195,
+              "富途涨跌幅": -0.7013,
+              "腾讯涨跌幅": -1.2647,
+              "起始分钟": "09:30:02",
+              "结束分钟": "09:33:03",
+              "对齐方式": "逐笔行情同一时点对齐",
+              "时间偏差秒": 0.59,
+              "可比涨跌范围": [
+                -1.4467,
+                -0.2829
+              ],
+              "方向一致": true,
+              "幅度一致": true,
+              "复核结论": "一致"
+            },
+            {
+              "股票": "新莱应材",
+              "代码": "300260.SZ",
+              "监控涨跌幅": -1.6554,
+              "富途涨跌幅": -1.6554,
+              "腾讯涨跌幅": -2.0657,
+              "起始分钟": "09:30:03",
+              "结束分钟": "09:33:03",
+              "对齐方式": "逐笔行情同一时点对齐",
+              "时间偏差秒": 0.0,
+              "可比涨跌范围": [
+                -2.0974,
+                -0.9824
+              ],
+              "方向一致": true,
+              "幅度一致": true,
+              "复核结论": "一致"
+            }
+          ],
+          "window_minutes": 3,
+          "direction_agreement_ratio": 1.0,
+          "magnitude_agreement_ratio": 1.0,
           "fingerprint": "7e9cec6ad443341d900c",
           "verifier_version": "futu-opend-2026-07-27.3"
         }
@@ -158,11 +198,31 @@
         "missing_confirmation": "等待富途行情按触发时点交叉核验；通过前只作候选或观察，不作为确认交易信号。",
         "secondary_source": "富途行情",
         "secondary_verification": {
-          "state": "pending",
-          "checked_at": "2026-12-24T09:33:18+08:00",
+          "state": "insufficient_identity",
+          "checked_at": "2026-12-24T09:35:26+08:00",
           "source": "富途行情",
-          "reason": "等待触发分钟行情完整落盘。",
-          "representatives": [],
+          "reason": "可解析且有行情的代表股不足2只。",
+          "representatives": [
+            {
+              "股票": "埃斯顿",
+              "代码": "002747.SZ",
+              "监控涨跌幅": 1.5948,
+              "富途涨跌幅": 1.5948,
+              "腾讯涨跌幅": 1.485,
+              "起始分钟": "09:30:03",
+              "结束分钟": "09:33:03",
+              "对齐方式": "逐笔行情同一时点对齐",
+              "时间偏差秒": 0.0,
+              "可比涨跌范围": [
+                1.412,
+                1.631
+              ],
+              "方向一致": true,
+              "幅度一致": true,
+              "复核结论": "一致"
+            }
+          ],
+          "window_minutes": 3,
           "fingerprint": "49b1495d5ca409a794ab",
           "verifier_version": "futu-opend-2026-07-27.3"
         }
@@ -174,19 +234,165 @@
       "confirmation_level": "candidate",
       "limit_up_count": 0,
       "limit_down_count": 0
+    },
+    {
+      "id": "monitor-20261224-093448-4a6c59368731",
+      "time": "2026-12-24T09:34:48+08:00",
+      "sector": "半导体设备与材料",
+      "type": "风格共振转弱",
+      "reason": "触发规则：小登风格轮动：同一大风格下≥3个关联板块同向急跌\n结论：半导体设备与材料 出现风格杀信号，3个关联板块5分钟窗口内同向急跌。\n关联板块：光刻胶/光刻机催化 5分钟涨跌幅 -2.74%，上涨 0%/下跌 100%，成交 0.00x；半导体零部件弹性 5分钟涨跌幅 -1.89%，上涨 0%/下跌 100%，成交 0.00x；半导体设备平台 5分钟涨跌幅 -1.57%，上涨 0%/下跌 100%，成交 0.00x\n观察点：是否继续扩散到同风格后排，成交放大是否伴随价格延续。\n风险提示：这是风格级盘面信号，不构成买卖建议。",
+      "leaders": [
+        {
+          "name": "中微公司",
+          "code": "688012",
+          "price": 247.01,
+          "day_change_pct": -1.39,
+          "change_pct": -1.57,
+          "quote_time": "2026-12-24T09:34:45",
+          "source": "腾讯财经HTTP",
+          "score": 28.53,
+          "factors": [
+            "3分钟-1.57%",
+            "日内-1.39%"
+          ]
+        },
+        {
+          "name": "北方华创",
+          "code": "002371",
+          "price": 514.0,
+          "day_change_pct": -0.19,
+          "change_pct": -0.19,
+          "metric_label": "日内",
+          "quote_time": "2026-12-24T09:34:45",
+          "source": "腾讯财经HTTP",
+          "score": 5.71,
+          "factors": [
+            "日内-0.19%"
+          ]
+        },
+        {
+          "name": "新莱应材",
+          "code": "300260",
+          "price": 39.3,
+          "day_change_pct": -2.43,
+          "change_pct": -2.1901,
+          "quote_time": "2026-12-24T09:34:45",
+          "source": "腾讯财经HTTP",
+          "score": 39.66,
+          "factors": [
+            "3分钟-2.19%",
+            "日内-2.43%"
+          ]
+        }
+      ],
+      "signal_type": "风格观察",
+      "is_old_economy": false,
+      "source_watch_id": "半导体设备与材料",
+      "quote_audit": {
+        "provider": "本地盘中监控、富途行情（腾讯备用）",
+        "primary_source": "腾讯财经HTTP",
+        "quote_time": "2026-12-24T09:34:48+08:00",
+        "pct_field": "3分钟涨跌幅",
+        "sample_count": 3,
+        "max_abs_leader_change_pct": 2.1901,
+        "sanity_checks": {
+          "cross_source_verified": false,
+          "price_move_valid": true,
+          "volume_valid": false,
+          "direction_ratio_valid": true,
+          "limit_down_count_valid": false
+        },
+        "board_3m_change_pct": -1.89,
+        "direction_ratio": 1.0,
+        "volume_ratio": 0,
+        "relative_volume_vs_yesterday": null,
+        "missing_confirmation": "等待富途行情按触发时点交叉核验；通过前只作候选或观察，不作为确认交易信号。",
+        "secondary_source": "富途行情",
+        "secondary_verification": {
+          "state": "mismatch",
+          "checked_at": "2026-12-24T09:36:29+08:00",
+          "source": "富途行情",
+          "reason": "对齐同一触发时点后，代表股方向或价格变化仍存在明显冲突，维持待确认/失效。",
+          "representatives": [
+            {
+              "股票": "中微公司",
+              "代码": "688012.SH",
+              "监控涨跌幅": -1.57,
+              "富途涨跌幅": -0.5796,
+              "腾讯涨跌幅": -1.2255,
+              "起始分钟": "09:31:45",
+              "结束分钟": "09:34:45",
+              "对齐方式": "逐笔行情同一时点对齐",
+              "时间偏差秒": 0.41,
+              "可比涨跌范围": [
+                -0.5836,
+                -0.5716
+              ],
+              "方向一致": false,
+              "幅度一致": false,
+              "复核结论": "明显冲突"
+            },
+            {
+              "股票": "北方华创",
+              "代码": "002371.SZ",
+              "监控涨跌幅": -0.19,
+              "富途涨跌幅": -0.5803,
+              "腾讯涨跌幅": -0.6559,
+              "起始分钟": "09:31:45",
+              "结束分钟": "09:34:45",
+              "对齐方式": "逐笔行情同一时点对齐",
+              "时间偏差秒": 0.0,
+              "可比涨跌范围": [
+                -0.5822,
+                -0.1896
+              ],
+              "方向一致": true,
+              "幅度一致": true,
+              "复核结论": "一致"
+            },
+            {
+              "股票": "新莱应材",
+              "代码": "300260.SZ",
+              "监控涨跌幅": -2.1901,
+              "富途涨跌幅": 0.5887,
+              "腾讯涨跌幅": 0.4597,
+              "起始分钟": "09:31:45",
+              "结束分钟": "09:34:45",
+              "对齐方式": "逐笔行情同一时点对齐",
+              "时间偏差秒": 0.0,
+              "可比涨跌范围": [
+                0.4604,
+                0.6918
+              ],
+              "方向一致": false,
+              "幅度一致": false,
+              "复核结论": "明显冲突"
+            }
+          ],
+          "window_minutes": 3,
+          "direction_agreement_ratio": 0.3333,
+          "magnitude_agreement_ratio": 0.3333,
+          "fingerprint": "a400b6c9f90f10f72d06",
+          "verifier_version": "futu-opend-2026-07-27.3"
+        }
+      },
+      "source_status": "degraded_partial",
+      "valid_until": "2026-12-24T09:39:48+08:00",
+      "trigger_rule": "小登风格轮动：同一大风格下≥3个关联板块同向急跌",
+      "alert_class": "style",
+      "confirmation_level": "candidate"
     }
   ],
   "quote_audit": {
     "provider": "本地盘中监控、富途行情（腾讯备用）",
-    "quote_time": "2026-12-24T09:33:06+08:00",
+    "quote_time": "2026-12-24T09:34:48+08:00",
     "pct_field": "各异动卡标注的短周期涨跌幅",
     "sanity_checks": {
-      "sample_count": 2,
+      "sample_count": 3,
       "max_abs_leader_change_pct": 2.7886,
       "cross_source_verified": false,
-      "verified_alert_count": 0
+      "verified_alert_count": 1
     }
   },
-  "note": "异动来自本地短周期监控；候选卡须经富途行情按触发时点复核后才能升级。",
-  "sample_notice": "已能看到3分钟涨跌，是否放量还要再等几分钟。"
+  "note": "异动来自本地短周期监控；候选卡须经富途行情按触发时点复核后才能升级。"
 }
