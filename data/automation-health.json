@@ -1,15 +1,15 @@
 {
-  "timestamp": "2026-12-24T18:21:06+08:00",
+  "timestamp": "2026-12-24T18:37:08+08:00",
   "current_signal_date": "2026-12-24",
   "target_trade_date": "2026-12-24",
-  "overall_status": "waiting",
-  "summary": "3 个自动化尚未到产出窗口：盘中异动、晚间舆情、专题跟踪。",
+  "overall_status": "degraded",
+  "summary": "1 个自动化产出异常：专题跟踪。",
   "counts": {
     "ok": 4,
-    "late": 0,
+    "late": 1,
     "missing": 0,
     "invalidated": 0,
-    "waiting": 3
+    "waiting": 2
   },
   "processes": [
     {
@@ -76,7 +76,7 @@
       "file": "data/alert.json",
       "due": "交易时段持续检查",
       "timestamp": "2026-12-24T15:05:02+08:00",
-      "deadline": "2026-12-24T18:21:06+08:00",
+      "deadline": "2026-12-24T18:37:08+08:00",
       "status": "waiting",
       "data_status": "unavailable",
       "blocking": false,
@@ -171,12 +171,12 @@
       "due": "15:30",
       "deadline": "2026-12-24T18:30:00+08:00",
       "timestamp": "2026-12-23T15:57:24+08:00",
-      "status": "waiting",
-      "data_status": "check_source_quality",
+      "status": "late",
+      "data_status": "unavailable",
       "blocking": false,
-      "action": "等待当日产出",
+      "action": "重跑该自动化",
       "reason": "时间戳不是当前交易日：2026-12-23T15:57:24+08:00",
-      "failure_type": "research_checkpoint_pending",
+      "failure_type": "missing_topic_research",
       "diagnosis": "时间戳不是当前交易日：2026-12-23T15:57:24+08:00",
       "next_actions": [
         "15:30是专题研究检查点；18:30仅为宽限截止，不是第二次生产任务。",
@@ -287,11 +287,11 @@
   ],
   "next_session_readiness": {
     "target_trade_date": "2026-12-24",
-    "status": "pending",
-    "summary": "2026-12-24 开盘链路待产出：盘中异动 交易时段持续检查。",
-    "pending_count": 3,
+    "status": "overdue",
+    "summary": "2026-12-24 有 1 个产出已过窗口未更新。",
+    "pending_count": 2,
     "ready_count": 4,
-    "overdue_count": 0,
+    "overdue_count": 1,
     "items": [
       {
         "id": "premarket",
@@ -343,7 +343,7 @@
         "file": "data/alert.json",
         "due": "交易时段持续检查",
         "timestamp": "2026-12-24T15:05:02+08:00",
-        "deadline": "2026-12-24T18:21:06+08:00",
+        "deadline": "2026-12-24T18:37:08+08:00",
         "status": "pending",
         "data_status": "unavailable",
         "blocking": false,
@@ -419,9 +419,9 @@
         "deadline": "2026-12-24T18:30:00+08:00",
         "timestamp": "2026-12-23T15:57:24+08:00",
         "file_date": "2026-12-23",
-        "status": "pending",
-        "action": "等待宽限",
-        "reason": "已到计划时间，宽限至 18:30",
+        "status": "overdue",
+        "action": "需要重跑",
+        "reason": "专题研究未覆盖15:30检查点（0/9项）；代表股事实更新不替代研究",
         "research_coverage": {
           "status": "missing",
           "ready_count": 0,
