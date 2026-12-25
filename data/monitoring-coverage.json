@@ -1,14 +1,33 @@
 {
-  "timestamp": "2026-12-25T08:25:37+08:00",
+  "timestamp": "2026-12-25T08:30:27+08:00",
   "current_signal_date": "2026-12-25",
   "overall_status": "degraded",
-  "summary": "1 个监测维度需降权，0 个背景维度需复核。",
+  "summary": "2 个监测维度需降权，0 个背景维度需复核。",
   "counts": {
     "critical": 0,
-    "warning": 1,
+    "warning": 2,
     "info": 0
   },
   "blind_spots": [
+    {
+      "id": "premarket-cross-market-degraded",
+      "title": "盘前外部映射降权",
+      "severity": "warning",
+      "conclusion": "美股/港股/日韩映射可以提供方向，但部分实时外部源非终值或需复核。",
+      "impacted_decisions": [
+        "盘前提振/压制判断不能单独作为开盘动作",
+        "科技映射链需要9:25竞价和9:30后承接确认"
+      ],
+      "evidence": [
+        "2026-12-25 盘前预案，等待当日竞价与开盘确认"
+      ],
+      "fallback_action": "开盘只按竞价确认后的 A 股反馈升级，不把外盘映射直接升为强主线。",
+      "fallback_checks": [],
+      "source_files": [
+        "data/premarket.json",
+        "data/source-health.json"
+      ]
+    },
     {
       "id": "hk-cross-market-source",
       "title": "港股映射源降权",
