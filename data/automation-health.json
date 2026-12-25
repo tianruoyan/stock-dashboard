@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-25T09:57:23+08:00",
+  "timestamp": "2026-12-25T10:04:51+08:00",
   "current_signal_date": "2026-12-25",
   "target_trade_date": "2026-12-25",
   "overall_status": "blocked",
@@ -43,14 +43,14 @@
       "file": "data/intraday.json",
       "due": "15:05",
       "deadline": "2026-12-25T09:35:00+08:00",
-      "timestamp": "2026-12-24T15:01:04+08:00",
+      "timestamp": "2026-12-25T10:04:50+08:00",
       "status": "late",
       "data_status": "unavailable",
       "blocking": false,
-      "action": "重跑该自动化",
-      "reason": "时间戳不是当前交易日：2026-12-24T15:01:04+08:00",
+      "action": "等待当前检查点数据",
+      "reason": "仅有行情事实快照，尚无本检查点分析",
       "failure_type": "missing_intraday_checkpoint",
-      "diagnosis": "时间戳不是当前交易日：2026-12-24T15:01:04+08:00",
+      "diagnosis": "仅有行情事实快照，尚无本检查点分析",
       "next_actions": [
         "分别检查行情与分析覆盖；收盘行情必须来自当日15:00及之后的真实报价。",
         "行情恢复只补事实，保留原分析时间，不补造错过的15:00分析。",
@@ -58,18 +58,18 @@
       ],
       "related_sources": [],
       "analysis_coverage": {
-        "status": "stale",
-        "timestamp": "2026-12-24T15:01:04+08:00",
+        "status": "missing",
+        "timestamp": "2026-12-25T10:04:50+08:00",
         "required_at": "2026-12-25T09:30:00+08:00",
-        "reason": "分析未覆盖应有检查点 09:30"
+        "reason": "仅有行情事实快照，尚无本检查点分析"
       },
       "recovery_scope": "quotes_only",
       "analysis_producer": "external_codex_schedule_requires_mac_verification",
       "quote_coverage": {
-        "status": "stale",
-        "timestamp": "2026-12-24T15:05:00+08:00",
+        "status": "ready",
+        "timestamp": "2026-12-25T10:04:45+08:00",
         "required_at": "2026-12-25T09:25:00+08:00",
-        "reason": "行情未覆盖应有检查点 09:25"
+        "reason": ""
       }
     },
     {
@@ -77,8 +77,8 @@
       "label": "盘中异动",
       "file": "data/alert.json",
       "due": "交易时段持续检查",
-      "timestamp": "2026-12-24T15:05:02+08:00",
-      "deadline": "2026-12-25T09:57:23+08:00",
+      "timestamp": "2026-12-25T10:04:37+08:00",
+      "deadline": "2026-12-25T10:04:51+08:00",
       "status": "late",
       "data_status": "unavailable",
       "blocking": true,
@@ -319,24 +319,24 @@
         "file": "data/intraday.json",
         "due": "15:05",
         "deadline": "2026-12-25T09:35:00+08:00",
-        "timestamp": "2026-12-24T15:01:04+08:00",
-        "file_date": "2026-12-24",
+        "timestamp": "2026-12-25T10:04:50+08:00",
+        "file_date": "2026-12-25",
         "status": "overdue",
         "action": "需要重跑",
-        "reason": "分析未覆盖应有检查点 09:30；行情未覆盖应有检查点 09:25",
+        "reason": "仅有行情事实快照，尚无本检查点分析",
         "analysis_coverage": {
-          "status": "stale",
-          "timestamp": "2026-12-24T15:01:04+08:00",
+          "status": "missing",
+          "timestamp": "2026-12-25T10:04:50+08:00",
           "required_at": "2026-12-25T09:30:00+08:00",
-          "reason": "分析未覆盖应有检查点 09:30"
+          "reason": "仅有行情事实快照，尚无本检查点分析"
         },
         "recovery_scope": "quotes_only",
         "analysis_producer": "external_codex_schedule_requires_mac_verification",
         "quote_coverage": {
-          "status": "stale",
-          "timestamp": "2026-12-24T15:05:00+08:00",
+          "status": "ready",
+          "timestamp": "2026-12-25T10:04:45+08:00",
           "required_at": "2026-12-25T09:25:00+08:00",
-          "reason": "行情未覆盖应有检查点 09:25"
+          "reason": ""
         }
       },
       {
@@ -344,8 +344,8 @@
         "label": "盘中异动",
         "file": "data/alert.json",
         "due": "交易时段持续检查",
-        "timestamp": "2026-12-24T15:05:02+08:00",
-        "deadline": "2026-12-25T09:57:23+08:00",
+        "timestamp": "2026-12-25T10:04:37+08:00",
+        "deadline": "2026-12-25T10:04:51+08:00",
         "status": "overdue",
         "data_status": "unavailable",
         "blocking": true,
@@ -357,7 +357,7 @@
           "继续检查最新行情与监控心跳；保留历史触发，不补造错过的信号。"
         ],
         "related_sources": [],
-        "file_date": "2026-12-24"
+        "file_date": "2026-12-25"
       },
       {
         "id": "midday",
