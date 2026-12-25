@@ -1,28 +1,27 @@
 {
-  "timestamp": "2026-12-25T10:31:41+08:00",
+  "timestamp": "2026-12-25T10:56:38+08:00",
   "current_signal_date": "2026-12-25",
   "quality_gate": {
     "status": "degraded",
-    "summary": "共 5 条检查提示，其中 4 条需处理、1 条背景记录（2 个价格/行情复核，3 个背景复核）。",
+    "summary": "共 6 条检查提示，其中 5 条需处理、1 条背景记录（1 个交易阻断，2 个价格/行情复核，3 个背景复核）。",
     "decision_flags": [
+      "交易阻断项未修复，相关信号不可直接用",
       "行情/涨跌幅需二次源复核"
     ],
-    "blocking_count": 0,
+    "blocking_count": 1,
     "price_review_count": 2,
     "background_review_count": 3
   },
   "summary": "10:04已取得的指数全部下跌：上证指数-0.05%、深证成指-0.56%、创业板指-0.62%、科创50-0.66%、沪深300-0.04%。行业表现居前：小金属+2.14%、保险Ⅱ+1.54%、证券Ⅱ+1.01%；居后：消费电子-2.97%、渔业-2.95%、照明设备Ⅱ-2.95%。涨停18只、跌停17只、炸板9只；全市场上涨与下跌家数暂未取得，不把旧…",
   "observation_coverage": {
-    "summary": "主动扫描捕捉 3 条：代表股风险：机器人/工业自动化 / 代表股风险：AI算力 / 盘中市场状态",
-    "independent_count": 6,
-    "inherited_count": 0,
-    "active_market_count": 3,
+    "summary": "主动扫描捕捉 1 条：盘中市场状态",
+    "independent_count": 4,
+    "inherited_count": 2,
+    "active_market_count": 1,
     "postmarket_scan_count": 0,
     "topic_inherited_count": 0,
     "verification_count": 1,
     "active_titles": [
-      "代表股风险：机器人/工业自动化",
-      "代表股风险：AI算力",
       "盘中市场状态"
     ],
     "status": "active"
@@ -31,51 +30,41 @@
     "stance": "无明确机会，控制回撤",
     "action": "优先处理风险项，等待新线或主线重新确认。",
     "reasons": [
-      "共 5 条检查提示，其中 4 条需处理、1 条背景记录（2 个价格/行情复核，3 个背景复核）。",
-      "A/B级风险 5 条",
+      "共 6 条检查提示，其中 5 条需处理、1 条背景记录（1 个交易阻断，2 个价格/行情复核，3 个背景复核）。",
+      "A/B级风险 3 条",
       "可用机会 0 条，降权候选 0 条",
-      "先处理：二次行情复核（source-health.json）"
+      "先处理：先修复阻断（alert.json）"
     ],
     "risk_focus": [
-      "代表股风险：机器人/工业自动化",
-      "代表股风险：AI算力",
-      "数据质量降级"
+      "数据质量降级",
+      "盘中市场状态",
+      "主线变化：盘中市场状态"
     ],
     "upgrade_watch": [],
     "verification_focus": [
+      "看绿的谐波和埃斯顿开盘后能否同步上涨。",
+      "看浪潮信息和工业富联开盘后能否同步上涨。",
       "先看指数是否止跌、下跌股票是否减少，不追逆势急拉。"
     ],
     "quality_actions": [
+      {
+        "label": "先修复阻断",
+        "file": "alert.json",
+        "next_step": "暂停对应交易触发；等待污染批次撤下、可信行情源恢复并重产 JSON。",
+        "unblock_condition": "quality-report blocking=0，相关文件不再 invalidated/missing。"
+      },
       {
         "label": "二次行情复核",
         "file": "source-health.json",
         "next_step": "用第二行情源复核涨跌幅、quote_time 和代表股方向；未确认前只做验证。",
         "unblock_condition": "price_review=0 或相关来源标记 trusted/cross verified。"
-      },
-      {
-        "label": "背景来源复核",
-        "file": "midday.json",
-        "next_step": "补官方/交易所/公司公告来源；未补齐前不升级为核心依据。",
-        "unblock_condition": "官方来源补齐或确认不影响交易触发。"
       }
     ]
   },
   "signal_queue": {
-    "summary": "无可用机会，4 条风险优先，1 条只做验证，0 条禁用直用。",
+    "summary": "无可用机会，3 条风险优先，3 条只做验证，0 条禁用直用。",
     "active_opportunities": [],
     "trackable_risks": [
-      {
-        "title": "代表股风险：机器人/工业自动化",
-        "grade": "A",
-        "use_action": "可跟踪",
-        "reason": "先看两只核心股能否收复开盘价并带动其他股票。"
-      },
-      {
-        "title": "代表股风险：AI算力",
-        "grade": "A",
-        "use_action": "可跟踪",
-        "reason": "先看两只核心股能否收复开盘价并带动其他股票。"
-      },
       {
         "title": "数据质量降级",
         "grade": "A",
@@ -87,9 +76,27 @@
         "grade": "A",
         "use_action": "可跟踪",
         "reason": "先看指数是否止跌、下跌股票是否减少，不追逆势急拉。"
+      },
+      {
+        "title": "主线变化：盘中市场状态",
+        "grade": "A",
+        "use_action": "可跟踪",
+        "reason": "先看指数是否止跌、下跌股票是否减少，不追逆势急拉。"
       }
     ],
     "verification_queue": [
+      {
+        "title": "盘中追踪：机器人/工业自动化",
+        "grade": "D",
+        "use_action": "仅复核",
+        "reason": "看绿的谐波和埃斯顿开盘后能否同步上涨。"
+      },
+      {
+        "title": "盘中追踪：AI算力",
+        "grade": "D",
+        "use_action": "仅复核",
+        "reason": "看浪潮信息和工业富联开盘后能否同步上涨。"
+      },
       {
         "title": "验证条件",
         "grade": "B",
@@ -102,94 +109,14 @@
   "opportunities": [],
   "risks": [
     {
-      "title": "代表股风险：机器人/工业自动化",
-      "type": "representative_risk",
-      "trigger_reason": "当日代表股行情走弱，不再沿用盘前机会预期。",
-      "conclusion": "绿的谐波和埃斯顿都已跌破开盘价，先回避。",
-      "confidence": "low",
-      "evidence": [
-        "埃斯顿（002747）-3.22%，10:31:36，腾讯财经HTTP",
-        "步科股份（688160）-5.18%，10:31:38，腾讯财经HTTP",
-        "绿的谐波（688017）-1.70%，10:31:36，腾讯财经HTTP"
-      ],
-      "source_files": [
-        "opportunity-watch.json"
-      ],
-      "watch_next": [
-        "先看两只核心股能否收复开盘价并带动其他股票。"
-      ],
-      "invalidation": "代表股止跌并与板块同步回升后重新评估，不自动转为机会。",
-      "tags": [
-        "机器人/工业自动化"
-      ],
-      "quality_flags": [],
-      "tone": "risk",
-      "discovery_type": "active_stock_scan",
-      "evidence_score": 100,
-      "missing_evidence": [],
-      "next_action": "先看两只核心股能否收复开盘价并带动其他股票。",
-      "observation_source": "主动盘面扫描",
-      "independent_observation": true,
-      "signal_score": 90,
-      "signal_grade": "A",
-      "use_action": "可跟踪",
-      "use_reasons": [
-        "有可核验证据",
-        "有下一步验证",
-        "有证伪条件",
-        "有来源文件",
-        "证据链较完整"
-      ]
-    },
-    {
-      "title": "代表股风险：AI算力",
-      "type": "representative_risk",
-      "trigger_reason": "当日代表股行情走弱，不再沿用盘前机会预期。",
-      "conclusion": "浪潮信息和工业富联都已跌破开盘价，先回避。",
-      "confidence": "low",
-      "evidence": [
-        "工业富联（601138）-1.64%，10:31:37，腾讯财经HTTP",
-        "浪潮信息（000977）-0.88%，10:31:36，腾讯财经HTTP",
-        "中科曙光（603019）-0.18%，10:31:36，腾讯财经HTTP"
-      ],
-      "source_files": [
-        "opportunity-watch.json"
-      ],
-      "watch_next": [
-        "先看两只核心股能否收复开盘价并带动其他股票。"
-      ],
-      "invalidation": "代表股止跌并与板块同步回升后重新评估，不自动转为机会。",
-      "tags": [
-        "AI算力"
-      ],
-      "quality_flags": [],
-      "tone": "risk",
-      "discovery_type": "active_stock_scan",
-      "evidence_score": 88,
-      "missing_evidence": [],
-      "next_action": "先看两只核心股能否收复开盘价并带动其他股票。",
-      "observation_source": "主动盘面扫描",
-      "independent_observation": true,
-      "signal_score": 90,
-      "signal_grade": "A",
-      "use_action": "可跟踪",
-      "use_reasons": [
-        "有可核验证据",
-        "有下一步验证",
-        "有证伪条件",
-        "有来源文件",
-        "证据链较完整"
-      ]
-    },
-    {
       "title": "数据质量降级",
       "type": "data_quality",
       "trigger_reason": "风控兜底触发：市场宽度、数据质量或回撤条件触发风险优先。",
-      "conclusion": "共 5 条检查提示，其中 4 条需处理、1 条背景记录（2 个价格/行情复核，3 个背景复核）。",
+      "conclusion": "共 6 条检查提示，其中 5 条需处理、1 条背景记录（1 个交易阻断，2 个价格/行情复核，3 个背景复核）。",
       "confidence": "high",
       "evidence": [
-        "资料适用日期不是当前交易日：2026-12-24",
-        "资料适用日期不是当前交易日：2026-12-23"
+        "盘中监控心跳超时，等待自动恢复。",
+        "资料适用日期不是当前交易日：2026-12-24"
       ],
       "source_files": [
         "quality-report.json",
@@ -308,6 +235,82 @@
     }
   ],
   "verifications": [
+    {
+      "title": "盘中追踪：机器人/工业自动化",
+      "type": "opportunity_watch",
+      "trigger_reason": "盘前/晚间注意点已转为盘中追踪清单，等待实时行情触发。",
+      "conclusion": "等绿的谐波和埃斯顿都有最新报价再比较。",
+      "confidence": "low",
+      "evidence": [],
+      "source_files": [
+        "opportunity-watch.json"
+      ],
+      "watch_next": [
+        "看绿的谐波和埃斯顿开盘后能否同步上涨。"
+      ],
+      "invalidation": "若仅一只冲高，不当成板块机会。",
+      "tags": [
+        "机器人/工业自动化"
+      ],
+      "quality_flags": [],
+      "tone": "neutral",
+      "discovery_type": "premarket_watch_queue",
+      "evidence_score": 28,
+      "missing_evidence": [
+        "缺少可核验证据"
+      ],
+      "next_action": "看绿的谐波和埃斯顿开盘后能否同步上涨。",
+      "observation_source": "数据派生",
+      "independent_observation": false,
+      "signal_score": 47,
+      "signal_grade": "D",
+      "use_action": "仅复核",
+      "use_reasons": [
+        "缺少证据",
+        "有下一步验证",
+        "有证伪条件",
+        "有来源文件",
+        "有证据缺口"
+      ]
+    },
+    {
+      "title": "盘中追踪：AI算力",
+      "type": "opportunity_watch",
+      "trigger_reason": "盘前/晚间注意点已转为盘中追踪清单，等待实时行情触发。",
+      "conclusion": "等浪潮信息和工业富联都有最新报价再比较。",
+      "confidence": "low",
+      "evidence": [],
+      "source_files": [
+        "opportunity-watch.json"
+      ],
+      "watch_next": [
+        "看浪潮信息和工业富联开盘后能否同步上涨。"
+      ],
+      "invalidation": "若仅一只冲高，不当成板块机会。",
+      "tags": [
+        "科技硬件链"
+      ],
+      "quality_flags": [],
+      "tone": "neutral",
+      "discovery_type": "premarket_watch_queue",
+      "evidence_score": 28,
+      "missing_evidence": [
+        "缺少可核验证据"
+      ],
+      "next_action": "看浪潮信息和工业富联开盘后能否同步上涨。",
+      "observation_source": "数据派生",
+      "independent_observation": false,
+      "signal_score": 47,
+      "signal_grade": "D",
+      "use_action": "仅复核",
+      "use_reasons": [
+        "缺少证据",
+        "有下一步验证",
+        "有证伪条件",
+        "有来源文件",
+        "有证据缺口"
+      ]
+    },
     {
       "title": "验证条件",
       "type": "verification",
