@@ -59,14 +59,14 @@
       "is_old_economy": false,
       "source_watch_id": "光刻胶/光刻机催化",
       "quote_audit": {
-        "provider": "本地盘中监控、腾讯财经HTTP",
+        "provider": "本地盘中监控、富途行情（腾讯备用）",
         "primary_source": "腾讯财经HTTP",
         "quote_time": "2026-12-28T09:33:06+08:00",
         "pct_field": "3分钟涨跌幅",
         "sample_count": 3,
         "max_abs_leader_change_pct": 4.3162,
         "sanity_checks": {
-          "cross_source_verified": false,
+          "cross_source_verified": true,
           "price_move_valid": true,
           "volume_valid": true,
           "direction_ratio_valid": true,
@@ -76,7 +76,75 @@
         "direction_ratio": 1.0,
         "volume_ratio": 9.5976,
         "relative_volume_vs_yesterday": null,
-        "missing_confirmation": "等待富途行情按触发时点交叉核验；通过前只作候选或观察，不作为确认交易信号。"
+        "missing_confirmation": "等待富途行情按触发时点交叉核验；通过前只作候选或观察，不作为确认交易信号。",
+        "secondary_source": "富途行情",
+        "secondary_verification": {
+          "state": "passed",
+          "checked_at": "2026-12-28T09:34:44+08:00",
+          "source": "富途行情",
+          "reason": "富途行情已按代表股触发时点对齐，方向和价格变化相互支持。",
+          "representatives": [
+            {
+              "股票": "彤程新材",
+              "代码": "603650.SH",
+              "监控涨跌幅": -4.3162,
+              "富途涨跌幅": -4.3162,
+              "腾讯涨跌幅": -4.866,
+              "起始分钟": "09:30:05",
+              "结束分钟": "09:33:05",
+              "对齐方式": "逐笔行情同一时点对齐",
+              "时间偏差秒": 0.33,
+              "可比涨跌范围": [
+                -4.5342,
+                -4.254
+              ],
+              "方向一致": true,
+              "幅度一致": true,
+              "复核结论": "一致"
+            },
+            {
+              "股票": "南大光电",
+              "代码": "300346.SZ",
+              "监控涨跌幅": -2.26,
+              "富途涨跌幅": -2.26,
+              "腾讯涨跌幅": -1.1343,
+              "起始分钟": "09:30:06",
+              "结束分钟": "09:33:06",
+              "对齐方式": "逐笔行情同一时点对齐",
+              "时间偏差秒": 0.0,
+              "可比涨跌范围": [
+                -2.2824,
+                -2.0628
+              ],
+              "方向一致": true,
+              "幅度一致": true,
+              "复核结论": "一致"
+            },
+            {
+              "股票": "晶瑞电材",
+              "代码": "300655.SZ",
+              "监控涨跌幅": -1.4837,
+              "富途涨跌幅": -1.4837,
+              "腾讯涨跌幅": -1.0913,
+              "起始分钟": "09:30:06",
+              "结束分钟": "09:33:06",
+              "对齐方式": "逐笔行情同一时点对齐",
+              "时间偏差秒": 0.0,
+              "可比涨跌范围": [
+                -1.4837,
+                -1.0913
+              ],
+              "方向一致": true,
+              "幅度一致": true,
+              "复核结论": "一致"
+            }
+          ],
+          "window_minutes": 3,
+          "direction_agreement_ratio": 1.0,
+          "magnitude_agreement_ratio": 1.0,
+          "fingerprint": "e84032b704a2741f5832",
+          "verifier_version": "futu-opend-2026-07-27.3"
+        }
       },
       "source_status": "degraded_partial",
       "valid_until": "2026-12-28T09:38:06+08:00",
@@ -88,14 +156,14 @@
     }
   ],
   "quote_audit": {
-    "provider": "本地盘中监控",
+    "provider": "本地盘中监控、富途行情（腾讯备用）",
     "quote_time": "2026-12-28T09:33:06+08:00",
-    "pct_field": "各异动卡标注的3分钟涨跌幅",
+    "pct_field": "各异动卡标注的短周期涨跌幅",
     "sanity_checks": {
       "sample_count": 1,
       "max_abs_leader_change_pct": 4.3162,
-      "cross_source_verified": false,
-      "verified_alert_count": 0
+      "cross_source_verified": true,
+      "verified_alert_count": 1
     }
   },
   "note": "异动来自本地短周期监控；候选卡须经富途行情按触发时点复核后才能升级。",
