@@ -361,14 +361,14 @@
       "is_old_economy": false,
       "source_watch_id": "PCB-电子布",
       "quote_audit": {
-        "provider": "本地盘中监控、腾讯财经HTTP",
+        "provider": "本地盘中监控、富途行情（腾讯备用）",
         "primary_source": "腾讯财经HTTP",
         "quote_time": "2026-12-28T10:18:15+08:00",
         "pct_field": "3分钟涨跌幅",
         "sample_count": 3,
         "max_abs_leader_change_pct": 2.2777,
         "sanity_checks": {
-          "cross_source_verified": false,
+          "cross_source_verified": true,
           "price_move_valid": true,
           "volume_valid": false,
           "direction_ratio_valid": true,
@@ -379,7 +379,75 @@
         "direction_ratio": 1.0,
         "volume_ratio": 0.8264,
         "relative_volume_vs_yesterday": null,
-        "missing_confirmation": "等待富途行情按触发时点交叉核验；通过前只作候选或观察，不作为确认交易信号。"
+        "missing_confirmation": "等待富途行情按触发时点交叉核验；通过前只作候选或观察，不作为确认交易信号。",
+        "secondary_source": "富途行情",
+        "secondary_verification": {
+          "state": "passed",
+          "checked_at": "2026-12-28T10:20:09+08:00",
+          "source": "富途行情",
+          "reason": "富途行情已按代表股触发时点对齐，方向和价格变化相互支持。",
+          "representatives": [
+            {
+              "股票": "宏和科技",
+              "代码": "603256.SH",
+              "监控涨跌幅": 2.2777,
+              "富途涨跌幅": 2.2777,
+              "腾讯涨跌幅": 1.2599,
+              "起始分钟": "10:15:12",
+              "结束分钟": "10:18:12",
+              "对齐方式": "逐笔行情同一时点对齐",
+              "时间偏差秒": 0.63,
+              "可比涨跌范围": [
+                2.2153,
+                2.4375
+              ],
+              "方向一致": true,
+              "幅度一致": true,
+              "复核结论": "一致"
+            },
+            {
+              "股票": "山东玻纤",
+              "代码": "605006.SH",
+              "监控涨跌幅": 0.0,
+              "富途涨跌幅": 0.0,
+              "腾讯涨跌幅": 0.0,
+              "起始分钟": "10:15:09",
+              "结束分钟": "10:18:12",
+              "对齐方式": "逐笔行情同一时点对齐",
+              "时间偏差秒": 2.25,
+              "可比涨跌范围": [
+                0.0,
+                0.0
+              ],
+              "方向一致": false,
+              "幅度一致": false,
+              "复核结论": "行情精度不足"
+            },
+            {
+              "股票": "国际复材",
+              "代码": "301526.SZ",
+              "监控涨跌幅": 1.8401,
+              "富途涨跌幅": 1.8401,
+              "腾讯涨跌幅": 0.8838,
+              "起始分钟": "10:15:12",
+              "结束分钟": "10:18:12",
+              "对齐方式": "逐笔行情同一时点对齐",
+              "时间偏差秒": 0.0,
+              "可比涨跌范围": [
+                1.5843,
+                1.967
+              ],
+              "方向一致": true,
+              "幅度一致": true,
+              "复核结论": "一致"
+            }
+          ],
+          "window_minutes": 3,
+          "direction_agreement_ratio": 1.0,
+          "magnitude_agreement_ratio": 1.0,
+          "fingerprint": "3f0887d427923d686d1e",
+          "verifier_version": "futu-opend-2026-07-27.3"
+        }
       },
       "source_status": "degraded_partial",
       "valid_until": "2026-12-28T10:23:15+08:00",
@@ -393,12 +461,12 @@
   "quote_audit": {
     "provider": "本地盘中监控、富途行情（腾讯备用）",
     "quote_time": "2026-12-28T10:18:15+08:00",
-    "pct_field": "各异动卡标注的3分钟涨跌幅",
+    "pct_field": "各异动卡标注的短周期涨跌幅",
     "sanity_checks": {
       "sample_count": 3,
       "max_abs_leader_change_pct": 5.27,
       "cross_source_verified": false,
-      "verified_alert_count": 1
+      "verified_alert_count": 2
     }
   },
   "note": "异动来自本地短周期监控；候选卡须经富途行情按触发时点复核后才能升级。"
