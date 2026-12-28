@@ -1,6 +1,6 @@
 {
   "timestamp": "2026-12-28T14:20:23+08:00",
-  "source_status": "monitor_live",
+  "source_status": "monitor_waiting_update",
   "alerts": [
     {
       "id": "monitor-20261228-093306-ce7db71ef9eb",
@@ -2756,7 +2756,7 @@
       "is_old_economy": false,
       "source_watch_id": "PCB-电子布",
       "quote_audit": {
-        "provider": "本地盘中监控、腾讯财经HTTP",
+        "provider": "本地盘中监控、富途行情（腾讯备用）",
         "primary_source": "腾讯财经HTTP",
         "quote_time": "2026-12-28T14:20:22+08:00",
         "pct_field": "3分钟涨跌幅",
@@ -2774,7 +2774,17 @@
         "direction_ratio": 1.0,
         "volume_ratio": 2.4308,
         "relative_volume_vs_yesterday": null,
-        "missing_confirmation": "等待富途行情按触发时点交叉核验；通过前只作候选或观察，不作为确认交易信号。"
+        "missing_confirmation": "等待富途行情按触发时点交叉核验；通过前只作候选或观察，不作为确认交易信号。",
+        "secondary_source": "富途行情",
+        "secondary_verification": {
+          "state": "pending",
+          "checked_at": "2026-12-28T14:20:51+08:00",
+          "source": "富途行情",
+          "reason": "等待触发分钟行情完整落盘。",
+          "representatives": [],
+          "fingerprint": "19e5915063b8294fd021",
+          "verifier_version": "futu-opend-2026-07-27.3"
+        }
       },
       "source_status": "degraded_partial",
       "valid_until": "2026-12-28T14:25:22+08:00",
@@ -2788,7 +2798,7 @@
   "quote_audit": {
     "provider": "本地盘中监控、富途行情（腾讯备用）",
     "quote_time": "2026-12-28T14:20:22+08:00",
-    "pct_field": "各异动卡标注的3分钟涨跌幅",
+    "pct_field": "各异动卡标注的短周期涨跌幅",
     "sanity_checks": {
       "sample_count": 19,
       "max_abs_leader_change_pct": 10.05,
@@ -2796,5 +2806,6 @@
       "verified_alert_count": 4
     }
   },
-  "note": "异动来自本地短周期监控；候选卡须经富途行情按触发时点复核后才能升级。"
+  "note": "行情暂时中断，已保留今天最近一次有效异动；卡片仍显示实际触发时间，恢复后会自动更新。",
+  "monitor_checked_at": "2026-12-28T14:22:21+08:00"
 }
