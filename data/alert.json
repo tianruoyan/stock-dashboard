@@ -2157,7 +2157,7 @@
         "sample_count": 3,
         "max_abs_leader_change_pct": 0.3211,
         "sanity_checks": {
-          "cross_source_verified": false,
+          "cross_source_verified": true,
           "price_move_valid": false,
           "volume_valid": false,
           "direction_ratio_valid": true,
@@ -2171,11 +2171,69 @@
         "missing_confirmation": "等待富途行情按触发时点交叉核验；通过前只作候选或观察，不作为确认交易信号。",
         "secondary_source": "富途行情",
         "secondary_verification": {
-          "state": "pending",
-          "checked_at": "2026-12-28T13:40:48+08:00",
+          "state": "passed",
+          "checked_at": "2026-12-28T13:41:50+08:00",
           "source": "富途行情",
-          "reason": "等待触发分钟行情完整落盘。",
-          "representatives": [],
+          "reason": "富途行情已按代表股触发时点对齐，方向和价格变化相互支持。",
+          "representatives": [
+            {
+              "股票": "宏和科技",
+              "代码": "603256.SH",
+              "监控涨跌幅": 0.0,
+              "富途涨跌幅": 0.0,
+              "腾讯涨跌幅": 0.0,
+              "起始分钟": "13:37:06",
+              "结束分钟": "13:40:03",
+              "对齐方式": "逐笔行情同一时点对齐",
+              "时间偏差秒": 2.24,
+              "可比涨跌范围": [
+                0.0,
+                0.0
+              ],
+              "方向一致": false,
+              "幅度一致": false,
+              "复核结论": "行情精度不足"
+            },
+            {
+              "股票": "山东玻纤",
+              "代码": "605006.SH",
+              "监控涨跌幅": 0.0,
+              "富途涨跌幅": 0.0,
+              "腾讯涨跌幅": 0.0,
+              "起始分钟": "1337",
+              "结束分钟": "1340",
+              "对齐方式": "同一触发分钟的价格区间",
+              "时间偏差秒": 59,
+              "可比涨跌范围": [
+                0.0,
+                0.0
+              ],
+              "方向一致": true,
+              "幅度一致": true,
+              "复核结论": "一致"
+            },
+            {
+              "股票": "国际复材",
+              "代码": "301526.SZ",
+              "监控涨跌幅": 0.3211,
+              "富途涨跌幅": 0.2567,
+              "腾讯涨跌幅": 0.1926,
+              "起始分钟": "13:37:06",
+              "结束分钟": "13:40:06",
+              "对齐方式": "逐笔行情同一时点对齐",
+              "时间偏差秒": 0.0,
+              "可比涨跌范围": [
+                0.2567,
+                0.3211
+              ],
+              "方向一致": true,
+              "幅度一致": true,
+              "复核结论": "一致"
+            }
+          ],
+          "window_minutes": 3,
+          "direction_agreement_ratio": 1.0,
+          "magnitude_agreement_ratio": 1.0,
           "fingerprint": "9594d4502a9e0a234b7a",
           "verifier_version": "futu-opend-2026-07-27.3"
         }
@@ -2197,7 +2255,7 @@
       "sample_count": 15,
       "max_abs_leader_change_pct": 10.05,
       "cross_source_verified": false,
-      "verified_alert_count": 3
+      "verified_alert_count": 4
     }
   },
   "note": "异动来自本地短周期监控；候选卡须经富途行情按触发时点复核后才能升级。"
