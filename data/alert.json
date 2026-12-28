@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-28T13:18:08+08:00",
+  "timestamp": "2026-12-28T13:20:08+08:00",
   "source_status": "monitor_live",
   "alerts": [
     {
@@ -1717,7 +1717,7 @@
         "secondary_source": "富途行情",
         "secondary_verification": {
           "state": "insufficient_precision",
-          "checked_at": "2026-12-28T13:18:18+08:00",
+          "checked_at": "2026-12-28T13:19:20+08:00",
           "source": "富途行情",
           "reason": "至少2只代表股已识别，但外部行情无法精确对齐触发时点；维持观察，不误判为行情冲突。",
           "representatives": [
@@ -1788,14 +1788,109 @@
       "confirmation_level": "candidate",
       "limit_up_count": 2,
       "limit_down_count": 0
+    },
+    {
+      "id": "monitor-20261228-132005-149ada9e3d80",
+      "time": "2026-12-28T13:20:05+08:00",
+      "sector": "电子布",
+      "type": "小登题材短周期拉动",
+      "reason": "触发规则：小登股异动：板块内出现≥2只涨停\n异动性质：观察性拉动。有短线拉动，但尚未同时满足上涨攻势确认条件。\n结论：电子布触发观察性异动，强度不足以直接定义为拉起。\n题材：电子布，当前动态龙头：山东玻纤 / 宏和科技 / 长海股份。\n强度：代表股平均 3分钟涨跌幅 -0.01%，上涨占比 100%，强势股 0 只。\n成交：3分钟放大 2.03x，有后排扩散。\n当前动态龙头分数：山东玻纤(49.8)，宏和科技(45.0)，长海股份(30.3)。\n主要贡献因子：山东玻纤: 3分钟涨跌幅 0.00%，成交放大 1.92x，日内涨幅 10.05%；宏和科技: 3分钟涨跌幅 0.00%，成交放大 0.67x，日内涨幅 10.00%；长海股份: 3分钟涨跌幅 -0.08%，成交放大 4.84x，日内涨幅 2.12%\n观察点：龙头是否维持日内高位、后排是否继续补涨、成交是否继续放大。\n风险提示：这是题材强度分析，不构成买卖建议。",
+      "leaders": [
+        {
+          "name": "山东玻纤",
+          "code": "605006",
+          "price": 10.73,
+          "day_change_pct": 10.05,
+          "change_pct": 0.0,
+          "quote_time": "2026-12-28T13:20:03",
+          "source": "腾讯财经HTTP",
+          "score": 49.79,
+          "factors": [
+            "3分钟+0.00%",
+            "成交放大1.92x",
+            "日内+10.05%"
+          ]
+        },
+        {
+          "name": "宏和科技",
+          "code": "603256",
+          "price": 65.56,
+          "day_change_pct": 10.0,
+          "change_pct": 0.0,
+          "quote_time": "2026-12-28T13:20:03",
+          "source": "腾讯财经HTTP",
+          "score": 45.0,
+          "factors": [
+            "3分钟+0.00%",
+            "成交放大0.67x",
+            "日内+10.00%"
+          ]
+        },
+        {
+          "name": "长海股份",
+          "code": "300196",
+          "price": 13.03,
+          "day_change_pct": 2.12,
+          "change_pct": -0.0767,
+          "quote_time": "2026-12-28T13:20:00",
+          "source": "腾讯财经HTTP",
+          "score": 30.3,
+          "factors": [
+            "3分钟-0.08%",
+            "成交放大4.84x",
+            "日内+2.12%"
+          ]
+        }
+      ],
+      "signal_type": "🎯交易信号",
+      "is_old_economy": false,
+      "source_watch_id": "PCB-电子布",
+      "quote_audit": {
+        "provider": "本地盘中监控、富途行情（腾讯备用）",
+        "primary_source": "腾讯财经HTTP",
+        "quote_time": "2026-12-28T13:20:05+08:00",
+        "pct_field": "3分钟涨跌幅",
+        "sample_count": 3,
+        "max_abs_leader_change_pct": 0.0767,
+        "sanity_checks": {
+          "cross_source_verified": false,
+          "price_move_valid": false,
+          "volume_valid": false,
+          "direction_ratio_valid": true,
+          "limit_down_count_valid": false,
+          "limit_up_count_valid": true
+        },
+        "board_3m_change_pct": -0.0124,
+        "direction_ratio": 1.0,
+        "volume_ratio": 2.0307,
+        "relative_volume_vs_yesterday": null,
+        "missing_confirmation": "等待富途行情按触发时点交叉核验；通过前只作候选或观察，不作为确认交易信号。",
+        "secondary_source": "富途行情",
+        "secondary_verification": {
+          "state": "pending",
+          "checked_at": "2026-12-28T13:20:21+08:00",
+          "source": "富途行情",
+          "reason": "等待触发分钟行情完整落盘。",
+          "representatives": [],
+          "fingerprint": "43c406bdc5707a75dd76",
+          "verifier_version": "futu-opend-2026-07-27.3"
+        }
+      },
+      "source_status": "degraded_partial",
+      "valid_until": "2026-12-28T13:25:05+08:00",
+      "trigger_rule": "小登股异动：板块内出现≥2只涨停",
+      "alert_class": "opportunity",
+      "confirmation_level": "candidate",
+      "limit_up_count": 2,
+      "limit_down_count": 0
     }
   ],
   "quote_audit": {
     "provider": "本地盘中监控、富途行情（腾讯备用）",
-    "quote_time": "2026-12-28T13:10:03+08:00",
+    "quote_time": "2026-12-28T13:20:05+08:00",
     "pct_field": "各异动卡标注的短周期涨跌幅",
     "sanity_checks": {
-      "sample_count": 12,
+      "sample_count": 13,
       "max_abs_leader_change_pct": 10.05,
       "cross_source_verified": false,
       "verified_alert_count": 2
