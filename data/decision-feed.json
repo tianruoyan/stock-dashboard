@@ -1,17 +1,17 @@
 {
-  "timestamp": "2026-12-30T14:17:31+08:00",
+  "timestamp": "2026-12-30T14:19:15+08:00",
   "current_signal_date": "2026-12-30",
   "quality_gate": {
     "status": "degraded",
-    "summary": "共 5 条检查提示，其中 4 条需处理、1 条背景记录（3 个价格/行情复核，2 个背景复核）。",
+    "summary": "共 4 条检查提示，其中 3 条需处理、1 条背景记录（2 个价格/行情复核，2 个背景复核）。",
     "decision_flags": [
       "行情/涨跌幅需二次源复核"
     ],
     "blocking_count": 0,
-    "price_review_count": 3,
+    "price_review_count": 2,
     "background_review_count": 2
   },
-  "summary": "11:30 收盘，五个指数中有 1 个上涨。沪深300（+0.23%）相对最强，创业板指（-1.01%）相对最弱。 数据质量：共 5 条检查提示，其中 4 条需处理、1 条背景记录（3 个价格/行情复核，2 个背景复核）。",
+  "summary": "11:30 收盘，五个指数中有 1 个上涨。沪深300（+0.23%）相对最强，创业板指（-1.01%）相对最弱。 数据质量：共 4 条检查提示，其中 3 条需处理、1 条背景记录（2 个价格/行情复核，2 个背景复核）。",
   "observation_coverage": {
     "summary": "主动扫描捕捉 2 条：代表股风险：机器人/工业自动化 / 盘中市场状态",
     "independent_count": 5,
@@ -30,7 +30,7 @@
     "stance": "无明确机会，控制回撤",
     "action": "优先处理风险项，等待新线或主线重新确认。",
     "reasons": [
-      "共 5 条检查提示，其中 4 条需处理、1 条背景记录（3 个价格/行情复核，2 个背景复核）。",
+      "共 4 条检查提示，其中 3 条需处理、1 条背景记录（2 个价格/行情复核，2 个背景复核）。",
       "A/B级风险 4 条",
       "可用机会 0 条，降权候选 0 条",
       "先处理：二次行情复核（source-health.json）"
@@ -54,10 +54,10 @@
         "unblock_condition": "price_review=0 或相关来源标记 trusted/cross verified。"
       },
       {
-        "label": "二次行情复核",
-        "file": "watchlist-quotes.json",
-        "next_step": "用第二行情源复核涨跌幅、quote_time 和代表股方向；未确认前只做验证。",
-        "unblock_condition": "price_review=0 或相关来源标记 trusted/cross verified。"
+        "label": "背景来源复核",
+        "file": "postmarket.json",
+        "next_step": "补官方/交易所/公司公告来源；未补齐前不升级为核心依据。",
+        "unblock_condition": "官方来源补齐或确认不影响交易触发。"
       }
     ]
   },
@@ -121,9 +121,9 @@
       "conclusion": "绿的谐波和埃斯顿都已跌破开盘价，先回避。",
       "confidence": "low",
       "evidence": [
-        "埃斯顿（002747）-3.53%，14:17:24，腾讯财经HTTP",
-        "步科股份（688160）-8.44%，14:17:24，腾讯财经HTTP",
-        "绿的谐波（688017）-6.17%，14:17:27，腾讯财经HTTP"
+        "埃斯顿（002747）-3.38%，14:19:09，腾讯财经HTTP",
+        "步科股份（688160）-8.19%，14:19:09，腾讯财经HTTP",
+        "绿的谐波（688017）-5.89%，14:19:09，腾讯财经HTTP"
       ],
       "source_files": [
         "opportunity-watch.json"
@@ -158,12 +158,11 @@
       "title": "数据质量降级",
       "type": "data_quality",
       "trigger_reason": "风控兜底触发：市场宽度、数据质量或回撤条件触发风险优先。",
-      "conclusion": "共 5 条检查提示，其中 4 条需处理、1 条背景记录（3 个价格/行情复核，2 个背景复核）。",
+      "conclusion": "共 4 条检查提示，其中 3 条需处理、1 条背景记录（2 个价格/行情复核，2 个背景复核）。",
       "confidence": "high",
       "evidence": [
         "资料适用日期不是当前交易日：2026-12-29",
-        "资料适用日期不是当前交易日：2026-12-23",
-        "智谱 接近跌停 -10.04，需确认是否真实"
+        "资料适用日期不是当前交易日：2026-12-23"
       ],
       "source_files": [
         "quality-report.json",
@@ -180,12 +179,12 @@
       "quality_flags": [],
       "tone": "risk",
       "discovery_type": "risk_guardrail",
-      "evidence_score": 88,
+      "evidence_score": 81,
       "missing_evidence": [],
       "next_action": "污染 alert 修复前，盘中异动信号必须降权；观察池个股涨跌幅以已审计源为准。",
       "observation_source": "系统风控扫描",
       "independent_observation": true,
-      "signal_score": 100,
+      "signal_score": 96,
       "signal_grade": "A",
       "use_action": "可跟踪",
       "use_reasons": [
@@ -289,11 +288,11 @@
       "conclusion": "澜起科技和兆易创新还没有一起上涨并守住开盘价。",
       "confidence": "low",
       "evidence": [
-        "澜起科技（688008）-0.12%，14:17:24，腾讯财经HTTP",
-        "兆易创新（603986）-2.48%，14:17:22，腾讯财经HTTP",
-        "江波龙（301308）-1.60%，14:17:24，腾讯财经HTTP",
-        "佰维存储（688525）-1.66%，14:17:23，腾讯财经HTTP",
-        "长电科技（600584）+0.84%，14:17:25，腾讯财经HTTP"
+        "澜起科技（688008）+0.07%，14:19:12，腾讯财经HTTP",
+        "兆易创新（603986）-2.19%，14:19:07，腾讯财经HTTP",
+        "江波龙（301308）-1.29%，14:19:06，腾讯财经HTTP",
+        "佰维存储（688525）-1.46%，14:19:08，腾讯财经HTTP",
+        "长电科技（600584）+1.89%，14:19:07，腾讯财经HTTP"
       ],
       "source_files": [
         "opportunity-watch.json"
@@ -332,9 +331,9 @@
       "conclusion": "浪潮信息和工业富联还没有一起上涨并守住开盘价。",
       "confidence": "low",
       "evidence": [
-        "工业富联（601138）-0.25%，14:17:23，腾讯财经HTTP",
-        "浪潮信息（000977）+1.06%，14:17:24，腾讯财经HTTP",
-        "中科曙光（603019）+0.97%，14:17:25，腾讯财经HTTP"
+        "工业富联（601138）-0.11%，14:19:08，腾讯财经HTTP",
+        "浪潮信息（000977）+1.24%，14:19:09，腾讯财经HTTP",
+        "中科曙光（603019）+1.02%，14:19:07，腾讯财经HTTP"
       ],
       "source_files": [
         "opportunity-watch.json"
