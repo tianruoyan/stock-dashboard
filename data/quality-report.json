@@ -1,18 +1,9 @@
 {
-  "timestamp": "2026-12-30T09:12:24+08:00",
+  "timestamp": "2026-12-30T09:46:38+08:00",
   "current_signal_date": "2026-12-30",
   "status": "degraded",
-  "summary": "共 11 条检查提示，其中 10 条需处理、1 条背景记录（5 个价格/行情复核，6 个背景复核）。",
+  "summary": "共 7 条检查提示，其中 6 条需处理、1 条背景记录（2 个价格/行情复核，5 个背景复核）。",
   "issues": [
-    {
-      "severity": "warning",
-      "file": "alert.json",
-      "path": "",
-      "code": "stale_timestamp",
-      "message": "资料适用日期不是当前交易日：2026-12-29",
-      "impact_level": "background_review",
-      "decision_action": "仅作背景复核，不单独阻断交易判断"
-    },
     {
       "severity": "warning",
       "file": "intraday.json",
@@ -59,33 +50,6 @@
       "decision_action": "仅作背景复核，不单独阻断交易判断"
     },
     {
-      "severity": "warning",
-      "file": "alert.json",
-      "path": "alerts[2].leaders[0]",
-      "code": "suspicious_alert_pct",
-      "message": "紫光股份 触发窗口涨跌幅 9.98，3分钟窗口需回查原始行情源",
-      "impact_level": "price_review",
-      "decision_action": "价格/涨跌幅相关结论降权，需二次行情源复核"
-    },
-    {
-      "severity": "warning",
-      "file": "alert.json",
-      "path": "alerts[2].leaders[1]",
-      "code": "suspicious_alert_pct",
-      "message": "菲菱科思 触发窗口涨跌幅 20.0，3分钟窗口需回查原始行情源",
-      "impact_level": "price_review",
-      "decision_action": "价格/涨跌幅相关结论降权，需二次行情源复核"
-    },
-    {
-      "severity": "warning",
-      "file": "alert.json",
-      "path": "alerts[2].leaders[2]",
-      "code": "suspicious_alert_pct",
-      "message": "锐捷网络 触发窗口涨跌幅 15.21，3分钟窗口需回查原始行情源",
-      "impact_level": "price_review",
-      "decision_action": "价格/涨跌幅相关结论降权，需二次行情源复核"
-    },
-    {
       "severity": "info",
       "file": "source-health.json",
       "path": "",
@@ -109,34 +73,12 @@
       "priority": 2,
       "impact_level": "price_review",
       "label": "二次行情复核",
-      "file": "alert.json",
-      "code": "suspicious_alert_pct",
-      "problem": "紫光股份 触发窗口涨跌幅 9.98，3分钟窗口需回查原始行情源",
-      "decision_action": "价格/涨跌幅相关结论降权，需二次行情源复核",
-      "next_step": "用第二行情源复核涨跌幅、quote_time 和代表股方向；未确认前只做验证。",
-      "unblock_condition": "price_review=0 或相关来源标记 trusted/cross verified。"
-    },
-    {
-      "priority": 2,
-      "impact_level": "price_review",
-      "label": "二次行情复核",
       "file": "source-health.json",
       "code": "stale_timestamp",
       "problem": "资料适用日期不是当前交易日：2026-12-29",
       "decision_action": "价格/涨跌幅相关结论降权，需二次行情源复核",
       "next_step": "用第二行情源复核涨跌幅、quote_time 和代表股方向；未确认前只做验证。",
       "unblock_condition": "price_review=0 或相关来源标记 trusted/cross verified。"
-    },
-    {
-      "priority": 4,
-      "impact_level": "background_review",
-      "label": "背景来源复核",
-      "file": "alert.json",
-      "code": "stale_timestamp",
-      "problem": "资料适用日期不是当前交易日：2026-12-29",
-      "decision_action": "仅作背景复核，不单独阻断交易判断",
-      "next_step": "补官方/交易所/公司公告来源；未补齐前不升级为核心依据。",
-      "unblock_condition": "官方来源补齐或确认不影响交易触发。"
     },
     {
       "priority": 4,
@@ -170,16 +112,38 @@
       "decision_action": "仅作背景复核，不单独阻断交易判断",
       "next_step": "补官方/交易所/公司公告来源；未补齐前不升级为核心依据。",
       "unblock_condition": "官方来源补齐或确认不影响交易触发。"
+    },
+    {
+      "priority": 4,
+      "impact_level": "background_review",
+      "label": "背景来源复核",
+      "file": "theme-shifts.json",
+      "code": "stale_theme_shifts",
+      "problem": "theme-shifts 日期不是当前交易日：2026-12-29",
+      "decision_action": "仅作背景复核，不单独阻断交易判断",
+      "next_step": "补官方/交易所/公司公告来源；未补齐前不升级为核心依据。",
+      "unblock_condition": "官方来源补齐或确认不影响交易触发。"
+    },
+    {
+      "priority": 4,
+      "impact_level": "background_review",
+      "label": "背景来源复核",
+      "file": "topics.json",
+      "code": "stale_timestamp",
+      "problem": "资料适用日期不是当前交易日：2026-12-23",
+      "decision_action": "仅作背景复核，不单独阻断交易判断",
+      "next_step": "补官方/交易所/公司公告来源；未补齐前不升级为核心依据。",
+      "unblock_condition": "官方来源补齐或确认不影响交易触发。"
     }
   ],
   "counts": {
     "critical": 0,
-    "warning": 10,
+    "warning": 6,
     "info": 1,
     "blocking": 0,
-    "price_review": 5,
+    "price_review": 2,
     "signal_review": 0,
-    "background_review": 6
+    "background_review": 5
   },
   "rules": [
     "异常文本、JSON解析失败、必需文件缺失为 critical。",
